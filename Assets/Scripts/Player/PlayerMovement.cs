@@ -28,7 +28,20 @@ namespace OverclockMall
         Vector3 velocity;
         float pitch;
 
+        bool mouseIsFree;
+
         public Transform Eyes => eyes;
+
+        /// <summary>True while a window is open: you can still walk, but the mouse clicks buttons.</summary>
+        public bool MouseIsFree
+        {
+            get => mouseIsFree;
+            set
+            {
+                mouseIsFree = value;
+                Cursor.lockState = value ? CursorLockMode.None : CursorLockMode.Locked;
+            }
+        }
 
         void Awake()
         {
@@ -52,8 +65,9 @@ namespace OverclockMall
         }
 
         // Esc frees the mouse, a click captures it again.
-        static void UpdateCursor()
+        void UpdateCursor()
         {
+            if (mouseIsFree) return;
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Cursor.lockState = CursorLockMode.None;
             else if (Mouse.current?.leftButton.wasPressedThisFrame == true) Cursor.lockState = CursorLockMode.Locked;
         }

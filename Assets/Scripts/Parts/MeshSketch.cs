@@ -61,6 +61,9 @@ namespace OverclockMall
 
         public void Sphere(float radius) => Arc(0, radius, -90, 90, 8, 14);
 
+        /// <summary>A crystal: a very rough sphere with 4 sides and 2 halves.</summary>
+        public void Octahedron(float radius) => Arc(0, radius, -90, 90, 2, 4);
+
         /// <summary>A ring lying flat around the Y axis.</summary>
         public void Torus(float radius, float tube) => Arc(radius, tube, 0, 360, 8, 20);
 

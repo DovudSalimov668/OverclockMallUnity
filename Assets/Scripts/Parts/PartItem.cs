@@ -3,7 +3,7 @@ using UnityEngine;
 namespace OverclockMall
 {
     /// <summary>
-    /// One part lying in the store. It only stores data and has no Update():
+    /// One thing lying in the store. It only stores data and has no Update():
     /// PartSpawner animates all parts in a single loop, which is cheaper.
     /// </summary>
     public class PartItem : MonoBehaviour
@@ -13,17 +13,17 @@ namespace OverclockMall
         Transform model;
         float phase, scale = 1;
 
-        public PartDef Part { get; private set; }
+        public Item Item { get; private set; }
         public RarityTier Rarity { get; private set; }
         public Vector3 Center => transform.position + Vector3.up * CenterHeight;
 
-        public void Setup(PartDef part, RarityTier rarity, Transform model, float phase)
+        public void Setup(Item item, RarityTier rarity, Transform model, float phase)
         {
-            Part = part;
+            Item = item;
             Rarity = rarity;
             this.model = model;
             this.phase = phase;
-            name = $"{part.name} ({rarity.name})";
+            name = $"{item.Name} ({rarity.name})";
         }
 
         /// <summary>Turns and bobs the part. The one you look at grows a little.</summary>
