@@ -47,11 +47,9 @@ namespace OverclockMall.EditorTools
         static void BuildPlayerAndParts()
         {
             var spawner = new GameObject("Parts").AddComponent<PartSpawner>();
-            Set(spawner, "partsJson", Load<TextAsset>("Assets/Data/parts.json"));
-            Set(spawner, "rarityJson", Load<TextAsset>("Assets/Data/rarity.json"));
-            Set(spawner, "shapesJson", Load<TextAsset>("Assets/Data/part_shapes.json"));
+            var data = BuildGameData();
+            Set(spawner, "data", data);
             Set(spawner, "lootSpots", lootSpots);
-            Set(spawner, "partMaterial", materials.Part);
             Set(spawner, "glowMaterial", materials.Glow);
 
             var player = new GameObject("Player") { tag = "Player" };
@@ -79,10 +77,14 @@ namespace OverclockMall.EditorTools
             urp.renderPostProcessing = true;
             urp.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing; // smooth edges, cheap
 
-            Set(player.AddComponent<PlayerMovement>(), "eyes", eyes.transform);
+            var movement = player.AddComponent<PlayerMovement>();
+            Set(movement, "eyes", eyes.transform);
             var pickup = player.AddComponent<PlayerPickup>();
             Set(pickup, "spawner", spawner);
-            Set(pickup, "hud", BuildHud());
+            var hud = BuildHud();
+            Set(pickup, "hud", hud);
+            var bench = BuildWorkbench(data, spawner, pickup);
+            BuildFusionPanel(data, bench, pickup, movement, hud);
         }
 
         static Hud BuildHud()
@@ -130,7 +132,7 @@ namespace OverclockMall.EditorTools
             rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
             rect.anchoredPosition = position;
             rect.sizeDelta = area;
-            if (parent.GetComponent<Canvas>().renderMode != RenderMode.WorldSpace)
+            if (parent.GetComponentInParent<Canvas>().renderMode != RenderMode.WorldSpace)
                 label.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.8f);
             return label;
         }

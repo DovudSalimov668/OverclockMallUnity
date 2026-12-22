@@ -23,7 +23,11 @@ namespace OverclockMall
             eyes = GetComponent<PlayerMovement>().Eyes;
         }
 
-        void Start() => hud.ShowBackpack(backpack);
+        void Start()
+        {
+            backpack.Changed += () => hud.ShowBackpack(backpack);
+            hud.ShowBackpack(backpack);
+        }
 
         // LateUpdate runs after every Update, so the camera has already moved.
         void LateUpdate()
@@ -39,13 +43,12 @@ namespace OverclockMall
 
         void PickUp(PartItem item)
         {
-            if (!backpack.TryAdd(item.Part, item.Rarity))
+            if (!backpack.TryAdd(item.Item))
             {
-                hud.ShowMessage($"{item.Part.name} is too heavy: {Backpack.MaxKg:0} kg is the limit");
+                hud.ShowMessage($"{item.Item.Name} is too heavy: {Backpack.MaxKg:0} kg is the limit");
                 return;
             }
-            hud.ShowMessage($"+ {item.Rarity.name} {item.Part.name}");
-            hud.ShowBackpack(backpack);
+            hud.ShowMessage($"+ {item.Rarity.name} {item.Item.Name}");
             hud.ShowTarget(null);
             spawner.Remove(item);
         }

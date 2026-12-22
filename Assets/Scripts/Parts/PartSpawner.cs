@@ -7,14 +7,9 @@ namespace OverclockMall
     /// <summary>Puts random parts on the shelves and knows which one you are looking at.</summary>
     public class PartSpawner : MonoBehaviour
     {
-        [Header("Data (the same files as in the browser game)")]
-        [SerializeField] TextAsset partsJson;
-        [SerializeField] TextAsset rarityJson;
-        [SerializeField] TextAsset shapesJson;
-
         [Header("Scene")]
+        [SerializeField] GameData data;
         [SerializeField, Tooltip("Its children are the places where a part can lie")] Transform lootSpots;
-        [SerializeField] Material partMaterial;
         [SerializeField] Material glowMaterial;
 
         [Header("Settings")]
@@ -23,7 +18,6 @@ namespace OverclockMall
 
         readonly List<PartItem> items = new();
         readonly List<Material> glowMaterials = new();
-        PartModels models;
         Mesh glowMesh;
 
         public IReadOnlyList<PartItem> Items => items;
@@ -31,9 +25,7 @@ namespace OverclockMall
 
         void Start()
         {
-            var catalog = new PartCatalog(partsJson.text, rarityJson.text);
-            models = new PartModels(shapesJson.text, partMaterial);
-            CreateGlow(catalog);
+            CreateGlow(data.Catalog);
 
             var random = seed == 0 ? new System.Random() : new System.Random(seed);
             var free = new List<Transform>();
@@ -42,22 +34,23 @@ namespace OverclockMall
             for (int i = 0; i < partCount && free.Count > 0; i++)
             {
                 int index = random.Next(free.Count);
-                var (part, rarity) = catalog.Roll(random);
-                Spawn(part, rarity, free[index].position);
+                Spawn(data.Catalog.Roll(random), free[index].position);
                 free.RemoveAt(index);
             }
         }
 
-        void Spawn(PartDef part, RarityTier rarity, Vector3 position)
+        /// <summary>Puts one thing into the world, ready to be picked up.</summary>
+        public void Spawn(Item thing, Vector3 position)
         {
+            var rarity = data.Catalog.Rarity(thing.Tier);
             var root = new GameObject();
             root.transform.SetParent(transform);
             root.transform.position = position;
-            var model = AddMesh("Model", root.transform, models.GetMesh(part), models.Material);
+            var model = AddMesh("Model", root.transform, data.Models.GetMesh(thing), data.Models.Material);
             AddMesh("Glow", root.transform, glowMesh, glowMaterials[rarity.tier - 1]);
 
             var item = root.AddComponent<PartItem>();
-            item.Setup(part, rarity, model, items.Count * 2.399f); // a different phase, so they don't move in sync
+            item.Setup(thing, rarity, model, items.Count * 2.399f); // a different phase, so they don't move in sync
             items.Add(item);
         }
 
@@ -135,7 +128,6 @@ namespace OverclockMall
 
         void OnDestroy()
         {
-            models?.Dispose();
             Destroy(glowMesh);
             foreach (var material in glowMaterials) Destroy(material);
         }

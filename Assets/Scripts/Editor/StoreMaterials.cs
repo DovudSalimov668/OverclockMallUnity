@@ -13,7 +13,7 @@ namespace OverclockMall.EditorTools
     {
         const string Folder = "Assets/Materials";
 
-        public readonly Material Floor, Wall, Ceiling, Shelf, ShelfBoard, Wood, Dark, Metal, Glass, Lamp, Part, Glow;
+        public readonly Material Floor, Wall, Ceiling, Shelf, ShelfBoard, Wood, Dark, Metal, Glass, Lamp, Neon, Part, Glow;
 
         public StoreMaterials()
         {
@@ -32,6 +32,7 @@ namespace OverclockMall.EditorTools
             Metal = Lit("Metal", "#8a94a6", 0.6f, 0.6f);
             Glass = Transparent(Lit("Glass", "#9fc8ff", 0.95f), 0.18f);
             Lamp = Unlit("Lamp", "#cfe2ff");
+            Neon = Unlit("Neon", "#b8329a");
             Part = Lit("Part", "#ffffff", 0.35f);
             Part.EnableKeyword("_EMISSION"); // a little light of its own, so parts stand out on the shelves
             Part.SetColor("_EmissionColor", new Color(0.02f, 0.02f, 0.02f));

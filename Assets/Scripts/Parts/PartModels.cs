@@ -5,7 +5,7 @@ using UnityEngine;
 namespace OverclockMall
 {
     /// <summary>
-    /// Builds the 3D models of parts from part_shapes.json (exported from the browser
+    /// Builds the 3D models of parts and fused items from part_shapes.json (exported from the browser
     /// game's itemModels.ts). Every kind of part is built once and then reused.
     /// </summary>
     public class PartModels
@@ -43,19 +43,20 @@ namespace OverclockMall
             Material = new Material(template) { name = "Parts", mainTexture = palette };
         }
 
-        public Mesh GetMesh(PartDef part)
+        public Mesh GetMesh(Item item)
         {
-            if (meshes.TryGetValue(part.id, out var mesh)) return mesh;
+            var model = item.Model;
+            if (meshes.TryGetValue(item.Id, out var mesh)) return mesh;
 
-            if (!shapes.TryGetValue(part.model.shape, out var shape)) shape = shapes["box"];
-            float size = part.model.size > 0 ? part.model.size : 1;
+            if (!shapes.TryGetValue(model.shape, out var shape)) shape = shapes["box"];
+            float size = model.size > 0 ? model.size : 1;
             var sketch = new MeshSketch();
             foreach (var piece in shape.pieces)
             {
                 string color = piece.color switch
                 {
-                    "base" => part.model.color,
-                    "accent" => part.model.accent,
+                    "base" => model.color,
+                    "accent" => model.accent,
                     _ => piece.color
                 };
                 // Three.js and Unity disagree about which way Z points, so Z is mirrored here.
@@ -72,11 +73,12 @@ namespace OverclockMall
                     case "box": sketch.Box(piece.size); break;
                     case "cyl": sketch.Cylinder(piece.size.x, piece.size.y, piece.size.z, piece.segments); break;
                     case "sphere": sketch.Sphere(piece.size.x); break;
+                    case "octa": sketch.Octahedron(piece.size.x); break;
                     case "torus": sketch.Torus(piece.size.x, piece.size.y); break;
                 }
             }
             palette.Apply(false);
-            return meshes[part.id] = sketch.Build(part.id);
+            return meshes[item.Id] = sketch.Build(item.Id);
         }
 
         // The place of a color in the palette texture. New colors get the next free pixel.

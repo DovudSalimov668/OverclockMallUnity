@@ -23,6 +23,7 @@ namespace OverclockMall
         public string id;
         public string name;
         public string category;
+        public string[] tags;
         public float weight;
         public int tierMin = 1;
         public int tierMax = 5;
@@ -39,6 +40,7 @@ namespace OverclockMall
         public string name;
         public string color;
         public float dropWeight;
+        public double statMultiplier;
     }
 
     /// <summary>Reads parts.json and rarity.json, the same files the browser game uses.</summary>
@@ -63,7 +65,7 @@ namespace OverclockMall
         public RarityTier Rarity(int tier) => Rarities[Mathf.Clamp(tier, 1, Rarities.Count) - 1];
 
         /// <summary>Same rule as the browser game: roll the rarity first, then a part that exists at it.</summary>
-        public (PartDef part, RarityTier rarity) Roll(System.Random random)
+        public PartInstance Roll(System.Random random)
         {
             float total = 0;
             foreach (var r in Rarities) total += r.dropWeight;
@@ -81,7 +83,7 @@ namespace OverclockMall
             foreach (var p in Parts)
                 if (p.lootable && p.category != "special" && p.tierMin <= rarity.tier && rarity.tier <= p.tierMax)
                     possible.Add(p);
-            return (possible[random.Next(possible.Count)], rarity);
+            return new PartInstance(possible[random.Next(possible.Count)], rarity.tier, random.Next(101));
         }
 
         /// <summary>Turns "#3fa2ff" into a Unity color.</summary>

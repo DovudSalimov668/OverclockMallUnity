@@ -23,8 +23,8 @@ namespace OverclockMall
         {
             prompt.enabled = item != null;
             if (item == null) return;
-            prompt.text = $"<b>[E]</b>  Pick up {item.Part.name}\n" +
-                          $"<color={item.Rarity.color}>{item.Rarity.name}</color>  ·  {item.Part.weight:0.##} kg";
+            prompt.text = $"<b>[E]</b>  Pick up {item.Item.Name}\n" +
+                          $"<color={item.Rarity.color}>{item.Rarity.name}</color>  ·  {item.Item.WeightKg:0.##} kg";
         }
 
         public void ShowMessage(string text)
@@ -35,7 +35,7 @@ namespace OverclockMall
         }
 
         public void ShowBackpack(Backpack backpack) =>
-            backpackLabel.text = $"Backpack: {backpack.Count} {(backpack.Count == 1 ? "part" : "parts")}  ·  {backpack.WeightKg:0.##} / {Backpack.MaxKg:0} kg";
+            backpackLabel.text = $"Backpack: {backpack.Items.Count} {(backpack.Items.Count == 1 ? "item" : "items")}  ·  {backpack.WeightKg:0.##} / {Backpack.MaxKg:0} kg";
 
         void Update()
         {
