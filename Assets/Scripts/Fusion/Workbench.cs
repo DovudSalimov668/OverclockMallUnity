@@ -18,7 +18,6 @@ namespace OverclockMall
         const float LeaveRange = 3.5f;
 
         [SerializeField] GameData data;
-        [SerializeField] PartSpawner spawner;
         [SerializeField] PlayerPickup player;
         [SerializeField, Tooltip("Shows the finished item above the table")] MeshFilter display;
         [SerializeField] Light glow;
@@ -27,12 +26,20 @@ namespace OverclockMall
         List<Item> parts;
         float startTime, seconds;
 
-        /// <summary>The new item, and whether it was too heavy and now lies on the table.</summary>
+        public event Action Started;
+        /// <summary>The new item, and whether it was too heavy and now lies on the floor.</summary>
         public event Action<FusedItem, bool> Finished;
         public event Action<string> Cancelled;
+        /// <summary>The item, the parts you got back, and how many of them were too heavy and lie on the floor.</summary>
+        public event Action<FusedItem, IReadOnlyList<PartInstance>, int> TakenApart;
+
+        /// <summary>The item with its new properties, and whether it became too heavy and lies on the floor.</summary>
+        public event Action<FusedItem, bool> Rerolled;
 
         public bool IsFusing => parts != null;
         public float Progress => IsFusing ? Mathf.Clamp01((Time.time - startTime) / seconds) : 0;
+        /// <summary>True while this part is on the workbench: you can't drop it then.</summary>
+        public bool IsUsing(Item item) => IsFusing && parts.Contains(item);
         public bool InReach => Distance() <= UseRange;
 
         void Awake()
@@ -47,6 +54,7 @@ namespace OverclockMall
         {
             Vector3 position = player.transform.position;
             Vector3 offset = position - table.bounds.ClosestPoint(position);
+            if (Mathf.Abs(offset.y) > 2) return float.MaxValue; // that one is on another floor
             offset.y = 0;
             return offset.magnitude;
         }
@@ -59,6 +67,34 @@ namespace OverclockMall
             seconds = (float)data.Fusion.Seconds(parts);
             display.GetComponent<MeshRenderer>().enabled = false;
             glow.color = Color.white;
+            Started?.Invoke();
+            return true;
+        }
+
+        /// <summary>Turns a fused item back into 1 or 2 of its parts.</summary>
+        public bool TakeApart(FusedItem item)
+        {
+            if (IsFusing || !InReach || !player.Backpack.Remove(item)) return false;
+            var back = data.Fusion.TakeApart(item, new SeededRandom(UnpredictableSeed()));
+            int onFloor = back.Count(part => !player.GiveOrDrop(part));
+            display.GetComponent<MeshRenderer>().enabled = false;
+            glow.intensity = 0;
+            TakenApart?.Invoke(item, back, onFloor);
+            return true;
+        }
+
+        /// <summary>Gives an item new special properties. The part is used up.</summary>
+        public bool Reroll(FusedItem item, PartInstance price)
+        {
+            if (IsFusing || !InReach || !Fusion.CanReroll(item, price)) return false;
+            var backpack = player.Backpack;
+            if (!backpack.Items.Contains(item) || !backpack.Items.Contains(price)) return false;
+            backpack.Remove(new Item[] { item, price });
+
+            var changed = data.Fusion.Reroll(item, price, new SeededRandom(UnpredictableSeed()));
+            bool tooHeavy = !player.GiveOrDrop(changed);
+            Display(changed);
+            Rerolled?.Invoke(changed, tooHeavy);
             return true;
         }
 
@@ -83,20 +119,30 @@ namespace OverclockMall
         void Finish()
         {
             var item = data.Fusion.Fuse(parts, new SeededRandom(UnpredictableSeed()));
-            var backpack = player.Backpack;
-            backpack.Remove(parts);
+            player.Backpack.Remove(parts);
             parts = null;
 
-            bool tooHeavy = !backpack.TryAdd(item);
-            if (tooHeavy) spawner.Spawn(item, new Vector3(transform.position.x, table.bounds.max.y, transform.position.z));
+            bool tooHeavy = !player.GiveOrDrop(item);
+            Display(item);
+            Finished?.Invoke(item, tooHeavy);
+        }
 
+        // Floats above the table, in a light with the color of its rarity.
+        void Display(FusedItem item)
+        {
             display.sharedMesh = data.Models.GetMesh(item);
             var renderer = display.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = data.Models.Material;
-            renderer.enabled = !tooHeavy;
+            renderer.enabled = true;
             glow.color = PartCatalog.ParseColor(data.Catalog.Rarity(item.Tier).color);
             glow.intensity = 3;
-            Finished?.Invoke(item, tooHeavy);
+        }
+
+        /// <summary>Takes the finished item away from the table.</summary>
+        public void ClearDisplay()
+        {
+            display.GetComponent<MeshRenderer>().enabled = false;
+            glow.intensity = 0;
         }
 
         static uint UnpredictableSeed()

@@ -112,3 +112,7 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Movements that probably come from Mixamo: fine in a game, but the raw files may not be passed on
+/Assets/ThirdParty/Horror/Zombie/
+/Assets/ThirdParty/Horror/Zombie.meta

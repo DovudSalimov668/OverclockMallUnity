@@ -1,0 +1,169 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+namespace OverclockMall.EditorTools
+{
+    /// <summary>
+    /// The Terminator model came without movements, and its bones have other names than the ones of
+    /// your own character. This copies the movements from one skeleton to the other, once, in the
+    /// Editor. The game only plays the result.
+    /// </summary>
+    public static class TerminatorMaker
+    {
+        const string ModelPath = CyborgImporter.TerminatorFolder + "Terminator.fbx";
+        const string PrefabPath = CyborgImporter.TerminatorFolder + "Terminator.prefab";
+        const string MovesPath = CyborgImporter.TerminatorFolder + "Moves.asset";
+        const float FramesPerSecond = 30;
+
+        // The name in the game, and the movement it comes from.
+        static readonly (string name, string from)[] Moves =
+            { ("Idle", "Idle_Loop"), ("Walk", "Walk_Loop"), ("Run", "Jog_Fwd_Loop"), ("Punch", "Punch_Cross"), ("Death", "Death01") };
+
+        // Parents come before children. "next" is the bone at the other end: it tells where the bone points.
+        static readonly (string to, string from, string nextTo, string nextFrom)[] Bones = new (string to, string from, string nextTo, string nextFrom)[]
+        {
+            ("Hips", "pelvis", null, null), ("Spine", "spine_01", null, null), ("Spine1", "spine_02", null, null), ("Spine2", "spine_03", null, null),
+            ("Neck", "neck_01", null, null), ("Head", "Head", null, null)
+        }.Concat(new[] { ("Left", "_l"), ("Right", "_r") }.SelectMany(side => new (string, string, string, string)[]
+        {
+            (side.Item1 + "Shoulder", "clavicle" + side.Item2, null, null),
+            (side.Item1 + "Arm", "upperarm" + side.Item2, side.Item1 + "ForeArm", "lowerarm" + side.Item2),
+            (side.Item1 + "ForeArm", "lowerarm" + side.Item2, side.Item1 + "Hand", "hand" + side.Item2),
+            (side.Item1 + "Hand", "hand" + side.Item2, null, null),
+            (side.Item1 + "Leg", "thigh" + side.Item2, side.Item1 + "Leg2", "calf" + side.Item2),
+            (side.Item1 + "Leg2", "calf" + side.Item2, side.Item1 + "Foot", "foot" + side.Item2),
+            (side.Item1 + "Foot", "foot" + side.Item2, null, null)
+        })).ToArray();
+
+        /// <summary>The finished robot with its movements, or null without the downloaded files.</summary>
+        public static GameObject Build(Material skin, Material eyes)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
+            var body = AssetDatabase.LoadAssetAtPath<GameObject>(CyborgImporter.Folder + "Body.fbx");
+            if (model == null || body == null) return null;
+
+            var robot = Object.Instantiate(model);
+            var actor = Object.Instantiate(body);
+            GameObject stand = null;
+            try
+            {
+                robot.name = "Terminator";
+                foreach (var extra in robot.transform.Cast<Transform>().Where(t => t.name is "Empty" or "Camera" || t.name.StartsWith("Point")).ToArray())
+                    Object.DestroyImmediate(extra.gameObject);
+                var clips = CopyMoves(robot, actor);
+                AddEyes(robot, eyes);
+                var renderer = robot.GetComponentInChildren<SkinnedMeshRenderer>();
+                renderer.sharedMaterials = renderer.sharedMaterials.Select(_ => skin).ToArray();
+
+                var player = robot.GetComponent<Animation>();
+                if (player == null) player = robot.AddComponent<Animation>();
+                player.playAutomatically = false;
+                foreach (var clip in clips) player.AddClip(clip, clip.name);
+                // The model has its zero point in the middle of the body. In the game it should be between the feet.
+                stand = new GameObject("Terminator stand");
+                float low = renderer.bounds.min.y;
+                robot.transform.SetParent(stand.transform, false);
+                robot.transform.localPosition += Vector3.down * low;
+                return PrefabUtility.SaveAsPrefabAsset(stand, PrefabPath);
+            }
+            finally
+            {
+                Object.DestroyImmediate(stand != null ? stand : robot);
+                Object.DestroyImmediate(actor);
+            }
+        }
+
+        static List<AnimationClip> CopyMoves(GameObject robot, GameObject actor)
+        {
+            actor.transform.rotation = Quaternion.Euler(0, 180, 0) * actor.transform.rotation; // now both look to +Z
+            var to = Names(robot);
+            var from = Names(actor);
+            var pairs = Bones.Where(b => to.ContainsKey(b.to) && from.ContainsKey(b.from)).ToArray();
+            if (pairs.Length < Bones.Length) Debug.LogWarning("Terminator: some bones were not found.");
+
+            // First the robot's arms and legs get the directions of the other body. From then on every turn is the same for both.
+            var restFrom = pairs.Select(b => from[b.from].rotation).ToArray();
+            foreach (var b in pairs)
+            {
+                if (b.nextTo == null) continue;
+                Vector3 now = to[b.nextTo].position - to[b.to].position, wanted = from[b.nextFrom].position - from[b.from].position;
+                to[b.to].rotation = Quaternion.FromToRotation(now, wanted) * to[b.to].rotation;
+            }
+            var restTo = pairs.Select(b => to[b.to].rotation).ToArray();
+            Transform hips = to["Hips"], pelvis = from["pelvis"];
+            Vector3 hipsRest = hips.position, pelvisRest = pelvis.position;
+            float size = Leg(to, "LeftLeg", "LeftFoot") / Leg(from, "thigh_l", "foot_l");
+
+            // The main thing in a file always gets the name of the file, so that can't be one of the movements.
+            AssetDatabase.DeleteAsset(MovesPath);
+            AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<MeshFile>(), MovesPath);
+            var made = new List<AnimationClip>();
+            var library = AssetDatabase.LoadAllAssetsAtPath(CyborgImporter.Folder + "Moves.fbx").OfType<AnimationClip>().ToArray();
+            foreach (var (name, source) in Moves)
+            {
+                var clip = library.First(c => c.name == source);
+                var result = new AnimationClip { name = name, legacy = true, frameRate = FramesPerSecond, wrapMode = clip.wrapMode };
+                var turns = pairs.Select(_ => new AnimationCurve[4].Select(_ => new AnimationCurve()).ToArray()).ToArray();
+                var places = new[] { new AnimationCurve(), new AnimationCurve(), new AnimationCurve() };
+                var last = new Quaternion[pairs.Length];
+                int frames = Mathf.CeilToInt(clip.length * FramesPerSecond);
+                for (int f = 0; f <= frames; f++)
+                {
+                    float time = Mathf.Min(f / FramesPerSecond, clip.length);
+                    clip.SampleAnimation(actor, time);
+                    for (int i = 0; i < pairs.Length; i++)
+                    {
+                        var bone = to[pairs[i].to];
+                        bone.rotation = from[pairs[i].from].rotation * Quaternion.Inverse(restFrom[i]) * restTo[i];
+                        var turn = bone.localRotation;
+                        if (f > 0 && Quaternion.Dot(turn, last[i]) < 0) turn = new(-turn.x, -turn.y, -turn.z, -turn.w); // the short way around
+                        last[i] = turn;
+                        for (int axis = 0; axis < 4; axis++) turns[i][axis].AddKey(time, turn[axis]);
+                    }
+                    hips.position = hipsRest + (pelvis.position - pelvisRest) * size;
+                    for (int axis = 0; axis < 3; axis++) places[axis].AddKey(time, hips.localPosition[axis]);
+                }
+                for (int i = 0; i < pairs.Length; i++)
+                    for (int axis = 0; axis < 4; axis++)
+                        result.SetCurve(PathOf(to[pairs[i].to], robot.transform), typeof(Transform), "localRotation." + "xyzw"[axis], turns[i][axis]);
+                for (int axis = 0; axis < 3; axis++)
+                    result.SetCurve(PathOf(hips, robot.transform), typeof(Transform), "localPosition." + "xyz"[axis], places[axis]);
+
+                AssetDatabase.AddObjectToAsset(result, MovesPath);
+                made.Add(result);
+            }
+            made[0].SampleAnimation(robot, 0);
+            return made;
+        }
+
+        // Two small glowing balls in the eye sockets of the skull.
+        static void AddEyes(GameObject robot, Material material)
+        {
+            var head = Names(robot)["Head"];
+            var sketch = new MeshSketch();
+            float height = robot.GetComponentInChildren<SkinnedMeshRenderer>().bounds.size.y;
+            foreach (int side in new[] { -1, 1 })
+            {
+                sketch.Place(EyePlace(side) * height, Quaternion.identity, Vector3.one, Color.white, Surface.Plastic);
+                sketch.Sphere(0.0065f * height);
+            }
+            var mesh = sketch.Build("Terminator eyes");
+            AssetDatabase.AddObjectToAsset(mesh, MovesPath);
+            var eyes = new GameObject("Eyes", typeof(MeshFilter), typeof(MeshRenderer));
+            eyes.GetComponent<MeshFilter>().sharedMesh = mesh;
+            eyes.GetComponent<MeshRenderer>().sharedMaterial = material;
+            eyes.transform.position = head.position;
+            eyes.transform.SetParent(head, true);
+        }
+
+        // From the head bone, in parts of the whole height.
+        static Vector3 EyePlace(int side) => new(side * 0.0215f, 0.0145f, 0.0605f);
+
+        static float Leg(Dictionary<string, Transform> bones, string top, string bottom) => Vector3.Distance(bones[top].position, bones[bottom].position);
+        static Dictionary<string, Transform> Names(GameObject model) =>
+            model.GetComponentsInChildren<Transform>().GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.First());
+        static string PathOf(Transform bone, Transform root) => AnimationUtility.CalculateTransformPath(bone, root);
+    }
+}

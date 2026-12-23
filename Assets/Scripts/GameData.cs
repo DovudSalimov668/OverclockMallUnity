@@ -16,6 +16,10 @@ namespace OverclockMall
         [SerializeField] TextAsset affixes;
         [SerializeField] TextAsset jackpots;
         [SerializeField] TextAsset brands;
+        [SerializeField] TextAsset combat;
+        [SerializeField] TextAsset robots;
+        [SerializeField] TextAsset lootTables;
+        [SerializeField] TextAsset consumables;
         [Header("Made for Unity")]
         [SerializeField] TextAsset shapes;
         [SerializeField] Material partMaterial;
@@ -23,13 +27,17 @@ namespace OverclockMall
         public PartCatalog Catalog { get; private set; }
         public FusionData FusionData { get; private set; }
         public Fusion Fusion { get; private set; }
+        public CombatData Combat { get; private set; }
+        public LootTables Loot { get; private set; }
         public PartModels Models { get; private set; }
 
         void Awake()
         {
             Catalog = new PartCatalog(parts.text, rarity.text);
             FusionData = new FusionData(fusionTables.text, affixes.text, jackpots.text, brands.text);
-            Fusion = new Fusion(FusionData, Catalog.Rarities);
+            Fusion = new Fusion(FusionData, Catalog);
+            Combat = new CombatData(combat.text, robots.text);
+            Loot = new LootTables(lootTables.text, consumables.text, Catalog);
             Models = new PartModels(shapes.text, partMaterial);
         }
 

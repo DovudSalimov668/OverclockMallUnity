@@ -169,3 +169,6 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# The combined meshes of the mall are too large for plain Git
+/Assets/Scenes/MallMeshes.asset lfs

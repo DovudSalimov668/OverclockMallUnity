@@ -12,14 +12,14 @@ namespace OverclockMall
     public class Fusion
     {
         readonly FusionData data;
-        readonly RarityTier[] rarities;
+        readonly PartCatalog catalog;
 
         FusionTables Tables => data.Tables;
 
-        public Fusion(FusionData data, IEnumerable<RarityTier> rarities)
+        public Fusion(FusionData data, PartCatalog catalog)
         {
             this.data = data;
-            this.rarities = rarities.ToArray();
+            this.catalog = catalog;
         }
 
         /// <summary>From 0 to 1: 80% how good the parts are, 20% how many you use.</summary>
@@ -66,6 +66,67 @@ namespace OverclockMall
             return Build(def, tier, power, parts, random);
         }
 
+        /// <summary>
+        /// Takes a fused item apart: you get 1 or 2 of its parts back, but worn. Junk that went
+        /// in as a booster doesn't come back.
+        /// </summary>
+        public List<PartInstance> TakeApart(FusedItem item, SeededRandom random)
+        {
+            var rules = Tables.disassemble;
+            var pool = item.Parts.OfType<PartInstance>().ToList();
+            int count = Math.Min(random.Int(rules.minParts, rules.maxParts), Math.Max(1, pool.Count));
+            var result = new List<PartInstance>();
+            for (int i = 0; i < count; i++)
+            {
+                PartInstance source;
+                if (pool.Count > 0)
+                {
+                    int index = random.Int(0, pool.Count - 1);
+                    source = pool[index];
+                    pool.RemoveAt(index);
+                }
+                else // only junk went in: you get one random Refurbished part
+                {
+                    source = new PartInstance(random.Pick(catalog.Parts.Where(p => p.lootable && p.tierMin == 1).ToList()), 1, 50);
+                }
+
+                double low = rules.qualityFactor[0], high = rules.qualityFactor[1];
+                int quality = (int)(source.Quality * (low + (high - low) * random.Next()));
+                // Parts have no brand here yet, but the roll must happen to stay in step with the browser game.
+                var brands = data.BrandsFor(source.Def.category);
+                if (brands.Count > 0) random.Pick(brands);
+                result.Add(new PartInstance(source.Def, source.Tier, quality));
+            }
+            return result;
+        }
+
+        /// <summary>Junk has no special properties, and the price is one part.</summary>
+        public static bool CanReroll(Item item, Item price) =>
+            item is FusedItem { Category: not "junk" } && price is PartInstance { CanFuse: true };
+
+        /// <summary>
+        /// The same item with new special properties. Kind, rarity, basic stats, brand and serial
+        /// number stay. A cursed part as the price makes curses more likely.
+        /// </summary>
+        public FusedItem Reroll(FusedItem item, PartInstance price, SeededRandom random)
+        {
+            if (!CanReroll(item, price)) throw new ArgumentException("This can't be rerolled.");
+            var stats = new Dictionary<string, double>(item.BaseStats);
+            double cursed = Special(price)?.cursedWeightMultiplier ?? 1;
+            var affixes = RollAffixes(item.Def, item.Tier, cursed, stats, random);
+            double weight = ApplyAffixes(stats, item.Def.weight, affixes);
+            return new FusedItem(item.Def, item.Tier, item.Brand, FullName(item.Def, item.Brand, affixes), weight,
+                item.BaseStats, stats, affixes, item.Serial, item.Parts);
+        }
+
+        /// <summary>Changes the stats of an item a little, for "Spaghetti Code". 0.1 means up to 10% up or down.</summary>
+        public void Shuffle(FusedItem item, float amount)
+        {
+            var stats = item.BaseStats.ToDictionary(s => s.Key, s => s.Value * (1 + UnityEngine.Random.Range(-amount, amount)));
+            ApplyAffixes(stats, item.Def.weight, item.Affixes);
+            foreach (var (stat, value) in stats) item.Stats[stat] = value;
+        }
+
         double JackpotChance(double power, IReadOnlyList<Item> parts)
         {
             var j = Tables.jackpot;
@@ -89,11 +150,15 @@ namespace OverclockMall
             return names[random.PickWeighted(weights)];
         }
 
+        /// <summary>For creative mode: exactly this item in this rarity, without any parts.</summary>
+        public FusedItem Make(FusedDef def, int tier, SeededRandom random) => Build(def, tier, 1, Array.Empty<Item>(), random);
+
         FusedItem Build(FusedDef def, int tier, double power, IReadOnlyList<Item> parts, SeededRandom random)
         {
             var stats = new Dictionary<string, double>();
             foreach (var (id, range) in def.stats) stats[id] = RollStat(def, id, range, tier, power, random);
 
+            var baseStats = new Dictionary<string, double>(stats);
             double cursed = 1;
             foreach (var part in parts) cursed *= Special(part)?.cursedWeightMultiplier ?? 1;
             var affixes = def.category == "junk" ? new List<AffixDef>() : RollAffixes(def, tier, cursed, stats, random);
@@ -103,7 +168,7 @@ namespace OverclockMall
             // Food makers come later, but the roll must happen, or the serial number would differ.
             if (def.produces?.Length > 0) random.Pick(def.produces);
             string serial = $"OC-{(int)(random.Next() * 0x10000):X4}-{(int)(random.Next() * 0x10000):X4}";
-            return new FusedItem(def, tier, FullName(def, brand, affixes), weight, stats, affixes, serial);
+            return new FusedItem(def, tier, brand, FullName(def, brand, affixes), weight, baseStats, stats, affixes, serial, parts.ToList());
         }
 
         double RollStat(FusedDef def, string id, double[] range, int tier, double power, SeededRandom random)
@@ -113,7 +178,7 @@ namespace OverclockMall
             var info = data.Stat(id);
             double spread = 1 + (random.Next() * 2 - 1) * Tables.statSpread;
             double value = (low + (high - low) * random.Next()) * spread;
-            double tierFactor = def.jackpot ? 1 : rarities[tier - 1].statMultiplier;
+            double tierFactor = def.jackpot ? 1 : catalog.Rarity(tier).statMultiplier;
             double improve = tierFactor * (Tables.powerFactor[0] + (Tables.powerFactor[1] - Tables.powerFactor[0]) * power);
             // "Better" is more damage, but LESS heat. And a smaller minus for a negative stat.
             value = info.HigherIsBetter == value >= 0 ? value * improve : value / improve;
@@ -141,7 +206,7 @@ namespace OverclockMall
             affix.mods.Keys.Any(m => m == "weight" || stats.ContainsKey(m));
 
         // Changes the stats and returns the new weight.
-        double ApplyAffixes(Dictionary<string, double> stats, double weight, List<AffixDef> affixes)
+        double ApplyAffixes(Dictionary<string, double> stats, double weight, IReadOnlyList<AffixDef> affixes)
         {
             foreach (var affix in affixes)
                 foreach (var (stat, percent) in affix.mods)

@@ -27,6 +27,9 @@ namespace OverclockMall
 
         public bool Chance(double probability) => Next() < probability;
 
+        /// <summary>A whole number from min to max. Both ends can come up.</summary>
+        public int Int(int min, int max) => min + (int)(Next() * (max - min + 1));
+
         public T Pick<T>(IReadOnlyList<T> items) => items[(int)(Next() * items.Count)];
 
         /// <summary>

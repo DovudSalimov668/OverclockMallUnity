@@ -12,7 +12,7 @@ namespace OverclockMall
     [Preserve]
     public class FusedDef
     {
-        public string id, name, category, flavor, special;
+        public string id, name, category, flavor, special, slot;
         public double weight;
         public double? boosterPower;
         public Dictionary<string, double[]> stats = new(); // name -> lowest and highest value
@@ -47,6 +47,7 @@ namespace OverclockMall
         [Preserve] public class Jackpot { public double minChance, maxChance, curve; }
         [Preserve] public class SpecialPart { public double jackpotBonus; public double cursedWeightMultiplier = 1; }
         [Preserve] public class Channel { public double @base, perExtraPart, highPowerBonus, highPower; }
+        [Preserve] public class Disassemble { public int minParts, maxParts; public double[] qualityFactor; }
         [Preserve] public class Category { public double weight; public string[] tags; }
 
         public int minParts, maxParts;
@@ -57,6 +58,7 @@ namespace OverclockMall
         public Jackpot jackpot;
         public Dictionary<string, SpecialPart> special;
         public Channel channelSeconds;
+        public Disassemble disassemble;
         public Dictionary<string, Category> categories;
         public Dictionary<string, StatInfo> stats;
         public List<FusedDef> bases;
@@ -67,7 +69,7 @@ namespace OverclockMall
     {
         [Preserve] class AffixFile { public List<AffixDef> affixes; }
         [Preserve] class JackpotFile { public List<FusedDef> jackpots; }
-        [Preserve] class Brand { public string name; }
+        [Preserve] class Brand { public string name; public string[] categories; }
 
         public const string UnknownBrand = "Unknown Origin";
 
@@ -76,15 +78,21 @@ namespace OverclockMall
         public IReadOnlyList<FusedDef> Jackpots { get; }
         public IReadOnlyList<string> Brands { get; }
 
+        readonly List<Brand> brands;
+
         public FusionData(string tablesJson, string affixesJson, string jackpotsJson, string brandsJson)
         {
             Tables = JsonConvert.DeserializeObject<FusionTables>(tablesJson);
             Affixes = JsonConvert.DeserializeObject<AffixFile>(affixesJson).affixes;
             Jackpots = JsonConvert.DeserializeObject<JackpotFile>(jackpotsJson).jackpots;
-            Brands = JsonConvert.DeserializeObject<List<Brand>>(brandsJson)
-                .Select(b => b.name).Where(name => name != UnknownBrand).ToList();
+            brands = JsonConvert.DeserializeObject<List<Brand>>(brandsJson);
+            Brands = brands.Select(b => b.name).Where(name => name != UnknownBrand).ToList();
             foreach (var jackpot in Jackpots) jackpot.jackpot = true;
         }
+
+        /// <summary>The brands that make this category of part, "compute" for example.</summary>
+        public IReadOnlyList<string> BrandsFor(string category) =>
+            brands.Where(b => b.categories.Contains(category)).Select(b => b.name).ToList();
 
         public StatInfo Stat(string id) => Tables.stats[id];
     }
