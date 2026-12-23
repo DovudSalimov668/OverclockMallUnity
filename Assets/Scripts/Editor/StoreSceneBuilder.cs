@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
@@ -26,6 +27,7 @@ namespace OverclockMall.EditorTools
 
         static StoreMaterials materials;
         static Transform store, lootSpots;
+        static readonly Dictionary<string, Mesh> boxes = new();
 
         [MenuItem("Overclock Mall/Rebuild Store Scene")]
         public static void Build()
@@ -33,16 +35,22 @@ namespace OverclockMall.EditorTools
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
+            boxes.Clear();
+            plan = null; // this is the small store
             materials = new StoreMaterials();
             store = new GameObject("Store", typeof(StaticStore)).transform;
             lootSpots = new GameObject("Loot Spots").transform;
 
             BuildRoom();
             BuildShopFront();
+            BuildMall();
             BuildShelves();
             BuildCounter();
+            BuildFurniture();
+            DrawWorkbench(new(-HalfWidth + 0.6f, 0, 16.4f), (material, min, max) => Box("Bench", material, min, max, false));
             BuildLights();
-            BuildPlayerAndParts();
+            BuildReflections(); // after everything that should be in the photo
+            BuildPlayerAndParts(new Vector3(DoorCenter, 0.05f, 1.2f), 0, 60);
 
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -60,7 +68,35 @@ namespace OverclockMall.EditorTools
             Box("Wall Back", materials.Wall, new(-x - t, 0, Depth), new(x + t, Height, Depth + t));
         }
 
-        // The mall is closed: a shutter blocks the door, so you can't walk out of step 1.
+        // A stretched cube also stretches its picture. This gives it texture coordinates in
+        // meters, so that a tile has the same size everywhere. Boxes of the same size share a mesh.
+        static void InMeters(GameObject box)
+        {
+            Vector3 size = box.transform.localScale;
+            string name = $"Box {size.x:0.00} x {size.y:0.00} x {size.z:0.00}";
+            var filter = box.GetComponent<MeshFilter>();
+            if (!boxes.TryGetValue(name, out var mesh))
+            {
+                mesh = boxes[name] = Object.Instantiate(filter.sharedMesh);
+                mesh.name = name;
+                var normals = mesh.normals;
+                mesh.uv = mesh.vertices.Select((p, i) => UvInMeters(Vector3.Scale(p, size), normals[i])).ToArray();
+                mesh.RecalculateTangents(); // the bumps need to know which way the picture runs
+            }
+            filter.sharedMesh = mesh;
+        }
+
+        // Looks at a surface from the front, from the side or from above, whatever fits best.
+        // The signs keep text readable: seen from behind, left and right change places.
+        public static Vector2 UvInMeters(Vector3 point, Vector3 direction)
+        {
+            float x = Mathf.Abs(direction.x), y = Mathf.Abs(direction.y), z = Mathf.Abs(direction.z);
+            return y >= x && y >= z ? new(point.x, point.z)
+                : x >= z ? new(point.z * Mathf.Sign(direction.x), point.y)
+                : new(-point.x * Mathf.Sign(direction.z), point.y);
+        }
+
+        // The door is open: its shutter is rolled up under the sign.
         static void BuildShopFront()
         {
             float half = WallThickness / 2;
@@ -69,10 +105,8 @@ namespace OverclockMall.EditorTools
             Box("Window Right", materials.Glass, new(DoorRight + 0.3f, 0, -0.05f), new(HalfWidth, WindowHeight, 0.05f));
             Box("Post Left", materials.Metal, new(DoorLeft - 0.3f, 0, -half), new(DoorLeft, WindowHeight, half));
             Box("Post Right", materials.Metal, new(DoorRight, 0, -half), new(DoorRight + 0.3f, WindowHeight, half));
-            Box("Shutter", materials.Metal, new(DoorLeft, 0, -0.05f), new(DoorRight, WindowHeight, 0.05f));
-            for (float y = 0.4f; y < WindowHeight; y += 0.4f)
-                Box("Shutter Line", materials.Dark, new(DoorLeft, y, 0.05f), new(DoorRight, y + 0.03f, 0.06f), false);
-            Box("Mall Floor", materials.Dark, new(-HalfWidth, -0.3f, -8), new(HalfWidth, 0, 0));
+            Box("Shutter", materials.Shutter, new(DoorLeft, WindowHeight - 0.35f, -0.12f), new(DoorRight, WindowHeight, 0.12f));
+            Box("Door Mat", materials.Dark, new(DoorLeft + 0.6f, 0, 0.3f), new(DoorRight - 0.6f, 0.012f, 1.7f), false);
         }
 
         static void BuildShelves()
@@ -102,6 +136,9 @@ namespace OverclockMall.EditorTools
                 Box("Board", materials.ShelfBoard,
                     new(x0 + 0.05f, y - 0.04f, Mathf.Min(faceZ, edgeZ)),
                     new(x1 - 0.05f, y, Mathf.Max(faceZ, edgeZ)), false);
+                float railZ = edgeZ + outward * 0.004f;
+                Box("Price Tags", materials.PriceTags,
+                    new(x0 + 0.05f, y - 0.04f, Mathf.Min(edgeZ, railZ)), new(x1 - 0.05f, y, Mathf.Max(edgeZ, railZ)), false);
                 for (float x = x0 + 0.8f; x <= x1 - 0.6f; x += LootSpacing)
                     LootSpot(new(x, y, faceZ + outward * LootFaceOffset));
             }
@@ -114,15 +151,15 @@ namespace OverclockMall.EditorTools
             LootSpot(new(-4.7f, 1, 2.5f));
         }
 
-        static void LootSpot(Vector3 position)
+        static void LootSpot(Vector3 position, string name = "Spot")
         {
-            var spot = new GameObject("Spot").transform;
+            var spot = new GameObject(name).transform;
             spot.SetParent(lootSpots);
             spot.position = position;
         }
 
         // Everything in the store is a stretched cube between two corners.
-        static void Box(string name, Material material, Vector3 min, Vector3 max, bool solid = true)
+        static GameObject Box(string name, Material material, Vector3 min, Vector3 max, bool solid = true)
         {
             var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
             box.name = name;
@@ -131,15 +168,17 @@ namespace OverclockMall.EditorTools
             box.transform.localScale = max - min;
             var renderer = box.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
+            InMeters(box);
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             // Decoration has no collider, so you can't get stuck on it.
             if (!solid) Object.DestroyImmediate(box.GetComponent<BoxCollider>());
+            return box;
         }
 
         static void AddToBuild()
         {
-            var others = EditorBuildSettings.scenes.Where(s => s.path != ScenePath);
-            EditorBuildSettings.scenes = others.Prepend(new EditorBuildSettingsScene(ScenePath, true)).ToArray();
+            // The game starts with the first scene: the start menu. The small store is only for quick tests in the Editor.
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(BackroomsScenePath, true), new EditorBuildSettingsScene(MallScenePath, true), new EditorBuildSettingsScene(ScenePath, false) };
         }
     }
 }

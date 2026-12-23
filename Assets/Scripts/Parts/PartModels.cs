@@ -20,27 +20,29 @@ namespace OverclockMall
         [Serializable] class Shape { public string name; public Piece[] pieces; }
         [Serializable] class ShapeList { public Shape[] shapes; }
 
-        const int PaletteSize = 16; // 16 x 16 pixels = room for 256 colors
+        // The browser game only stores colors. These are the ones of real materials;
+        // everything else is plastic.
+        const string Steels = "#c0c6cc #b9c0c8 #c9ced6 #d0d4da #9aa3ad #8a8f98 #8d93a6 #7d858e #8a94a6";
+        const string DarkMetals = "#5a5f66 #4a5058 #3c4148", Coppers = "#b87333 #e0a54a", Golds = "#d9b44a #d4a017 #ffc93f #ffd700";
+        const string Circuits = "#1d5e3a #2a6b3a #1f7a3a";
+        const string Woods = "#5a4630 #3b2f27 #b98352";
+        const string Blacks = "#16181d #1b1f2a #22262e #101216 #2b2f36";
+        // Shapes of things you can eat. They have no screws, and they aren't made of plastic.
+        const string Foods = " bread samsa bowl skewer block crystal ";
+        // Weapons and what you wear get stronger materials than the small parts on the shelves.
+        const string Armors = " helmet chestplate vest shield greaves jetpack arm rucksack batterypack ";
 
         readonly Dictionary<string, Shape> shapes = new();
         readonly Dictionary<string, Mesh> meshes = new();
-        readonly Dictionary<string, int> colorCells = new();
-        readonly Texture2D palette;
 
-        /// <summary>One material for all parts. Its texture is a palette: one pixel per color.</summary>
+        /// <summary>One material for all parts. The colors are stored in the meshes.</summary>
         public Material Material { get; }
 
-        public PartModels(string shapesJson, Material template)
+        public PartModels(string shapesJson, Material material)
         {
+            Material = material;
             foreach (var shape in JsonUtility.FromJson<ShapeList>(shapesJson).shapes)
                 shapes[shape.name] = shape;
-
-            palette = new Texture2D(PaletteSize, PaletteSize, TextureFormat.RGBA32, false)
-            {
-                name = "Part colors",
-                filterMode = FilterMode.Point // don't blend neighboring colors
-            };
-            Material = new Material(template) { name = "Parts", mainTexture = palette };
         }
 
         public Mesh GetMesh(Item item)
@@ -51,6 +53,12 @@ namespace OverclockMall
             if (!shapes.TryGetValue(model.shape, out var shape)) shape = shapes["box"];
             float size = model.size > 0 ? model.size : 1;
             var sketch = new MeshSketch();
+            var detailed = DetailedModels.Find(shape.name);
+            if (detailed != null)
+            {
+                detailed(new ModelKit(sketch, PartCatalog.ParseColor(model.color), PartCatalog.ParseColor(model.accent)));
+                return meshes[item.Id] = sketch.Build(item.Id);
+            }
             foreach (var piece in shape.pieces)
             {
                 string color = piece.color switch
@@ -67,7 +75,8 @@ namespace OverclockMall
                 // A Three.js ring stands upright, ours lies flat.
                 if (piece.kind == "torus") rotation *= Quaternion.AngleAxis(90, Vector3.right);
 
-                sketch.Place(position, rotation, piece.scale * size, ColorUv(color));
+                sketch.Place(position, rotation, piece.scale * size,
+                    PartCatalog.ParseColor(color), SurfaceOf(shape.name, piece.color, color));
                 switch (piece.kind)
                 {
                     case "box": sketch.Box(piece.size); break;
@@ -77,28 +86,28 @@ namespace OverclockMall
                     case "torus": sketch.Torus(piece.size.x, piece.size.y); break;
                 }
             }
-            palette.Apply(false);
+            sketch.Zoom = size;
+            DetailedModels.Extras(shape.name)?.Invoke(new ModelKit(sketch, PartCatalog.ParseColor(model.color), PartCatalog.ParseColor(model.accent)));
             return meshes[item.Id] = sketch.Build(item.Id);
         }
 
-        // The place of a color in the palette texture. New colors get the next free pixel.
-        Vector2 ColorUv(string hex)
+        static Surface SurfaceOf(string shape, string role, string color)
         {
-            if (!colorCells.TryGetValue(hex, out int cell))
-            {
-                cell = colorCells.Count % (PaletteSize * PaletteSize);
-                colorCells[hex] = cell;
-                palette.SetPixel(cell % PaletteSize, cell / PaletteSize, PartCatalog.ParseColor(hex));
-            }
-            return new Vector2(cell % PaletteSize + 0.5f, cell / PaletteSize + 0.5f) / PaletteSize;
+            if (Foods.Contains($" {shape} ") && !Steels.Contains(color)) return Surface.Food;
+            if (Circuits.Contains(color) || shape == "board" && role == "base") return Surface.Circuit;
+            if (Steels.Contains(color)) return Surface.Steel;
+            if (DarkMetals.Contains(color)) return Surface.Metal;
+            if (Coppers.Contains(color)) return Surface.Copper;
+            if (Golds.Contains(color)) return Surface.Gold;
+            if (Woods.Contains(color)) return Surface.Wood;
+            if (Blacks.Contains(color)) return Armors.Contains($" {shape} ") ? Surface.Rubber : Surface.Scuffed;
+            return role == "base" && Armors.Contains($" {shape} ") ? Surface.Paint : Surface.Plastic;
         }
 
         /// <summary>Things made with "new" at runtime must be destroyed by hand in Unity.</summary>
         public void Dispose()
         {
             foreach (var mesh in meshes.Values) UnityEngine.Object.Destroy(mesh);
-            UnityEngine.Object.Destroy(palette);
-            UnityEngine.Object.Destroy(Material);
         }
     }
 }

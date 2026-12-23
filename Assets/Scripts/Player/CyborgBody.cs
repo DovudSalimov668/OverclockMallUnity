@@ -1,0 +1,118 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace OverclockMall
+{
+    /// <summary>
+    /// Your character: a human with clothes and machine parts, and all of its movements. The legs and
+    /// the upper body move separately, so you can run and aim at the same time.
+    /// </summary>
+    [RequireComponent(typeof(Animation))]
+    public partial class CyborgBody : MonoBehaviour
+    {
+        const float WalkPace = 1, JogPace = 5.6f, SprintPace = 8.8f, WalkUntil = 2.4f, JogUntil = 6;
+        const string Aim = "Pistol_Idle_Loop", Guard = "Sword_Idle";
+
+        [SerializeField] SkinnedMeshRenderer skin, eyebrows;
+        [SerializeField] Material jacket, trousers, boots, plate, machine;
+
+        readonly List<Mesh> meshes = new();
+        Animation moves;
+        Transform chest, hand, index, pinky, middle;
+        float busyUntil;
+        string held; // the pose of the arms, or null
+
+        /// <summary>The middle of the right palm.</summary>
+        public Vector3 Palm => Vector3.Lerp(hand.position, middle.position, 0.75f);
+        /// <summary>Where a blade in the fist points.</summary>
+        public Vector3 FistUp => (index.position - pinky.position).normalized;
+        public Vector3 FistForward => (middle.position - hand.position).normalized;
+
+        void Awake()
+        {
+            BuildBody();
+            CutArms();
+            Transform Bone(string name) => skin.bones.First(b => b.name == name);
+            (chest, hand, index, pinky, middle) = (Bone("spine_02"), Bone("hand_r"), Bone("index_01_r"), Bone("pinky_01_r"), Bone("middle_01_r"));
+            moves = GetComponent<Animation>();
+            foreach (string name in new[] { Aim, Guard, "Pistol_Shoot", "Sword_Attack", "Punch_Cross" })
+            {
+                moves[name].layer = name is Aim or Guard ? 1 : 2;
+                moves[name].AddMixingTransform(Bone("spine_01"), true);
+            }
+        }
+
+        void BuildBody()
+        {
+            var cutter = new BodyCutter(transform, skin);
+            // "m" makes the piece smaller: skin under the clothes is only left at their edges.
+            bool Jacket(Vector3 p, string bone, float m) => p.y > 0.915f + m && p.x > -0.235f + m && p.x < 0.665f - m
+                && (bone == "pelvis" || bone.StartsWith("spine") || bone.StartsWith("clavicle") || bone.StartsWith("upperarm") || bone == "lowerarm_l" || bone == "neck_01" && p.y < 1.535f - m || bone.StartsWith("thigh") && p.y > 0.93f + m);
+            bool Trousers(Vector3 p, string bone, float m) => p.y < 1.03f - m && p.y > (p.x > 0 ? 0.5f : 0.2f) + m
+                && (bone is "pelvis" or "spine_01" || bone.StartsWith("thigh") || bone.StartsWith("calf"));
+            bool Boot(Vector3 p, string bone, float m) => p.x < 0 && p.y < 0.3f - m && (bone.StartsWith("calf") || bone.StartsWith("foot") || bone.StartsWith("ball"));
+            bool Metal(Vector3 p, string bone) => p.x < -0.2f && p.y > 1.2f && bone.EndsWith("_r") && bone != "clavicle_r"
+                || p.x > 0 && p.y < 0.5f && (bone.StartsWith("calf") || bone.StartsWith("foot") || bone.StartsWith("ball"));
+
+            var coat = cutter.Cut("Jacket", (p, b) => Jacket(p, b, 0), 0.021f, 5);
+            Add(coat, jacket);
+            Add(cutter.Cut("Trousers", (p, b) => Trousers(p, b, 0), 0.013f, 5), trousers);
+            Add(cutter.Cut("Boot", (p, b) => Boot(p, b, 0), 0.017f, 6), boots);
+            Add(cutter.Cut("Face Plate", (p, b) => b == "Head" && p.x < -0.01f && p.y is > 1.655f and < 1.79f && p.z < 0.03f, 0.0035f, 1), plate);
+            Add(new CyborgParts(cutter, coat).Build(), machine);
+            var rest = cutter.Cut("Skin", (p, b) => !Metal(p, b) && (!Jacket(p, b, 0.035f) || b == "lowerarm_l" && p.x > 0.5f) && !Trousers(p, b, 0.035f) && !Boot(p, b, 0.035f));
+            Add(rest, skin.sharedMaterial);
+            Add(new BodyCutter(transform, eyebrows).Cut("Eyebrow", (p, _) => p.x > 0), eyebrows.sharedMaterial); // the other one was on the metal side
+            skin.enabled = eyebrows.enabled = false;
+
+            void Add(Mesh mesh, Material material)
+            {
+                meshes.Add(mesh);
+                cutter.Wear(mesh, material);
+            }
+        }
+
+        /// <param name="speed">In meters per second; less than 0 when you walk backward</param>
+        public void Move(float speed, bool isFlying, bool isDead)
+        {
+            float pace = Mathf.Abs(speed);
+            string wanted = isDead ? "Death01" : isFlying ? "Jump_Loop" : pace < 0.3f ? "Idle_Loop"
+                : pace < WalkUntil ? "Walk_Loop" : pace < JogUntil ? "Jog_Fwd_Loop" : "Sprint_Loop";
+            float natural = wanted switch { "Walk_Loop" => WalkPace, "Jog_Fwd_Loop" => JogPace, "Sprint_Loop" => SprintPace, _ => 0 };
+            if (natural > 0) moves[wanted].speed = speed / natural;
+            if (!moves.IsPlaying(wanted)) moves.CrossFade(wanted, 0.18f);
+            if (isDead) Hold(null);
+        }
+
+        /// <summary>How the arms hold the weapon. Null = they swing freely.</summary>
+        public void Hold(bool? isGun)
+        {
+            string pose = isGun switch { true => Aim, false => Guard, _ => null };
+            if (pose == held) return;
+            if (held != null) moves.Blend(held, 0, 0.2f);
+            if (pose != null) moves.CrossFade(pose, 0.2f);
+            held = pose;
+        }
+
+        public void Attack(bool isGun, bool isEmpty = false)
+        {
+            string move = isGun ? "Pistol_Shoot" : isEmpty ? "Punch_Cross" : "Sword_Attack";
+            float speed = isGun ? 1.6f : 2.4f;
+            if (Time.time < busyUntil && isGun) return; // fast guns would shake the arms
+            (moves[move].time, moves[move].speed) = (0, speed);
+            moves.CrossFade(move, 0.05f);
+            busyUntil = Time.time + moves[move].length / speed;
+            moves[move].wrapMode = WrapMode.Once;
+        }
+
+        /// <summary>Bends the upper body up or down to where you look. Call it after the animation.</summary>
+        public void Lean(float degrees, Vector3 right) => chest.Rotate(right, degrees, Space.World);
+
+        // Unity doesn't throw away meshes from code by itself.
+        void OnDestroy()
+        {
+            foreach (var mesh in meshes) Destroy(mesh);
+        }
+    }
+}

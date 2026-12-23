@@ -13,12 +13,22 @@ namespace OverclockMall
         [SerializeField] Material glowMaterial;
 
         [Header("Settings")]
-        [SerializeField, Min(0)] int partCount = 40;
+        [SerializeField, Min(0), Tooltip("Only for places without a kind of shop")] int partCount = 40;
+        [SerializeField, Tooltip("Parts farther away than this don't turn around")] float animateDistance = 25;
         [SerializeField, Tooltip("The same seed always gives the same parts. 0 = different every time")] int seed;
 
+        // The same limits as in the browser game, so the store can't fill up with things nobody wants.
+        public const int MaxDropped = 120;
+        public const float DroppedSeconds = 180;
+
         readonly List<PartItem> items = new();
+        readonly List<(PartItem item, float until)> dropped = new(); // the oldest is always the first
         readonly List<Material> glowMaterials = new();
+        readonly Dictionary<PartItem, Transform> places = new(); // where the parts of the shops lie
+        readonly List<(Transform place, float time)> empty = new(); // and when something new comes
+        System.Random random;
         Mesh glowMesh;
+        Transform viewer;
 
         public IReadOnlyList<PartItem> Items => items;
         public PartItem Target { get; set; }
@@ -26,10 +36,15 @@ namespace OverclockMall
         void Start()
         {
             CreateGlow(data.Catalog);
+            viewer = Camera.main.transform;
 
-            var random = seed == 0 ? new System.Random() : new System.Random(seed);
+            random = seed == 0 ? new System.Random() : new System.Random(seed);
             var free = new List<Transform>();
-            foreach (Transform spot in lootSpots) free.Add(spot);
+            foreach (Transform spot in lootSpots)
+            {
+                if (!data.Loot.Knows(spot.name)) free.Add(spot);
+                else if (random.NextDouble() < data.Loot.FillRatio) Fill(spot);
+            }
 
             for (int i = 0; i < partCount && free.Count > 0; i++)
             {
@@ -39,11 +54,27 @@ namespace OverclockMall
             }
         }
 
+        // The name of a place says which kind of shop it belongs to.
+        void Fill(Transform place) => places[Spawn(data.Loot.Roll(place.name, random), place.position)] = place;
+
+        // Somebody took something. After a minute, something new lies there, but not in front of your nose.
+        void Refill()
+        {
+            for (int i = empty.Count - 1; i >= 0; i--)
+            {
+                var (place, time) = empty[i];
+                if (Time.time < time) continue;
+                bool seen = (place.position - viewer.position).sqrMagnitude < 8 * 8;
+                if (seen) empty[i] = (place, Time.time + 5);
+                else { empty.RemoveAt(i); Fill(place); }
+            }
+        }
+
         /// <summary>Puts one thing into the world, ready to be picked up.</summary>
-        public void Spawn(Item thing, Vector3 position)
+        public PartItem Spawn(Item thing, Vector3 position)
         {
             var rarity = data.Catalog.Rarity(thing.Tier);
-            var root = new GameObject();
+            var root = new GameObject { layer = lootSpots.gameObject.layer };
             root.transform.SetParent(transform);
             root.transform.position = position;
             var model = AddMesh("Model", root.transform, data.Models.GetMesh(thing), data.Models.Material);
@@ -52,11 +83,21 @@ namespace OverclockMall
             var item = root.AddComponent<PartItem>();
             item.Setup(thing, rarity, model, items.Count * 2.399f); // a different phase, so they don't move in sync
             items.Add(item);
+            return item;
+        }
+
+        /// <summary>Like Spawn, but it disappears after three minutes.</summary>
+        public PartItem Drop(Item thing, Vector3 position)
+        {
+            if (dropped.Count >= MaxDropped) Remove(dropped[0].item);
+            var item = Spawn(thing, position);
+            dropped.Add((item, Time.time + DroppedSeconds));
+            return item;
         }
 
         static Transform AddMesh(string name, Transform parent, Mesh mesh, Material material)
         {
-            var child = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            var child = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)) { layer = parent.gameObject.layer };
             child.transform.SetParent(parent, false);
             child.GetComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = child.GetComponent<MeshRenderer>();
@@ -70,7 +111,7 @@ namespace OverclockMall
         void CreateGlow(PartCatalog catalog)
         {
             var sketch = new MeshSketch();
-            sketch.Place(Vector3.up * 0.006f, Quaternion.identity, Vector3.one, Vector2.zero);
+            sketch.Place(Vector3.up * 0.006f, Quaternion.identity, Vector3.one, Color.white, Surface.Plastic);
             sketch.Cylinder(0.15f, 0.17f, 0.012f, 20);
             glowMesh = sketch.Build("Glow");
             foreach (var rarity in catalog.Rarities)
@@ -84,7 +125,12 @@ namespace OverclockMall
         void Update()
         {
             float time = Time.time, deltaTime = Time.deltaTime;
-            foreach (var item in items) item.Animate(time, deltaTime, item == Target);
+            while (dropped.Count > 0 && time >= dropped[0].until) Remove(dropped[0].item);
+            Refill();
+            Vector3 here = viewer.position;
+            float near = animateDistance * animateDistance;
+            foreach (var item in items)
+                if ((item.Center - here).sqrMagnitude < near) item.Animate(time, deltaTime, item == Target);
         }
 
         /// <summary>
@@ -122,7 +168,9 @@ namespace OverclockMall
         public void Remove(PartItem item)
         {
             if (!items.Remove(item)) return;
+            dropped.RemoveAll(d => d.item == item);
             if (Target == item) Target = null;
+            if (places.Remove(item, out var place)) empty.Add((place, Time.time + data.Loot.SecondsUntilNew(item.Item)));
             Destroy(item.gameObject);
         }
 

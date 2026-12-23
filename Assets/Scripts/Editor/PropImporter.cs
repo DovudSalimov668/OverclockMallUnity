@@ -1,0 +1,39 @@
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+namespace OverclockMall.EditorTools
+{
+    /// <summary>
+    /// Import settings for the realistic props from Poly Haven and for the bunker. Every material of a model gets the
+    /// pictures that carry its name: NAME_Color, NAME_Normal and NAME_Mask.
+    /// </summary>
+    public class PropImporter : AssetPostprocessor
+    {
+        public const string Folder = "Assets/ThirdParty/PolyHaven/";
+
+        const string Bunker = "Assets/ThirdParty/Bunker/";
+        bool IsOurs => assetPath.StartsWith(Folder) || assetPath.StartsWith(Bunker);
+
+        public override uint GetVersion() => 2;
+
+        void OnPreprocessModel()
+        {
+            if (!IsOurs) return;
+            var importer = (ModelImporter)assetImporter;
+            importer.importAnimation = importer.importCameras = importer.importLights = false;
+            importer.animationType = ModelImporterAnimationType.None;
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+            importer.isReadable = true; // the scene builder glues many props into one mesh
+        }
+
+        void OnPreprocessTexture()
+        {
+            if (!IsOurs) return;
+            var importer = (TextureImporter)assetImporter;
+            importer.maxTextureSize = 1024;
+            if (assetPath.Contains("_Normal")) importer.textureType = TextureImporterType.NormalMap;
+            else if (assetPath.Contains("_Mask")) importer.sRGBTexture = false;
+        }
+    }
+}

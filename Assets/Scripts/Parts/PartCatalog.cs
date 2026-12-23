@@ -67,23 +67,30 @@ namespace OverclockMall
         /// <summary>Same rule as the browser game: roll the rarity first, then a part that exists at it.</summary>
         public PartInstance Roll(System.Random random)
         {
-            float total = 0;
-            foreach (var r in Rarities) total += r.dropWeight;
-
-            float roll = (float)random.NextDouble() * total;
-            var rarity = Rarities[0];
-            foreach (var r in Rarities)
-            {
-                rarity = r;
-                roll -= r.dropWeight;
-                if (roll < 0) break;
-            }
-
+            var rarity = RollRarity(random);
             var possible = new List<PartDef>();
             foreach (var p in Parts)
                 if (p.lootable && p.category != "special" && p.tierMin <= rarity.tier && rarity.tier <= p.tierMax)
                     possible.Add(p);
             return new PartInstance(possible[random.Next(possible.Count)], rarity.tier, random.Next(101));
+        }
+
+        /// <summary>One certain part, with a random rarity that it can have.</summary>
+        public PartInstance Roll(PartDef part, System.Random random) =>
+            new(part, Mathf.Clamp(RollRarity(random).tier, part.tierMin, part.tierMax), random.Next(101));
+
+        RarityTier RollRarity(System.Random random)
+        {
+            float total = 0;
+            foreach (var r in Rarities) total += r.dropWeight;
+
+            float roll = (float)random.NextDouble() * total;
+            foreach (var r in Rarities)
+            {
+                roll -= r.dropWeight;
+                if (roll < 0) return r;
+            }
+            return Rarities[0];
         }
 
         /// <summary>Turns "#3fa2ff" into a Unity color.</summary>

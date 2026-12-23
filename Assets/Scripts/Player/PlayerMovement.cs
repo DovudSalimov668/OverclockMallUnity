@@ -21,16 +21,49 @@ namespace OverclockMall
         [SerializeField, Tooltip("Degrees per pixel of mouse movement")] float mouseSensitivity = 0.1f;
 
         const float MaxFallSpeed = 40f;
+        const float LiftNeeded = 4f, HoverAcceleration = 30f; // from the browser game
+        const float FlySpeed = 9, FlySprint = 2.2f, DoublePressSeconds = 0.3f;
         const float StickToGround = 2f; // a small push down, so isGrounded stays true while walking
 
         CharacterController body;
-        InputAction move, look, jump, sprint;
+        InputAction move, look, jump, sprint, crouch;
         Vector3 velocity;
-        float pitch;
+        float pitch, eyeHeight, lying, lastJump = -1, bounce;
+        PlayerWeapon weapon;
 
         bool mouseIsFree;
 
         public Transform Eyes => eyes;
+        /// <summary>At the eyes too, but looks exactly at what the cross is on. In first person that is the same.</summary>
+        public Transform Aim { get; private set; }
+
+        /// <summary>From the pause menu: 1 is normal, 2 turns twice as fast.</summary>
+        public float SensitivityFactor { get; set; } = 1;
+
+        /// <summary>1 is normal, 0.6 is 40% slower. A taser does that.</summary>
+        public float SpeedFactor { get; set; } = 1;
+        /// <summary>The same, from what you wear: heavy plates make you slower.</summary>
+        public float GearFactor { get; set; } = 1;
+        /// <summary>From the injector, only for a few seconds.</summary>
+        public float BoostFactor { get; set; } = 1;
+        /// <summary>From food. While you eat you are slower.</summary>
+        public float FoodFactor { get; set; } = 1;
+        /// <summary>Only when you run.</summary>
+        public float SprintFactor { get; set; } = 1;
+        /// <summary>From a hover pack or wings: hold the jump key in the air. 0 means you can't fly.</summary>
+        public float Lift { get; set; }
+        /// <summary>How much energy that needs per second.</summary>
+        public float LiftEnergy { get; set; }
+        public bool IsHovering { get; private set; }
+        /// <summary>From the floor you are on: 0.4 on the space station, so you jump higher and fall slowly.</summary>
+        public float GravityFactor { get; set; } = 1;
+        /// <summary>How well your feet hold the ground. On ice it is almost nothing.</summary>
+        public float Grip { get; set; } = 1;
+        /// <summary>For creative mode: press the jump key twice quickly to fly, and again to stop.</summary>
+        public bool CanFly { get; set; }
+        public bool IsFlying { get; private set; }
+        /// <summary>True while you are knocked out: you fall over and can't move.</summary>
+        public bool IsFrozen { get; set; }
 
         /// <summary>True while a window is open: you can still walk, but the mouse clicks buttons.</summary>
         public bool MouseIsFree
@@ -46,11 +79,16 @@ namespace OverclockMall
         void Awake()
         {
             body = GetComponent<CharacterController>();
+            eyeHeight = eyes.localPosition.y;
+            Aim = new GameObject("Aim").transform;
+            Aim.SetParent(eyes, false);
+            weapon = GetComponent<PlayerWeapon>();
             // The key bindings are in Assets/InputSystem_Actions (double-click it to change them).
             move = InputSystem.actions.FindAction("Player/Move", true);
             look = InputSystem.actions.FindAction("Player/Look", true);
             jump = InputSystem.actions.FindAction("Player/Jump", true);
             sprint = InputSystem.actions.FindAction("Player/Sprint", true);
+            crouch = InputSystem.actions.FindAction("Player/Crouch", true);
         }
 
         void OnEnable() => Cursor.lockState = CursorLockMode.Locked;
@@ -59,17 +97,72 @@ namespace OverclockMall
         // Unity calls Update once per frame.
         void Update()
         {
+            if (Time.timeScale == 0) return; // the pause menu is open
             UpdateCursor();
-            if (Cursor.lockState == CursorLockMode.Locked) Look(look.ReadValue<Vector2>() * mouseSensitivity);
-            Move(Time.deltaTime);
+            LieDown();
+            if (IsFrozen) return;
+            if (Cursor.lockState == CursorLockMode.Locked) Look(look.ReadValue<Vector2>() * (mouseSensitivity * SensitivityFactor));
+            UpdateFlying();
+            if (IsFlying) Fly(Time.deltaTime);
+            else Move(Time.deltaTime);
         }
 
-        // Esc frees the mouse, a click captures it again.
+        void UpdateFlying()
+        {
+            if (!CanFly) IsFlying = false;
+            else if (jump.WasPressedThisFrame())
+            {
+                if (Time.time - lastJump < DoublePressSeconds) (IsFlying, lastJump) = (!IsFlying, -1);
+                else lastJump = Time.time;
+            }
+        }
+
+        // Up with the jump key, down with the crouch key. Walls still stop you.
+        void Fly(float deltaTime)
+        {
+            Vector2 input = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1);
+            float up = (jump.IsPressed() ? 1 : 0) - (crouch.IsPressed() ? 1 : 0);
+            Vector3 way = transform.right * input.x + transform.forward * input.y + Vector3.up * up;
+            velocity = Vector3.MoveTowards(velocity, way * (FlySpeed * (sprint.IsPressed() ? FlySprint : 1)), 60 * deltaTime);
+            body.Move(velocity * deltaTime);
+            if (body.isGrounded && up < 0) IsFlying = false; // you landed
+        }
+
+        // The mouse gets free when you switch to another program. A click captures it again.
         void UpdateCursor()
         {
             if (mouseIsFree) return;
-            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Cursor.lockState = CursorLockMode.None;
-            else if (Mouse.current?.leftButton.wasPressedThisFrame == true) Cursor.lockState = CursorLockMode.Locked;
+            if (Mouse.current?.leftButton.wasPressedThisFrame == true) Cursor.lockState = CursorLockMode.Locked;
+        }
+
+        /// <summary>To another place at once. Unity's CharacterController would undo that, so it is off for a moment.</summary>
+        public void JumpTo(Vector3 place)
+        {
+            body.enabled = false;
+            transform.position = place;
+            body.enabled = true;
+            velocity = Vector3.zero;
+        }
+
+        /// <summary>Something under your feet moves, like an elevator or an escalator.</summary>
+        public void Carry(Vector3 step)
+        {
+            if (body.enabled) body.Move(step);
+        }
+
+        /// <summary>A jump pad throws you up.</summary>
+        public void Bounce(float speed) => bounce = speed;
+
+        /// <summary>Throws you back, for example when the mech runs into you.</summary>
+        public void Push(Vector3 speed) => velocity += speed;
+
+        // The camera sinks to the floor and turns to the side, and gets up again afterward.
+        void LieDown()
+        {
+            if (IsFrozen == false && lying == 0) return;
+            lying = Mathf.MoveTowards(lying, IsFrozen ? 1 : 0, Time.deltaTime * 2.5f);
+            eyes.localPosition = Vector3.up * Mathf.Lerp(eyeHeight, 0.35f, lying);
+            eyes.localRotation = Quaternion.Euler(pitch, 0, lying * 55);
         }
 
         void Look(Vector2 degrees)
@@ -85,17 +178,22 @@ namespace OverclockMall
             // ClampMagnitude: without it, W+D together would be 1.41 times faster than W alone.
             Vector2 input = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1);
             bool grounded = body.isGrounded;
-            float speed = sprint.IsPressed() && input.y > 0.1f ? sprintSpeed : walkSpeed;
+            float speed = (sprint.IsPressed() && input.y > 0.1f ? sprintSpeed * SprintFactor : walkSpeed) * SpeedFactor * GearFactor * BoostFactor * FoodFactor;
             Vector3 target = (transform.right * input.x + transform.forward * input.y) * speed;
 
             float vertical = velocity.y;
             velocity.y = 0;
-            float acceleration = grounded ? groundAcceleration : airAcceleration;
+            float acceleration = grounded ? groundAcceleration * Grip : airAcceleration;
             velocity = Vector3.MoveTowards(velocity, target, acceleration * deltaTime);
 
             if (grounded && jump.IsPressed()) vertical = jumpSpeed;
             else if (grounded) vertical = -StickToGround;
-            float newVertical = Mathf.Max(vertical - gravity * deltaTime, -MaxFallSpeed);
+            if (bounce > 0) (vertical, bounce) = (bounce, 0);
+            float newVertical = Mathf.Max(vertical - gravity * GravityFactor * deltaTime, -MaxFallSpeed);
+
+            IsHovering = !grounded && Lift > 0 && jump.IsPressed() && weapon.UseEnergy(LiftEnergy * deltaTime);
+            // A pack with 7 m/s lift climbs with 3, wings with 3 let you sink slowly.
+            if (IsHovering) newVertical = Mathf.MoveTowards(vertical, Mathf.Min(Lift - LiftNeeded, 8), HoverAcceleration * deltaTime);
 
             // The average of old and new speed gives the same jump height at any frame rate.
             velocity.y = (vertical + newVertical) / 2;

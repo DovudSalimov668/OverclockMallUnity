@@ -1,0 +1,270 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace OverclockMall
+{
+    /// <summary>Puts robots at their posts, brings them back after a while, and drops what they carried.</summary>
+    public class RobotSpawner : MonoBehaviour
+    {
+        const float SafeDistance = 7; // nobody appears right next to you
+        const float AwakeDistance = 55;
+
+        [SerializeField] GameData data;
+        [SerializeField] PlayerHealth player;
+        [SerializeField] PlayerWeapon weapon;
+        [SerializeField] PartSpawner parts;
+        [SerializeField] ShotEffects effects;
+        [SerializeField] WalkMap map;
+        [SerializeField, Tooltip("How the eyes glow")] Material calm, angry;
+        [SerializeField, Tooltip("Animated bodies. Kinds that are not in this list are made of simple shapes")] AnimatedModel[] looks = { };
+
+        readonly System.Random random = new();
+        readonly List<Robot> robots = new();
+        readonly Dictionary<Robot, RobotPost> posts = new();
+        readonly List<(RobotPost post, int group, float at)> waiting = new();
+        RobotModels models;
+        Transform decoy;
+        bool isOn = true;
+        float nextNap;
+
+        public GameData Data => data;
+        public PlayerHealth Player => player;
+        public ShotEffects Effects => effects;
+        public WalkMap Map => map;
+        public RobotModels Models => models;
+        /// <summary>Off: there are no robots at all.</summary>
+        public bool IsOn
+        {
+            get => isOn;
+            set
+            {
+                isOn = value;
+                foreach (var robot in robots)
+                {
+                    robot.gameObject.SetActive(isOn);
+                    if (isOn) robot.CalmDown();
+                }
+            }
+        }
+
+        /// <summary>Clouds that nobody can look through.</summary>
+        public List<EffectArea> Smoke { get; } = new();
+        /// <summary>Until then, the scanner shows robots through walls.</summary>
+        public float ScanUntil { get; set; }
+        public float ScanRange { get; set; }
+        /// <summary>Whom the robots are after: you, or your hologram.</summary>
+        public Transform Target => decoy != null ? decoy : player.transform;
+        public RobotRules Rules => data.Combat.RobotRules;
+        public IReadOnlyList<Robot> Robots => robots;
+        public AnimatedModel[] Looks { get => looks; set => looks = value; }
+
+        public event Action<Robot> Broken, AttackedPlayer, Alarmed, Calmed, MechWindup, MechCrash;
+        public event Action<Janitor> BossPhase;
+        /// <summary>A robot lost this much health.</summary>
+        public event Action<Robot, float> Hurt;
+
+        void Awake() =>
+            models = new RobotModels(data.Models.Material, calm, angry, looks);
+
+        // The map of a large mall takes a moment. The robots come when it is ready.
+        IEnumerator Start()
+        {
+            while (!map.IsReady) yield return null;
+            weapon.Noise += (place, range) => { if (isOn) foreach (var robot in robots) robot.Hear(place, range); };
+            int group = 0;
+            foreach (var post in GetComponentsInChildren<RobotPost>())
+            {
+                for (int i = 0; i < post.count; i++) Spawn(post, group);
+                group++;
+            }
+        }
+
+        void Update()
+        {
+            if (!isOn) return;
+            for (int i = waiting.Count - 1; i >= 0; i--)
+            {
+                var (post, group, at) = waiting[i];
+                if (Time.time < at || (post.transform.position - player.transform.position).magnitude < SafeDistance) continue;
+                waiting.RemoveAt(i);
+                Spawn(post, group);
+            }
+            if (Time.time >= nextNap) LetSleep();
+            foreach (var robot in robots)
+                if (robot.isActiveAndEnabled) models.ShowMood(robot);
+        }
+
+        // Robots far away, or on another floor, sleep until you come closer. That saves a lot of work.
+        void LetSleep()
+        {
+            nextNap = Time.time + 0.4f;
+            Vector3 you = player.transform.position;
+            foreach (var robot in robots)
+            {
+                Vector3 way = robot.transform.position - you;
+                bool awake = robot.IsAngry || Mathf.Abs(way.y) < 6 && way.sqrMagnitude < AwakeDistance * AwakeDistance;
+                if (robot.gameObject.activeSelf != awake) robot.gameObject.SetActive(awake);
+            }
+        }
+
+        void Spawn(RobotPost post, int group)
+        {
+            Vector2 aside = UnityEngine.Random.insideUnitCircle * (post.count > 1 ? 1.5f : 0.1f);
+            var robot = Make(post.kind, post.transform.position + new Vector3(aside.x, 0, aside.y), post.transform.rotation, group);
+            if (post.sight > 0) robot.Sight = post.sight;
+            if (robot is Drone drone) (drone.Route, drone.Area) = (post.route, post.area);
+            posts[robot] = post;
+        }
+
+        /// <summary>The boss calls some vacuums. They come at once, and they don't come back when they are broken.</summary>
+        public void CallHelp(Robot boss, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 aside = Quaternion.Euler(0, 360f * i / count, 0) * Vector3.forward * 3;
+                Make("vacuum", boss.transform.position + aside, Quaternion.LookRotation(aside), boss.Group).StartChase();
+            }
+        }
+
+        public void LostYou(Robot robot) => Calmed?.Invoke(robot);
+        public void EnterPhase(Janitor boss) => BossPhase?.Invoke(boss);
+
+        Robot Make(string kind, Vector3 place, Quaternion turn, int group)
+        {
+            var def = data.Combat.Robot(kind);
+            if (map.FindPlace(place, 3, map.TypeFor(def.flyHeight > 0 ? 0 : (float)def.radius), out var free)) place = free;
+
+            var body = models.Build(kind, def);
+            body.transform.SetParent(transform);
+            body.transform.SetPositionAndRotation(place, turn);
+            var robot = (Robot)body.AddComponent(kind switch
+            {
+                "drone" => typeof(Drone),
+                "terminator" => typeof(Terminator),
+                "mech" => typeof(Mech),
+                "janitor" => typeof(Janitor),
+                _ => typeof(Robot)
+            });
+            robot.Setup(this, def, group);
+            robot.name = def.name;
+            robot.GetComponent<Health>().Hurt += (_, _) => models.Flash(robot);
+            robots.Add(robot);
+            body.SetActive(isOn);
+            return robot;
+        }
+
+        /// <summary>One sees you: now the whole group comes.</summary>
+        public void Alarm(Robot first)
+        {
+            if (!first.IsAngry) Alarmed?.Invoke(first);
+            float alarm = (float)first.Kind.alertRadius; // a drone also calls all others to come and look
+            foreach (var robot in robots)
+                if (robot == first || robot.Group == first.Group) robot.StartChase();
+                else if (alarm > 0 && (robot.transform.position - first.transform.position).magnitude < alarm)
+                    robot.Hear(player.transform.position, float.MaxValue);
+        }
+
+        /// <summary>All robots whose body is within this distance.</summary>
+        public List<Robot> Near(Vector3 center, float distance) => !isOn ? new List<Robot>() :
+            robots.Where(r => (Closest(r, center) - center).sqrMagnitude <= distance * distance).ToList();
+
+        // A robot that sleeps has no working collider. Unity then answers with "center" itself,
+        // as if the robot stood right there, so its own place is used instead.
+        static Vector3 Closest(Robot robot, Vector3 center) => robot.gameObject.activeInHierarchy
+            ? robot.GetComponent<Collider>().ClosestPoint(center) : robot.transform.position;
+
+        /// <summary>Like Near, but only robots on the same floor. For grenades and puddles.</summary>
+        public List<Robot> InBlast(Vector3 center, float distance) => Near(center, distance).Where(r =>
+        {
+            Vector3 feet = r.transform.position + Vector3.up * 0.3f;
+            return !IsBlocked(feet, new Vector3(feet.x, center.y + 0.3f, feet.z));
+        }).ToList();
+
+        /// <summary>A picture of you that all robots fall for.</summary>
+        public void ShowDecoy(Vector3 place, Quaternion turn, float seconds)
+        {
+            if (decoy != null) Destroy(decoy.gameObject);
+            decoy = models.BuildFriend("decoy").transform;
+            decoy.SetPositionAndRotation(place, turn);
+            Destroy(decoy.gameObject, seconds);
+        }
+
+        /// <summary>A robot hits what it is after. A hologram doesn't mind.</summary>
+        public void HitTarget(float damage, Vector3 from, HitEffect effect = null)
+        {
+            if (decoy == null) player.Hit(damage, from, effect);
+        }
+
+        /// <summary>True if a wall or a shelf is in between. Other robots don't count.</summary>
+        public bool IsBlocked(Vector3 from, Vector3 to) =>
+            Physics.Linecast(from, to, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+            && hit.collider.GetComponentInParent<Health>() == null;
+
+        public void Attacked(Robot robot)
+        {
+            Move(robot, UnityEngine.Random.value < 0.6f ? "Punch" : "Kick", 0.6f);
+            AttackedPlayer?.Invoke(robot);
+        }
+
+        public void WindingUp(Mech mech)
+        {
+            Move(mech, "Pickup", (float)mech.Kind.charge.windup); // it bends down before it runs
+            MechWindup?.Invoke(mech);
+        }
+
+        public void Crash(Mech mech)
+        {
+            Move(mech, "HitRecieve_1", (float)mech.Kind.charge.crashStun);
+            MechCrash?.Invoke(mech);
+        }
+
+        static void Move(Robot robot, string clip, float seconds)
+        {
+            var look = robot.GetComponentInChildren<RobotLook>();
+            if (look != null) look.Play(clip, seconds);
+        }
+
+        public void WasHurt(Robot robot, float amount) => Hurt?.Invoke(robot, amount);
+
+        public void Died(Robot robot)
+        {
+            if (posts.Remove(robot, out var post)) waiting.Add((post, robot.Group, Time.time + (float)robot.Kind.respawnSeconds));
+            robots.Remove(robot);
+            models.Forget(robot);
+
+            Vector3 middle = robot.GetComponentInChildren<Collider>().bounds.center;
+            effects.ShowFlash(middle, new Color(1, 0.6f, 0.2f));
+            effects.ShowSparks(middle, Vector3.up * 1.5f, new Color(1, 0.6f, 0.2f), 35);
+            DropLoot(robot);
+            Broken?.Invoke(robot);
+            var look = robot.GetComponentInChildren<RobotLook>();
+            if (look != null) look.Fall();
+            else if (robot.TryGetComponent(out RobotSway sway)) sway.Fall();
+            Destroy(robot.gameObject);
+        }
+
+        void DropLoot(Robot robot)
+        {
+            var drops = robot.Kind.drops;
+            if (random.NextDouble() >= drops.chance) return;
+            int count = random.Next(drops.count[0], drops.count[1] + 1);
+            for (int i = 0; i < count; i++)
+            {
+                int tier = drops.quantumChance is double best
+                    ? random.NextDouble() < best ? drops.tier[1] : drops.tier[0]
+                    : random.Next(drops.tier[0], drops.tier[1] + 1);
+                var fitting = data.Catalog.Parts.Where(p => p.lootable && p.tierMin <= tier && p.tierMax >= tier).ToList();
+                if (fitting.Count == 0) continue;
+                Vector3 place = robot.transform.position + new Vector3(UnityEngine.Random.value - 0.5f, 0, UnityEngine.Random.value - 0.5f) * 0.6f;
+                if (map.FindPlace(place, 2, map.TypeFor(0), out var free)) place = free;
+                place = Ground.Below(place);
+                parts.Drop(new PartInstance(fitting[random.Next(fitting.Count)], tier, random.Next(20, 101)), place);
+            }
+        }
+
+        void OnDestroy() => models?.Dispose();
+    }
+}
