@@ -58,6 +58,7 @@ namespace OverclockMall
         /// <summary>The robot is gone, but what is left of it falls down and rolls away.</summary>
         public void Fall()
         {
+            if (GetComponentInChildren<RobotLook>() is { } look && look != null) look.Freeze();
             var wreck = new GameObject("Wreck") { layer = LayerMask.NameToLayer("Ignore Raycast") };
             wreck.transform.SetPositionAndRotation(transform.position, transform.rotation);
             foreach (var part in parts)

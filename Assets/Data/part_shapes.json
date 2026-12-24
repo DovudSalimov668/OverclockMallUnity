@@ -31,6 +31,12 @@
   {"kind":"cyl","size":{"x":0.03,"y":0.03,"z":0.22},"pos":{"x":0,"y":0.17,"z":0.075},"rot":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"color":"accent","segments":10},
   {"kind":"cyl","size":{"x":0.03,"y":0.03,"z":0.22},"pos":{"x":0.08,"y":0.17,"z":0.075},"rot":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"color":"accent","segments":10},
   {"kind":"box","size":{"x":0.2,"y":0.04,"z":0.02},"pos":{"x":0,"y":0.3,"z":0.075},"rot":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"color":"#16181d","segments":0}]},
+ {"name":"katana","pieces":[
+  {"kind":"box","size":{"x":0.5,"y":0.03,"z":0.02},"pos":{"x":0,"y":0.025,"z":0},"rot":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"color":"accent","segments":0}]},
+ {"name":"saber","pieces":[
+  {"kind":"box","size":{"x":0.5,"y":0.03,"z":0.02},"pos":{"x":0,"y":0.025,"z":0},"rot":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"color":"accent","segments":0}]},
+ {"name":"stars","pieces":[
+  {"kind":"box","size":{"x":0.5,"y":0.03,"z":0.02},"pos":{"x":0,"y":0.025,"z":0},"rot":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"color":"accent","segments":0}]},
  {"name":"blade","pieces":[
   {"kind":"cyl","size":{"x":0.02,"y":0.02,"z":0.12},"pos":{"x":-0.18,"y":0.025,"z":0},"rot":{"x":0,"y":0,"z":1.5708},"scale":{"x":1,"y":1,"z":1},"color":"#16181d","segments":12},
   {"kind":"box","size":{"x":0.03,"y":0.05,"z":0.08},"pos":{"x":-0.11,"y":0.025,"z":0},"rot":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"color":"#c0c6cc","segments":0},

@@ -31,7 +31,8 @@ namespace OverclockMall
         [SerializeField] Text weight, wearText;
         [SerializeField] Image weightBar;
 
-        readonly Color light = new(1, 1, 1), heavy = new(0.91f, 0, 0.11f);
+        readonly Color light = new(1, 1, 1);
+        static Color heavy => Accent.Now;
 
         List<Item> items = new();
         int row = -1; // the row the mouse was on last, or -1

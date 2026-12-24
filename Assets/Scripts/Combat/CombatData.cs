@@ -77,17 +77,33 @@ namespace OverclockMall
             public string name;
             public double above, speed = 1, rate = 1;
             public bool charge;
-            public int soapThrows, summon;
+            public int soapThrows, summon, runes, rockets;
         }
+
+        /// <summary>Glowing shots that fly slowly enough to step aside. With a radius they explode.</summary>
+        [Preserve] public class BoltDef { public double damage, speed, windup, pause, cooldown, range, spread, homing, radius; public int count = 1; }
+
+        /// <summary>A jump at you. First it ducks, so you see it coming.</summary>
+        [Preserve] public class LeapDef { public double damage, windup, seconds, height, minRange, maxRange, cooldown; }
+
+        /// <summary>A circle of signs under your feet. A moment later, fire comes out of it.</summary>
+        [Preserve] public class RuneDef { public double damage, radius, delay, cooldown; }
+
+        /// <summary>For a few seconds, hits hardly do anything.</summary>
+        [Preserve] public class ShieldDef { public double resist, seconds, cooldown; }
 
         [Preserve] public class Drops { public int[] count, tier; public string[] zones; public double chance; public double? quantumChance; }
 
         public string name;
         public double hp, armor, radius, height, walkSpeed, chaseSpeed, sight, fov = 360, hearing, leash, patrolRadius, respawnSeconds,
-            flyHeight, keepAway, alertRadius;
+            flyHeight, keepAway, alertRadius, width; // "width" for robots that are much wider than the space they need to walk
         public Attack attack;
         public ChargeDef charge;
         public SoapDef soap;
+        public BoltDef bolts, rockets;
+        public LeapDef leap;
+        public RuneDef runes;
+        public ShieldDef shield;
         public PhaseDef[] phases;
         public Drops drops;
     }

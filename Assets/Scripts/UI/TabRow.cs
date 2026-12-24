@@ -9,7 +9,8 @@ namespace OverclockMall
     {
         [SerializeField] Button[] tabs;
 
-        readonly Color normal = new(0.15f, 0.15f, 0.17f), marked = new(0.91f, 0, 0.11f);
+        readonly Color normal = new(0.15f, 0.15f, 0.17f);
+        static Color marked => Accent.Now;
 
         /// <summary>The number of the chosen tab. The first one is 0.</summary>
         public int Chosen { get; private set; }

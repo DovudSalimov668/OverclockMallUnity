@@ -14,8 +14,34 @@ namespace OverclockMall.EditorTools
             var material = Lit("Mall/" + name, tint, 0.3f);
             Surface(material, picture, width, height, tint);
             if (material.GetTexture("_MetallicGlossMap") != null) material.SetFloat("_Smoothness", shine);
+            Detail(material);
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+        static Texture2D Bumps(string picture) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/ThirdParty/ambientCG/{picture}_Normal.jpg");
+
+        // Fine grain that you see from close by, where the large picture gets blurry.
+        static void Detail(Material material)
+        {
+            var bumps = Bumps("Powder");
+            if (bumps == null) return;
+            material.SetTexture("_DetailNormalMap", bumps);
+            material.SetTextureScale("_DetailAlbedoMap", Vector2.one / 0.4f);
+            material.SetFloat("_DetailNormalMapScale", 0.45f);
+            material.EnableKeyword("_DETAIL_MULX2");
+        }
+
+        // Only bumps, for things with a single color.
+        static void Grain(Material material, string picture, float meters, float strength)
+        {
+            var bumps = Bumps(picture);
+            if (bumps == null) return;
+            material.SetTexture("_BumpMap", bumps);
+            material.SetFloat("_BumpScale", strength);
+            material.mainTextureScale = Vector2.one / meters;
+            material.EnableKeyword("_NORMALMAP");
+            EditorUtility.SetDirty(material);
         }
 
         public Material ShopFloor(string zone) => zone switch

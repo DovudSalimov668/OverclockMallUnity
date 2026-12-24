@@ -50,7 +50,7 @@ namespace OverclockMall.EditorTools
             Set(spawner, "map", map);
             Set(spawner, "calm", materials.RobotCalm);
             Set(spawner, "angry", materials.RobotAngry);
-            spawner.Looks = new[] { Animated("mech", "George"), Animated("janitor", "Stan"), Terminator() };
+            spawner.Looks = RobotLooks();
             return spawner;
         }
 
@@ -113,8 +113,10 @@ namespace OverclockMall.EditorTools
             post.route = route;
             // With 32 m of sight, as in robots.json, Terminators would come for you from the other end of the hall.
             if (kind == "terminator") post.sight = plan != null ? 14 : 11;
+            if (kind == "warden") post.sight = 17; // you see it first, and can get ready
+            if (kind == "crawler") post.sight = 10;
             if (kind == "vacuum") post.sight = 7; // so you can get to the shelves in the front in peace
-            if (kind == "drone")
+            if (kind is "drone" or "eyedrone")
             {
                 // A drone doesn't fit through the doors, so it stays in the hall of its floor.
                 var hall = new Bounds();
@@ -161,6 +163,7 @@ namespace OverclockMall.EditorTools
             var bars = hud.transform.Find("Combat Bars");
             var box = HudBox(bars, "Gadget Box", new(792, 91), new(148, 126), "#e8001c");
             Set(screen, "gadgetBox", box.gameObject);
+            Set(screen, "gadgetPunch", box.gameObject.AddComponent<Punch>());
             Set(screen, "gadgetEdge", box.Find("Edge").GetComponent<Image>());
             Set(screen, "gadgetPicture", Photo(box, new(0, 16), 86));
             var wait = Picture(box, "Wait", UiPictures.Disc, new Color(0.02f, 0.03f, 0.06f, 0.82f), new(0, 16), new(92, 92));
@@ -311,7 +314,9 @@ namespace OverclockMall.EditorTools
             Symbol(life, "Heat", "#9a9a9a", new(-128, -40), 24);
             Set(screen, "heatBar", Meter(life, "Heat Bar", "#9a9a9a", new(-106, -40), 304, 9));
 
+            Set(screen, "lifeBox", life.gameObject.AddComponent<Punch>());
             var card = HudBox(bars, "Weapon Box", new(150, 236), new(244, 126), Blue);
+            Set(screen, "weaponBox", card.gameObject.AddComponent<Punch>());
             Set(screen, "weaponEdge", card.Find("Edge").GetComponent<Image>());
             Set(screen, "weaponPicture", Photo(card, new(0, 14), 128));
             Set(screen, "weaponText", HudName(card, "Weapon", new(0, -46), 226));

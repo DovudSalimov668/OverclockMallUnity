@@ -25,6 +25,7 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
+  - _DETAIL_MULX2
   - _METALLICSPECGLOSSMAP
   - _NORMALMAP
   m_InvalidKeywords: []
@@ -41,23 +42,23 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 0f0251fa20e461d4087a9c8a8e61c0f0, type: 3}
-        m_Scale: {x: 0.625, y: 0.625}
+        m_Texture: {fileID: 2800000, guid: 8f7528347401b284a930e07893600706, type: 3}
+        m_Scale: {x: 0.35714287, y: 0.35714287}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: 77722fa051f132a4584a2963615c28b4, type: 3}
+        m_Texture: {fileID: 2800000, guid: 5abd8f0e3505a73438cce3d0f193e290, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DetailAlbedoMap:
         m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
+        m_Scale: {x: 2.5, y: 2.5}
         m_Offset: {x: 0, y: 0}
     - _DetailMask:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DetailNormalMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 2de9d7540d8588a4791303e4302da38a, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _EmissionMap:
@@ -65,11 +66,11 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 0f0251fa20e461d4087a9c8a8e61c0f0, type: 3}
-        m_Scale: {x: 0.625, y: 0.625}
+        m_Texture: {fileID: 2800000, guid: 8f7528347401b284a930e07893600706, type: 3}
+        m_Scale: {x: 0.35714287, y: 0.35714287}
         m_Offset: {x: 0, y: 0}
     - _MetallicGlossMap:
-        m_Texture: {fileID: 2800000, guid: e289196005e495548ac4425308c0052d, type: 3}
+        m_Texture: {fileID: 2800000, guid: 616ae073c3143ed4d937a3deeae3d9f3, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
@@ -109,7 +110,7 @@ Material:
     - _Cull: 2
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
-    - _DetailNormalMapScale: 1
+    - _DetailNormalMapScale: 0.45
     - _DstBlend: 0
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
@@ -134,8 +135,8 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.71470594, g: 0.77294123, b: 0.9052942, a: 1.35}
-    - _Color: {r: 0.71470594, g: 0.77294123, b: 0.90529424, a: 1.35}
+    - _BaseColor: {r: 0.90000004, g: 0.95294124, b: 1.08, a: 1.35}
+    - _Color: {r: 0.90000004, g: 0.95294124, b: 1.08, a: 1.35}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []

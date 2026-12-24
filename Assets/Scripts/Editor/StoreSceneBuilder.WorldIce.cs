@@ -7,7 +7,7 @@ namespace OverclockMall.EditorTools
     {
         static void Ice(FloorTheme theme)
         {
-            Material snow = materials.Plain("#f4fbff", 0.25f), ice = materials.Plain("#9fdcf5", 0.97f, 0.1f);
+            Material snow = materials.Snow, ice = materials.Plain("#9fdcf5", 0.97f, 0.1f);
             foreach (int side in new[] { -1, 1 })
             {
                 float a = side * 17.5f, b = side * 34.9f;
@@ -32,7 +32,7 @@ namespace OverclockMall.EditorTools
         static void Igloo(float x, float z, int side, Material snow)
         {
             const float r = 2.9f;
-            var block = materials.Plain("#dff3fc", 0.45f);
+            var block = materials.Snow;
             // Rows of blocks; the door looks toward the hall.
             for (int row = 0; row < 7; row++)
             {

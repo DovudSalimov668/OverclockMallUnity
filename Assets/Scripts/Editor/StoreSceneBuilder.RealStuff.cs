@@ -5,24 +5,6 @@ namespace OverclockMall.EditorTools
     // Realistic props from Poly Haven for the shops, the halls and the basement.
     public static partial class StoreSceneBuilder
     {
-        static KitModel ToolShelf => Real("steel_frame_shelves_01", 2.14f);
-
-        static KitModel RealForShop(string zone, int number) => (zone, number % 3) switch
-        {
-            ("repair", 0) => ToolShelf,
-            ("repair", 1) => Real("metal_tool_chest", 0.65f),
-            ("repair", _) => Real("industrial_storage_cart", 1.38f),
-            ("solar", 0) => Real("portable_generator", 0.7f),
-            ("solar", 1) => Real("utility_box_02", 1.12f),
-            ("solar", _) => Real("propane_tank", 0.55f),
-            ("drones", 0) => ToolShelf,
-            ("drones", 1) => Real("hand_truck", 1.4f),
-            ("audio", 0) => Real("sofa_02", 0.71f),
-            ("audio", 1) => Real("modern_arm_chair_01", 1.02f),
-            ("audio", _) => Real("planter_box_01", 0.42f),
-            _ => null
-        };
-
         static void FurnishWithRealThings()
         {
             // The halls: sofas with plants, trash cans, wet floors, cameras under the ceiling
@@ -31,6 +13,7 @@ namespace OverclockMall.EditorTools
                 float y = floor * plan.floorHeight;
                 foreach (int side in new[] { -1, 1 })
                 {
+                    FurnishCorners(floor, y, side);
                     float wall = side * 13.9f;
                     for (float x = -62; x < 66; x += 21)
                     {
@@ -42,9 +25,13 @@ namespace OverclockMall.EditorTools
                     Prop(Real("WetFloorSign_01", 0.63f), new(side * 21 - 4 + floor * 5, y, side * 9.2f), 35 * side + floor * 20);
                 }
             }
+            HideCuriosities();
             FurnishParking();
             FurnishWarehouse();
         }
+
+        static KitModel Crate(string name, float height) => Kit("Quaternius/SciFi/" + name, height);
+        static KitModel TyreFlat => Kit("PolyHaven/old_tyre/old_tyre", 0.17f, null, Quaternion.Euler(90, 0, 0));
 
         static void FurnishParking()
         {
@@ -61,6 +48,11 @@ namespace OverclockMall.EditorTools
                 Prop(Real("metal_trash_can", 0.8f, "can_rust,rust_handle_left,rust_handle_right,rust_lid"), new(-69.4f, Low, z + 3), 15);
             }
             Pipelines();
+            // Lamps on the walls, piles of old tyres, and concrete blocks beside the ways to the warehouse
+            for (float x = -62; x < 2; x += 16) Prop(Real("street_lamp_02", 1.68f), new(x, Low, 34.4f), 180);
+            foreach (var (x, z) in new[] { (-69.2f, -16.5f), (-69.2f, 25.2f), (1.5f, 34.2f) })
+                for (int i = 0; i < 4; i++) Prop(TyreFlat, new(x + 0.03f * (i % 2), Low + i * 0.17f, z), i * 50, i == 0, i > 0);
+            foreach (float z in new[] { -6.5f, 6.5f, 10, 23 }) Prop(Real("concrete_road_barrier_02", 1.11f, "_LOD0"), new(2.8f, Low, z), 90);
             // Something is always being repaired
             Prop(Real("WetFloorSign_01", 0.63f), new(-52.6f, Low, -14.6f), 20);
             Prop(Real("rollershutter_door", 2.6f, "rollershutter_door"), new(3.7f, Low, 17), -90, true, true);
@@ -107,6 +99,13 @@ namespace OverclockMall.EditorTools
             var random = new System.Random(5);
             string[] heavy = { "industrial_storage_cart", "hand_truck", "Barrel_01", "barrel_03", "propane_tank", "cardboard_box_01", "plastic_crate_02", "metal_tool_chest", "portable_generator" };
             float[] heights = { 1.38f, 1.4f, 0.88f, 0.93f, 0.55f, 0.34f, 0.25f, 0.65f, 0.58f };
+            // Full racks along the back wall
+            for (float x = 8; x < 58; x += 1.35f)
+                Prop(RealForShop(((int)x % 3) switch { 0 => "drones", 1 => "repair", _ => "solar" }, (int)(x * 0.75f)), new(x, Low, 34.3f), 180);
+            // Crates of the security company, in small groups between the racks
+            foreach (var (x, z, turn) in new[] { (7.2f, -31f, 0f), (8.9f, -31.2f, 90f), (7.4f, 26f, 0f), (66.5f, -31f, 0f), (66.4f, -29.2f, 90f), (66.6f, 27.5f, 0f), (64.8f, 27.7f, 90f) })
+                if (Prop(Crate("Prop_Crate", 1.1f), new(x, Low, z), turn) && x > 8) Prop(Crate("Prop_Crate", 0.8f), new(x, Low + 1.1f, z), turn + 90, false, true);
+            foreach (var (x, z) in new[] { (11f, -31.5f), (11.7f, -31f), (10f, 26.5f), (63f, -31.4f), (62.2f, -31f), (62.8f, 28f) }) Prop(Crate("Prop_Barrel1", 0.95f), new(x, Low, z), x * 50);
             for (int i = 0; i < 90; i++)
             {
                 int kind = random.Next(heavy.Length);

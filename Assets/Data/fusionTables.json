@@ -303,6 +303,23 @@
       "flavor": "Six capacitors discharging at once. Ears not included."
     },
     {
+      "id": "shurikens",
+      "name": "Shurikens",
+      "category": "ranged",
+      "weight": 0.6,
+      "stats": {
+        "damage": [20, 27],
+        "rate": [3.2, 4],
+        "range": [30, 40]
+      },
+      "model": {
+        "shape": "stars",
+        "color": "#23262e",
+        "accent": "#ff2fd5"
+      },
+      "flavor": "Three at a time. You will find them again in the wall."
+    },
+    {
       "id": "disk_thrower",
       "name": "Disk Thrower",
       "category": "ranged",
@@ -407,6 +424,41 @@
         "accent": "#3fa2ff"
       },
       "flavor": "Three metres of tangled cable, finally useful."
+    },
+    {
+      "id": "katana",
+      "name": "Katana",
+      "category": "melee",
+      "weight": 1.4,
+      "stats": {
+        "damage": [30, 40],
+        "rate": [2, 2.5],
+        "reach": [2.3, 2.6]
+      },
+      "model": {
+        "shape": "katana",
+        "color": "#1a1a22",
+        "accent": "#d9a441"
+      },
+      "flavor": "Folded a thousand times, sold once. Three cuts, then a breath."
+    },
+    {
+      "id": "light_saber",
+      "name": "Light Saber",
+      "category": "melee",
+      "weight": 0.9,
+      "stats": {
+        "damage": [38, 50],
+        "rate": [1.7, 2.1],
+        "reach": [2.4, 2.7],
+        "energy": [3, 5]
+      },
+      "model": {
+        "shape": "saber",
+        "color": "#20242c",
+        "accent": "#ff2f3f"
+      },
+      "flavor": "Hums when it is bored. Do not check with your thumb whether it is on."
     },
     {
       "id": "energy_blade",

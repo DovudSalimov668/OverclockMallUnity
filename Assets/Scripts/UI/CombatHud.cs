@@ -32,6 +32,10 @@ namespace OverclockMall
         [SerializeField] GameObject knockedOut;
         [SerializeField] Text knockedOutText;
 
+        [Header("Parts that jump")]
+        [SerializeField] Punch lifeBox;
+        [SerializeField] Punch weaponBox, gadgetPunch;
+
         float hitUntil, hurtUntil;
         int shownHealth = -1, shownSeconds = -1;
         Image[] hitLines;
@@ -52,7 +56,14 @@ namespace OverclockMall
                 hitUntil = Time.time + HitSeconds;
                 foreach (var line in hitLines) line.color = last ? new Color(1, 0.3f, 0.3f) : Color.white;
             };
-            player.Hurt += (_, from) => (hurtUntil, hurtFrom) = (Time.time + HurtSeconds, from);
+            player.Hurt += (amount, from) =>
+            {
+                (hurtUntil, hurtFrom) = (Time.time + HurtSeconds, from);
+                lifeBox.Hit(Mathf.Clamp(amount / 20, 0.3f, 1), true);
+            };
+            weapon.Changed += () => weaponBox.Hit(1);
+            weapon.Overheated += () => weaponBox.Hit(0.8f, true);
+            gadget.Used += _ => gadgetPunch.Hit(0.9f);
             player.KnockedOut += () => knockedOut.SetActive(true);
             player.CameBack += () => knockedOut.SetActive(false);
             ShowNames();

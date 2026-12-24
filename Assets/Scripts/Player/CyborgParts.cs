@@ -10,7 +10,11 @@ namespace OverclockMall
     /// </summary>
     public partial class CyborgParts
     {
-        static readonly Color Glow = PartCatalog.ParseColor("#35e0ff"), Shell = PartCatalog.ParseColor("#dfe4ea"), EyeRed = PartCatalog.ParseColor("#ff3b30");
+        static readonly Color EyeRed = PartCatalog.ParseColor("#ff3b30");
+
+        readonly Color Glow;
+        readonly List<Hem> hems;
+        readonly CharacterLook.Choice cloth;
 
         readonly BodyCutter cutter;
         readonly Vector3[] jacket;
@@ -21,21 +25,38 @@ namespace OverclockMall
         readonly Dictionary<string, int> numbers = new();
 
         /// <param name="jacket">The spine lies on top of it</param>
-        public CyborgParts(BodyCutter cutter, Mesh jacket)
+        /// <param name="hems">The openings of the jacket. They get a seam in the color of the cloth</param>
+        public CyborgParts(BodyCutter cutter, Mesh jacket, List<Hem> hems, CharacterLook.Choice cloth, Color shell, Color glow)
         {
+            Glow = glow;
+            (this.hems, this.cloth) = (hems, cloth);
             this.cutter = cutter;
             (this.jacket, jacketWeights) = (jacket.vertices, jacket.boneWeights);
-            k = new ModelKit(sketch, Shell, Glow);
+            k = new ModelKit(sketch, shell, glow);
             for (int i = 0; i < cutter.Bones.Length; i++) numbers[cutter.Bones[i].name] = i;
         }
 
-        public Mesh Build()
+        /// <param name="gear">What is on the head: the name of a choice in CharacterLook</param>
+        public static Mesh Gear(string gear, Color shell, Color glow)
+        {
+            var parts = new CyborgParts(shell, glow);
+            parts.HeadGear(gear);
+            return parts.sketch.Build(gear);
+        }
+
+        /// <summary>Only for a photo of the headgear, without a body.</summary>
+        CyborgParts(Color shell, Color glow) => (Glow, k) = (glow, new ModelKit(sketch, shell, glow));
+
+        /// <param name="gear">What is on the head: the name of a choice in CharacterLook</param>
+        public Mesh Build(string gear)
         {
             Arm();
             Leg();
             Spine();
             Zipper();
+            Seams();
             Head();
+            On("Head", () => HeadGear(gear));
             var mesh = sketch.Build("Machine", true);
             mesh.boneWeights = weights.ToArray();
             mesh.bindposes = cutter.Rest;

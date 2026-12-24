@@ -16,7 +16,17 @@ namespace OverclockMall.Backrooms
 
         AudioClip nextSong;
         float fear, nextNoise;
-        bool isHunted;
+        bool isHunted, isSilent;
+
+        /// <summary>True while the start menu shows another place than the Backrooms.</summary>
+        public bool IsSilent
+        {
+            set
+            {
+                isSilent = value;
+                foreach (var source in new[] { music, hum, dread, heart, chase, once }) source.mute = value;
+            }
+        }
 
         void Awake()
         {
@@ -63,7 +73,7 @@ namespace OverclockMall.Backrooms
             heart.volume = Mathf.MoveTowards(heart.volume, fear * 0.9f, Time.deltaTime);
             heart.pitch = Mathf.Lerp(0.9f, 1.9f, fear);
             dread.volume = Mathf.MoveTowards(dread.volume, 0.2f + fear * 0.5f, Time.deltaTime * 0.4f);
-            if (Time.time < nextNoise) return;
+            if (Time.time < nextNoise || isSilent) return;
 
             // Something far away, or somebody very close. So you never feel alone.
             nextNoise = Time.time + Random.Range(16f, 38f);

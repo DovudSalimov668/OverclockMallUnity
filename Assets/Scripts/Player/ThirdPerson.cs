@@ -28,11 +28,14 @@ namespace OverclockMall
         PlayerMovement movement;
         CharacterController controller;
         CyborgBody cyborg;
+        SwordLight light;
         PlayerWeapon weapon;
         MeshFilter bodyWeapon;
         Health health;
         float distance; // 0 = in your eyes, 1 = all the way back
-        bool isBehind;
+        bool isBehind, wasGrounded = true;
+        float fell, lastYaw;
+        Quaternion rollTurn = Quaternion.identity;
 
         public bool IsBehind
         {
@@ -46,7 +49,11 @@ namespace OverclockMall
                     body.SetActive(value || cyborg != null);
                     body.transform.SetLocalPositionAndRotation(Vector3.zero, HomeTurn);
                 }
-                if (cyborg != null) cyborg.ShowOnlyArms(!value);
+                if (cyborg != null)
+                {
+                    cyborg.ShowOnlyArms(!value);
+                    cyborg.Straighten();
+                }
                 bodyWeapon.gameObject.SetActive(value);
                 hand.GetComponent<MeshRenderer>().enabled = !value;
                 if (value) return;
@@ -61,6 +68,7 @@ namespace OverclockMall
             movement = GetComponent<PlayerMovement>();
             controller = GetComponent<CharacterController>();
             health = GetComponent<Health>();
+            light = GetComponent<SwordLight>();
             bodyWeapon = new GameObject("Weapon In The Hand").AddComponent<MeshFilter>();
             bodyWeapon.transform.SetParent(transform, false);
             bodyWeapon.gameObject.AddComponent<MeshRenderer>().sharedMaterial = hand.GetComponent<MeshRenderer>().sharedMaterial;
@@ -73,13 +81,22 @@ namespace OverclockMall
             weapon.Fired += def =>
             {
                 if (cyborg == null) return;
-                if (!isBehind && def.mode == "melee")
-                {
-                    if (hand.sharedMesh == null) cyborg.Punch();
-                    else cyborg.Slash();
-                }
-                else if (isBehind) cyborg.Attack(def.mode != "melee", hand.sharedMesh == null);
+                bool isEmpty = hand.sharedMesh == null;
+                if (def.mode == "melee" && !isEmpty) cyborg.Slice(weapon.SecondsPerAttack);
+                else if (isBehind) cyborg.Attack(def.mode != "melee", isEmpty);
+                else if (isEmpty) cyborg.Punch();
             };
+            health.Hurt += (amount, _) => { if (cyborg != null && isBehind && amount > 0) cyborg.Play(amount > 15 ? "Hit_Head" : "Hit_Chest", 0.35f); };
+            GetComponent<PlayerPickup>().PickedUp += _ => { if (cyborg != null && isBehind) cyborg.Play("PickUp_Table", 0.55f); };
+            GetComponent<PlayerGadget>().Used += _ => { if (cyborg != null && isBehind) cyborg.Play("Spell_Simple_Shoot", 0.45f); };
+            weapon.Cooled += () => { if (cyborg != null && isBehind && !HoldsBlade) cyborg.Play("Pistol_Reload", 1.1f); };
+            movement.Rolled += way =>
+            {
+                if (cyborg == null || !isBehind) return;
+                rollTurn = Quaternion.Inverse(transform.rotation) * Quaternion.LookRotation(way);
+                cyborg.Play("Roll", 0.66f, 0.06f);
+            };
+            weapon.HitTarget += _ => { if (cyborg != null && HoldsBlade) cyborg.StopBlade(0.05f); };
             weapon.Muzzle = () => isBehind && bodyWeapon.sharedMesh != null
                 ? bodyWeapon.transform.TransformPoint(new Vector3(bodyWeapon.sharedMesh.bounds.max.x, bodyWeapon.sharedMesh.bounds.center.y, 0)) : null;
             IsBehind = PlayerPrefs.GetInt("thirdPerson", 0) == 1;
@@ -92,6 +109,7 @@ namespace OverclockMall
         void LateUpdate()
         {
             if (Time.timeScale == 0) return;
+            if (cyborg != null) cyborg.Hurry = movement.Hurry;
             if (switchKey.WasPressedThisFrame() && !movement.MouseIsFree) IsBehind = !isBehind;
             if (!isBehind)
             {
@@ -126,15 +144,33 @@ namespace OverclockMall
         void Animate()
         {
             if (cyborg == null || !body.activeSelf) return;
-            Vector3 speed = controller.velocity;
+            Vector3 speed = controller.velocity / movement.Hurry;
             float flat = new Vector2(speed.x, speed.z).magnitude;
             bool isBackward = Vector3.Dot(speed, transform.forward) < -0.1f;
+            bool grounded = controller.isGrounded;
+            if (wasGrounded && !grounded && speed.y > 2) cyborg.Play("Jump_Start", 0.4f, 0.3f);
+            if (!wasGrounded && grounded && fell > 5 && flat < 3) cyborg.Play("Jump_Land", 0.5f, 0.15f);
+            else if (grounded && flat > 3 && !movement.IsRolling) cyborg.StopWhole(); // you run on, so no landing pose
+            (wasGrounded, fell) = (grounded, grounded ? 0 : -speed.y);
             bool isFlying = !controller.isGrounded && (movement.IsFlying || Mathf.Abs(speed.y) > 2.5f);
             cyborg.Move(isBackward ? -flat : flat, isFlying, health.IsDead);
-            if (health.IsDead) return;
-            cyborg.Hold(hand.sharedMesh == null ? null : !HoldsBlade);
+            body.transform.localRotation = HomeTurn * Quaternion.Slerp(Quaternion.identity, rollTurn, movement.IsRolling ? 1 : 0);
+            if (health.IsDead || movement.IsRolling || cyborg.IsBusy && grounded)
+            {
+                cyborg.Hold(null);
+                cyborg.Straighten();
+                return;
+            }
+            float yaw = transform.eulerAngles.y;
+            cyborg.Sway(new Vector3(speed.x, 0, speed.z), Mathf.DeltaAngle(lastYaw, yaw) / Mathf.Max(1e-4f, Time.deltaTime * movement.Hurry), transform);
+            lastYaw = yaw;
+            bool isFencing = hand.sharedMesh != null && HoldsBlade;
+            cyborg.Hold(hand.sharedMesh == null || isFencing ? null : true);
             float pitch = movement.Eyes.eulerAngles.x;
             cyborg.Lean((pitch > 180 ? pitch - 360 : pitch) * 0.75f, transform.right);
+            if (!isFencing) return;
+            cyborg.Twist(transform.up);
+            cyborg.Fence(movement.Eyes, controller.isGrounded ? flat : 0, weapon.NeedsBothHands, 0.07f);
         }
 
         bool HoldsBlade => weapon.IsMelee;
@@ -144,11 +180,13 @@ namespace OverclockMall
         {
             bodyWeapon.sharedMesh = (body == null || body.activeSelf) && !health.IsDead ? hand.sharedMesh : null;
             bodyWeapon.GetComponent<MeshRenderer>().sharedMaterial = hand.GetComponent<MeshRenderer>().sharedMaterial;
+            if (light != null && (bodyWeapon.sharedMesh == null || !HoldsBlade || cyborg == null)) light.Hide();
             if (bodyWeapon.sharedMesh == null) return;
             Vector3 palm = cyborg != null ? cyborg.Palm : transform.TransformPoint(0.4f, 1.2f, 0.4f);
             var turn = cyborg != null && HoldsBlade ? Quaternion.LookRotation(cyborg.FistUp, cyborg.FistForward) : movement.Aim.rotation;
             turn *= Quaternion.Euler(0, -90, 0); // the models point to the right
             bodyWeapon.transform.SetPositionAndRotation(palm - turn * (HoldsBlade ? BladeGrip : GunGrip), turn);
+            if (light != null && HoldsBlade && cyborg != null) light.Show(bodyWeapon.transform, bodyWeapon.sharedMesh, cyborg.IsCutting, movement.Hurry);
         }
     }
 }

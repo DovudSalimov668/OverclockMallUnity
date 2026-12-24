@@ -14,9 +14,12 @@ namespace OverclockMall.EditorTools
         const string Folder = "Assets/Materials";
         public const string Textures = "Assets/ThirdParty/ambientCG";
 
+        // Without this mark, Unity 6.7 switches the glow of a material off when you press Play.
+        const MaterialGlobalIlluminationFlags Glows = MaterialGlobalIlluminationFlags.RealtimeDirectEmission;
+
         public readonly Material Floor, Wall, Ceiling, MallFloor, Shelf, ShelfBoard, PriceTags, Drawer, Dark, Metal, Shutter,
             Wood, WoodLight, WoodDark, Cardboard, Fabric, Plastic, PlasticGrey, PlasticDark, Leaves,
-            Glass, Lamp, Neon, Screen, ScreenShow, Glow, Part, Shot, Smoke, Puddle, RobotCalm, RobotAngry, Warning, Products, Soap;
+            Glass, Lamp, Neon, Screen, ScreenShow, Glow, Part, Shot, Smoke, Puddle, RobotCalm, RobotAngry, Warning, Products, Soap, Light, Afterimage;
 
         public StoreMaterials()
         {
@@ -77,6 +80,12 @@ namespace OverclockMall.EditorTools
             // Brighter than white, so the camera's glow effect catches them.
             Shot = LoadOrCreate("Shot", "Universal Render Pipeline/Particles/Unlit");
             Shot.color = new Color(2.2f, 2.2f, 2.2f);
+            // Covers what is behind it only a little and is brighter than white, so it glows.
+            Light = Transparent(LoadOrCreate("Light", "Universal Render Pipeline/Particles/Unlit"), 1);
+            Light.SetFloat("_Cull", (float)CullMode.Off);
+            Light.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GetAssetPath(UiPictures.Shine)));
+            Light.color = new Color(2.1f, 2.1f, 2.1f);
+            Afterimage = LoadOrCreate("Afterimage", "Overclock Mall/Afterimage");
             Smoke = Transparent(LoadOrCreate("Smoke", "Universal Render Pipeline/Particles/Unlit"), 1);
             Smoke.mainTexture = StorePictures.Puff();
             // The edge of the picture fades out. This is the plain way to do that, without the

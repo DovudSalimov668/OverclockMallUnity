@@ -10,7 +10,8 @@ namespace OverclockMall.EditorTools
         static readonly string[] CyborgMoves =
         {
             "Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Jump_Loop", "Death01",
-            "Pistol_Idle_Loop", "Pistol_Shoot", "Sword_Idle", "Sword_Attack", "Punch_Cross"
+            "Pistol_Idle_Loop", "Pistol_Shoot", "Sword_Idle", "Sword_Attack", "Punch_Cross",
+            "Jump_Start", "Jump_Land", "Roll", "Hit_Chest", "Hit_Head", "PickUp_Table", "Pistol_Reload", "Spell_Simple_Shoot", "Interact", "Punch_Jab"
         };
 
         static GameObject BuildCyborg(Transform player)
@@ -29,14 +30,17 @@ namespace OverclockMall.EditorTools
             foreach (var part in skins)
                 part.sharedMaterial = part.name == "Eyes" ? materials.ForCyborg("Eye", 0.85f) : part.name == "Eyebrows" ? hair : materials.ForCyborg("Skin", 0.38f);
             var skin = skins.First(s => s.name.StartsWith("SuperHero"));
-            if (Load<GameObject>("Hair.fbx") is { } style)
+            GameObject Grow(string file)
             {
+                if (Load<GameObject>(file) is not { } style) return null;
                 // The hair looks forward, the body backward.
                 var worn = Object.Instantiate(style, model.transform);
-                worn.name = "Hair";
+                worn.name = System.IO.Path.GetFileNameWithoutExtension(file);
                 worn.transform.localRotation = Quaternion.Euler(0, 180, 0) * worn.transform.localRotation;
                 worn.GetComponentInChildren<Renderer>().sharedMaterial = hair;
                 worn.transform.SetParent(skin.bones.First(b => b.name == "Head"), true);
+                worn.SetActive(file == "Hair.fbx");
+                return worn;
             }
 
             var moves = model.TryGetComponent<Animation>(out var old) ? old : model.AddComponent<Animation>();
@@ -45,6 +49,23 @@ namespace OverclockMall.EditorTools
             foreach (string name in CyborgMoves) moves.AddClip(clips.First(c => c.name == name), name);
 
             var cyborg = model.AddComponent<CyborgBody>();
+            var hairs = new[] { "Hair.fbx", "HairBuzzed.fbx", "HairLong.fbx", "HairBuns.fbx" }.Select(Grow).Where(h => h != null).ToArray();
+            // These two were made for a smaller head. They get larger, and short hair below, so no skin shows through.
+            foreach (var style in hairs.Skip(2))
+            {
+                var middle = model.transform.position + Vector3.up * 1.7f;
+                style.transform.position = middle + (style.transform.position - middle) * 1.07f + Vector3.up * 0.008f;
+                style.transform.localScale *= 1.07f;
+                var under = Grow("HairBuzzed.fbx");
+                under.transform.SetParent(style.transform, true);
+                under.SetActive(true);
+            }
+            Set(cyborg, "hairs", hairs);
+            Set(cyborg, "beard", Grow("HairBeard.fbx"));
+            Set(cyborg, "lightSkin", Load<Texture2D>("Skin_Color.png"));
+            Set(cyborg, "darkSkin", Load<Texture2D>("SkinDark_Color.png"));
+            foreach (var (field, end) in new[] { ("clothColors", "Color.jpg"), ("clothBumps", "Normal.jpg"), ("clothMasks", "Mask.png") })
+                Set(cyborg, field, System.Enum.GetNames(typeof(Cloth)).Select(c => (Object)AssetDatabase.LoadAssetAtPath<Texture2D>($"{StoreMaterials.Textures}/{c}_{end}")).ToArray());
             Set(cyborg, "skin", skin);
             Set(cyborg, "eyebrows", skins.First(s => s.name == "Eyebrows"));
             Set(cyborg, "jacket", materials.ForCyborg("Jacket", "Fabric", 0.12f, "#4a2f2a", 0.35f));

@@ -10,7 +10,8 @@ namespace OverclockMall
     {
         public static readonly Quaternion AlongX = Quaternion.Euler(0, 0, -90), AlongZ = Quaternion.Euler(90, 0, 0);
         public static readonly Color Steel = PartCatalog.ParseColor("#b9c0c8"), Dark = PartCatalog.ParseColor("#4a5058"),
-            Black = PartCatalog.ParseColor("#2b2f36"), Copper = PartCatalog.ParseColor("#d08a4a"), Wood = PartCatalog.ParseColor("#9a6238"), White = Color.white;
+            Black = PartCatalog.ParseColor("#2b2f36"), Copper = PartCatalog.ParseColor("#d08a4a"), Wood = PartCatalog.ParseColor("#9a6238"), White = Color.white,
+            Red = PartCatalog.ParseColor("#e8101c");
 
         readonly MeshSketch sketch;
         /// <summary>The two colors of the item. The accent is the bright one.</summary>

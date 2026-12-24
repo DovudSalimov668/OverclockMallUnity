@@ -31,7 +31,8 @@ namespace OverclockMall
         [SerializeField] ItemIcons icons;
         [SerializeField, Tooltip("Shown when an item is ready")] ItemDetails details;
 
-        readonly Color starOn = new(0.91f, 0, 0.11f), starOff = new(0.25f, 0.25f, 0.25f), free = new(0.6f, 0.6f, 0.6f);
+        static Color starOn => Accent.Now;
+        readonly Color starOff = new(0.25f, 0.25f, 0.25f), free = new(0.6f, 0.6f, 0.6f);
         readonly List<Item> chosen = new();
         FusedItem result;
         string resultText; // what happened last, until you choose something new

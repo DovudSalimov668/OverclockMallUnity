@@ -10,10 +10,12 @@ namespace OverclockMall.EditorTools
         public const string Folder = "Assets/ThirdParty/Cyborg/";
         /// <summary>The metal skeleton. It uses the same movements.</summary>
         public const string TerminatorFolder = "Assets/ThirdParty/Terminator/";
-        bool IsOurs => assetPath.StartsWith(Folder) || assetPath.StartsWith(TerminatorFolder);
+        /// <summary>The armored boss. Its files have no movements either.</summary>
+        public const string BossFolder = "Assets/ThirdParty/ShockBot/";
+        bool IsOurs => assetPath.StartsWith(Folder) || assetPath.StartsWith(TerminatorFolder) || assetPath.StartsWith(BossFolder);
         static readonly string[] Repeating = { "Idle", "Walk", "Jog", "Sprint", "Jump_Loop", "Crouch" };
 
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessModel()
         {
@@ -52,9 +54,9 @@ namespace OverclockMall.EditorTools
         {
             if (!IsOurs) return;
             var importer = (TextureImporter)assetImporter;
-            importer.maxTextureSize = 1024;
+            importer.maxTextureSize = assetPath.StartsWith(BossFolder) ? 2048 : 1024;
             if (assetPath.Contains("Normal")) importer.textureType = TextureImporterType.NormalMap;
-            else if (assetPath.Contains("Roughness")) importer.sRGBTexture = false;
+            else if (assetPath.Contains("Roughness") || assetPath.Contains("_Mask")) importer.sRGBTexture = false;
         }
     }
 }

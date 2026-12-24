@@ -7,7 +7,7 @@ namespace OverclockMall.EditorTools
     {
         static void Jungle(FloorTheme theme)
         {
-            Material moss = materials.Plain("#3f8f3a", 0.15f), bark = materials.ForLevel("Jungle bark", "Wood", 1.2f, "#a07a4a", 0.2f);
+            Material moss = materials.ForestGround, bark = materials.ForLevel("Jungle bark", "Wood", 1.2f, "#a07a4a", 0.2f);
             foreach (int side in new[] { -1, 1 })
             {
                 // Moss instead of planks beside the hall.
@@ -19,6 +19,7 @@ namespace OverclockMall.EditorTools
                     if (x < 55) GiantTree(x + 6.7f + Roll(-1, 1), side * Roll(19.5f, 20.5f), Roll(0.55f, 0.8f), bark);
                 }
                 for (int i = 0; i < 26; i++) Mushroom(Roll(-64, 64), side * Roll(18, 33.5f), Roll(0.25f, 0.9f), i % 3 == 0 ? "#ff5ad0" : i % 3 == 1 ? "#4dffd0" : "#ffe14d");
+                for (int i = 0; i < 44; i++) mesher.Ball(moss, At(Roll(-65, 65), -0.04f, side * (i % 2 == 0 ? Roll(18.8f, 21) : Roll(29, 33.5f))), Roll(0.8f, 1.8f), 0.18f, 16);
                 for (int i = 0; i < 90; i++) Fern(Roll(-65, 65), side * Roll(18, 34), Roll(0.5f, 1.1f));
             }
             River(25);

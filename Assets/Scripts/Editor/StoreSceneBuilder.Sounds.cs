@@ -71,7 +71,7 @@ namespace OverclockMall.EditorTools
             {
                 var entry = weapons.GetArrayElementAtIndex(weapons.arraySize++);
                 entry.FindPropertyRelative("name").stringValue = name;
-                var real = Reals($"weapon_{name}_", new AudioClip[0]);
+                var real = System.IO.File.Exists($"{OwnSounds}{name}_0.ogg") ? Enumerable.Range(0, 3).Select(n => Own($"{name}_{n}")).ToArray() : Reals($"weapon_{name}_", new AudioClip[0]);
                 bool isReal = real.Length > 0;
                 var clips = entry.FindPropertyRelative("clips");
                 var chosen = isReal ? real : Clips(clip);
@@ -84,6 +84,9 @@ namespace OverclockMall.EditorTools
             Weapon("laser", "laserSmall_000", 1, 0.35f);
             Weapon("pistol", "laserSmall_000", 1.2f, 0.5f);
             Weapon("tick", "laserSmall_002", 1.4f, 0.45f);
+            Weapon("slash", "laserRetro_004", 1, 0.45f);
+            Weapon("saber", "laserLarge_003", 1, 0.45f);
+            Weapon("star", "thrusterFire_001", 1, 0.4f);
             Weapon("zap", "laserRetro_001", 1.1f, 0.5f);
             Weapon("rail", "laserLarge_000", 0.9f, 0.5f);
             Weapon("hum", "laserLarge_003", 1.1f, 0.4f);

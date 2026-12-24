@@ -21,8 +21,8 @@ namespace OverclockMall
         [SerializeField] Text backpackLabel;
         [SerializeField] RectTransform weightBar;
 
-        const float MessageSeconds = 2.5f, FadeSeconds = 0.35f;
-        float hideMessageAt;
+        const float MessageSeconds = 2.5f, FadeSeconds = 0.3f, ComeSeconds = 0.22f;
+        float hideMessageAt, shownAt, messageY;
 
         void Awake()
         {
@@ -45,9 +45,9 @@ namespace OverclockMall
         {
             message.text = text;
             // While a window is open the news is in its title bar, so it covers no button.
-            float y = Cursor.lockState == CursorLockMode.Locked ? 170 : 938;
-            message.rectTransform.anchoredPosition = new Vector2(0, y);
-            messageBack.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, y - 2);
+            messageY = Cursor.lockState == CursorLockMode.Locked ? 236 : 938;
+            // News after news only jumps, it doesn't fly in again.
+            shownAt = message.enabled ? Time.unscaledTime - ComeSeconds * 0.6f : Time.unscaledTime;
             message.enabled = true;
             hideMessageAt = Time.time + MessageSeconds;
         }
@@ -57,14 +57,20 @@ namespace OverclockMall
             float full = Mathf.Clamp01((float)(backpack.WeightKg / backpack.MaxKg));
             backpackLabel.text = $"{backpack.Items.Count} {(backpack.Items.Count == 1 ? "item" : "items")}   <color=#7fa9b5>{backpack.WeightKg:0.0} / {backpack.MaxKg:0} kg</color>";
             weightBar.localScale = new Vector3(full, 1, 1);
-            weightBar.GetComponent<Image>().color = full > 0.85f ? new Color(0.91f, 0, 0.11f) : new Color(1, 1, 1);
+            weightBar.GetComponent<Image>().color = full > 0.85f ? Accent.Now : new Color(1, 1, 1);
         }
 
         void Update()
         {
             if (!message.enabled) return;
-            // Slowly away in the last moment.
-            float alpha = Mathf.Clamp01((hideMessageAt - Time.time) / FadeSeconds);
+            // In from the left, with a stretch, and out to the right.
+            float alpha = Mathf.Clamp01((hideMessageAt - Time.time) / FadeSeconds), come = Mathf.Clamp01((Time.unscaledTime - shownAt) / ComeSeconds), back = come - 1;
+            float eased = 1 + 2.7f * back * back * back + 1.7f * back * back;
+            var place = new Vector2((eased - 1) * 700 + (1 - alpha) * (1 - alpha) * 500, messageY);
+            message.rectTransform.anchoredPosition = place;
+            var strip = (RectTransform)messageBack.transform;
+            strip.anchoredPosition = place + Vector2.down * 2;
+            strip.localScale = message.rectTransform.localScale = new Vector3(1 + (1 - come) * 0.5f, Mathf.Lerp(0.35f, 1, come), 1);
             message.canvasRenderer.SetAlpha(alpha);
             messageBack.SetAlpha(alpha);
             if (alpha == 0) message.enabled = false;

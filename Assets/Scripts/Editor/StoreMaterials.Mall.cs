@@ -54,6 +54,7 @@ namespace OverclockMall.EditorTools
                 material.EnableKeyword("_EMISSION");
                 material.SetTexture("_EmissionMap", texture);
                 material.SetColor("_EmissionColor", Color.white * 0.45f);
+                material.globalIlluminationFlags = Glows;
             }
             return material;
         }
@@ -65,7 +66,7 @@ namespace OverclockMall.EditorTools
             var material = Lit("Mall/Robot " + name, "#ffffff", 0.5f, 0.25f);
             material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{RobotImporter.Folder}{name}_Texture.png");
             material.EnableKeyword("_EMISSION");
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            material.globalIlluminationFlags = Glows;
             material.SetColor("_EmissionColor", Color.black);
             return material;
         }
@@ -79,7 +80,7 @@ namespace OverclockMall.EditorTools
             SetPictures(material, Load("Terminator_Color.tga"), Load("Terminator_Normal.png"), null);
             material.color = new Color(2.3f, 2.4f, 2.6f); // the picture is very dark
             material.EnableKeyword("_EMISSION");
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            material.globalIlluminationFlags = Glows;
             material.SetColor("_EmissionColor", Color.black);
             return material;
         }

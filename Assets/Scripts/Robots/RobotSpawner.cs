@@ -62,7 +62,11 @@ namespace OverclockMall
         public AnimatedModel[] Looks { get => looks; set => looks = value; }
 
         public event Action<Robot> Broken, AttackedPlayer, Alarmed, Calmed, MechWindup, MechCrash;
-        public event Action<Janitor> BossPhase;
+        public event Action<Boss> BossPhase;
+        /// <summary>A robot fired one of its glowing shots.</summary>
+        public event Action<Robot> Fired;
+        /// <summary>Something exploded here.</summary>
+        public event Action<Vector3> Exploded;
         /// <summary>A robot lost this much health.</summary>
         public event Action<Robot, float> Hurt;
 
@@ -119,18 +123,18 @@ namespace OverclockMall
             posts[robot] = post;
         }
 
-        /// <summary>The boss calls some vacuums. They come at once, and they don't come back when they are broken.</summary>
-        public void CallHelp(Robot boss, int count)
+        /// <summary>The boss calls some help. They come at once, and they don't come back when they are broken.</summary>
+        public void CallHelp(Robot boss, string kind, int count)
         {
             for (int i = 0; i < count; i++)
             {
                 Vector3 aside = Quaternion.Euler(0, 360f * i / count, 0) * Vector3.forward * 3;
-                Make("vacuum", boss.transform.position + aside, Quaternion.LookRotation(aside), boss.Group).StartChase();
+                Make(kind, boss.transform.position + aside, Quaternion.LookRotation(aside), boss.Group).StartChase();
             }
         }
 
         public void LostYou(Robot robot) => Calmed?.Invoke(robot);
-        public void EnterPhase(Janitor boss) => BossPhase?.Invoke(boss);
+        public void EnterPhase(Boss boss) => BossPhase?.Invoke(boss);
 
         Robot Make(string kind, Vector3 place, Quaternion turn, int group)
         {
@@ -142,7 +146,10 @@ namespace OverclockMall
             body.transform.SetPositionAndRotation(place, turn);
             var robot = (Robot)body.AddComponent(kind switch
             {
-                "drone" => typeof(Drone),
+                "drone" or "eyedrone" => typeof(Drone),
+                "crawler" => typeof(Crawler),
+                "walker" => typeof(Walker),
+                "warden" => typeof(Warden),
                 "terminator" => typeof(Terminator),
                 "mech" => typeof(Mech),
                 "janitor" => typeof(Janitor),
@@ -198,6 +205,22 @@ namespace OverclockMall
             if (decoy == null) player.Hit(damage, from, effect);
         }
 
+        public void Shot(Robot robot) => Fired?.Invoke(robot);
+
+        /// <summary>A rocket exploded. Behind a wall you are safe, and farther away it hurts less.</summary>
+        public void Burst(Vector3 place, float radius, float damage, Color color)
+        {
+            effects.ShowFlash(place, color);
+            for (int i = 0; i < 6; i++) effects.ShowSmoke(place + UnityEngine.Random.insideUnitSphere * 0.5f, new Color(0.35f, 0.32f, 0.3f, 0.5f));
+            Exploded?.Invoke(place);
+            Vector3 chest = player.transform.position + Vector3.up * 1.1f;
+            float far = (chest - place).magnitude;
+            if (far < radius && !IsBlocked(Vector3.MoveTowards(place, chest, 0.15f), chest)) HitTarget(damage * Mathf.Lerp(1, 0.4f, far / radius), place);
+        }
+
+        /// <summary>One movement of its body, if it has one with this name.</summary>
+        public void Act(Robot robot, string clip, float seconds) => Move(robot, clip, seconds);
+
         /// <summary>True if a wall or a shelf is in between. Other robots don't count.</summary>
         public bool IsBlocked(Vector3 from, Vector3 to) =>
             Physics.Linecast(from, to, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
@@ -241,8 +264,8 @@ namespace OverclockMall
             DropLoot(robot);
             Broken?.Invoke(robot);
             var look = robot.GetComponentInChildren<RobotLook>();
-            if (look != null) look.Fall();
-            else if (robot.TryGetComponent(out RobotSway sway)) sway.Fall();
+            if (robot.TryGetComponent(out RobotSway sway)) sway.Fall();
+            else if (look != null) look.Fall();
             Destroy(robot.gameObject);
         }
 

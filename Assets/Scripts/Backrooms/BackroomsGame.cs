@@ -58,11 +58,9 @@ namespace OverclockMall.Backrooms
             else ShowBackground();
         }
 
-        /// <summary>Behind the menu you walk through the first level by yourself.</summary>
+        /// <summary>The menu has its own scenery, see MenuStage. Here only the music starts.</summary>
         void ShowBackground()
         {
-            maker.Build(levels[0], 7);
-            lights.Restart();
             sound.Play(levels[0], -1);
             hud.IsVisible = false;
             vhs.Corner = "";

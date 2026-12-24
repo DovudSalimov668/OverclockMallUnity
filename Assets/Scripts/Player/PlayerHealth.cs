@@ -78,7 +78,7 @@ namespace OverclockMall
 
         void Update()
         {
-            health.IsProtected = CantBeHurt || Time.time < protectedUntil;
+            health.IsProtected = CantBeHurt || movement.IsRolling || Time.time < protectedUntil;
             movement.SpeedFactor = health.SpeedFactor;
             if (IsDead)
             {

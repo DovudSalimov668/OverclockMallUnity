@@ -68,6 +68,21 @@ namespace OverclockMall
             OnJacket(new(0.085f, 1.4f, Front(1.4f)), () => k.Box(0.085f, 1.4f, Front(1.4f) + 0.002f, 0.045f, 0.012f, 0.016f, Glow, Surface.Plastic, 0, 1));
         }
 
+        // A thick seam around the collar, the sleeves and the bottom of the jacket.
+        void Seams()
+        {
+            var surface = cloth.cloth switch { Cloth.Rubber => Surface.Rubber, Cloth.Carbon => Surface.Carbon, Cloth.Tech => Surface.Tech, Cloth.Gold => Surface.Gold, _ => Surface.Fabric };
+            foreach (var hem in hems)
+            {
+                float thick = hem.line[0].y > 1.4f && Mathf.Abs(hem.line[0].x) < 0.15f ? 0.013f : 0.009f; // the collar is thicker
+                const int corners = 8;
+                sketch.Place(Vector3.zero, Quaternion.identity, Vector3.one, cloth.color, surface);
+                sketch.Loop(hem.line, thick, corners);
+                foreach (var weight in hem.weights)
+                    for (int c = 0; c <= corners; c++) weights.Add(weight);
+            }
+        }
+
         void Spine()
         {
             for (int i = 0; i < 9; i++)

@@ -6,11 +6,14 @@ namespace OverclockMall
     /// <summary>A shot that really flies: a disk, an arrow, a small drone or a glowing ball.</summary>
     public class Projectile : MonoBehaviour
     {
-        const float Radius = 0.08f;
+        const float Radius = 0.08f, StickSeconds = 12;
 
         Vector3 velocity;
-        float gravity, dieAt, homing;
+        float gravity, dieAt, homing, turned;
         Action<RaycastHit?, Vector3> landed;
+
+        /// <summary>A throwing star turns this many degrees per second and stays where it hits.</summary>
+        public float Spin { get; set; }
 
         /// <summary>"landed" gets what it hit, or null if it flew until its time was up.</summary>
         public void Launch(Vector3 velocity, ProjectileDef def, Action<RaycastHit?, Vector3> landed)
@@ -20,7 +23,15 @@ namespace OverclockMall
             gravity = (float)def.gravity;
             homing = (float)def.homing;
             dieAt = Time.time + (float)def.lifetime;
-            transform.forward = velocity;
+            Aim();
+        }
+
+        void Aim()
+        {
+            transform.rotation = Quaternion.LookRotation(velocity);
+            if (Spin == 0) return;
+            turned += Spin * Time.deltaTime;
+            transform.rotation *= Quaternion.Euler(72, 14, 0) * Quaternion.Euler(0, 0, turned);
         }
 
         void Update()
@@ -36,7 +47,7 @@ namespace OverclockMall
             else
             {
                 transform.position += step;
-                transform.forward = velocity;
+                Aim();
             }
         }
 
@@ -60,7 +71,16 @@ namespace OverclockMall
         void Land(RaycastHit? hit, Vector3 position)
         {
             landed(hit, position);
-            Destroy(gameObject);
+            if (Spin == 0 || hit is not { } wall)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            // One point goes into the wall, or into the robot, which then carries it around.
+            transform.SetPositionAndRotation(position + wall.normal * 0.035f, Quaternion.LookRotation(Vector3.Cross(wall.normal, Vector3.up + transform.right * 0.3f), wall.normal) * Quaternion.Euler(0, 0, UnityEngine.Random.Range(-25, 25)));
+            if (wall.collider.GetComponentInParent<Health>() is { } target && target != null) transform.SetParent(wall.collider.transform, true);
+            enabled = false;
+            Destroy(gameObject, StickSeconds);
         }
     }
 }

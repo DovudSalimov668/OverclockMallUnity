@@ -17,6 +17,17 @@ namespace OverclockMall
 
         float pressed;
 
+        /// <summary>The color of the side.</summary>
+        public Color Side
+        {
+            get => side;
+            set
+            {
+                side = value;
+                if (graphic != null) graphic.SetVerticesDirty();
+            }
+        }
+
         /// <summary>0: stands out. 1: pushed all the way in.</summary>
         public float Pressed
         {

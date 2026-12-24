@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace OverclockMall.EditorTools
 {
     // The browser game has four floors. Here, the building grows: more floors on top, made of the same slabs, stairs and escalators.
+    [NoAutoStaticsCleanup] // the lists never change
     public partial class MallPlan
     {
         static readonly HashSet<string> building = new() { "slab", "rail", "escalator", "stairs", "shaft" };
@@ -47,6 +49,8 @@ namespace OverclockMall.EditorTools
             }
             // The highest floor: its stairs only come up.
             foreach (var box in old.Where(b => FloorAt(b) == top && b.kind is "stairs" or "shaft" && b.min.y > top * floorHeight)) Boxes.Add(Raised(box, count - 1 - top));
+            // Up there is no wall under the beams over the doors, so they would float in the sky.
+            Boxes.RemoveAll(b => b.kind == "shaft" && b.min.y > roof + 1.5f);
 
             // The outer walls and the pillars of the atrium reach up to the roof. There, a low wall keeps you from falling down.
             foreach (var box in Boxes.Where(b => b.kind is "wall" or "pillar" && Mathf.Abs(b.max.y - oldRoof) < 0.1f && b.Size.y > floorHeight * 2))

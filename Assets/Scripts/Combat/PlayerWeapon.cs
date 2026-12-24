@@ -27,7 +27,7 @@ namespace OverclockMall
         InputAction attack;
         Vector3 handPosition;
         Quaternion handRotation;
-        float nextShot, lastShot, blockedUntil, kick, charging;
+        float nextShot, lastShot, blockedUntil, kick, charging, drawn = 1, lowered, vent;
         bool mouseWasCaptured;
 
         /// <summary>True while you are knocked out.</summary>
@@ -54,9 +54,14 @@ namespace OverclockMall
         WeaponDef Weapon => data.Combat.Weapon(Item);
         /// <summary>True for hammers, blades and whips.</summary>
         public bool IsMelee => Item != null && Weapon.mode == "melee";
+        /// <summary>The color of its shots and sparks.</summary>
+        public string Color => Weapon.color;
+        /// <summary>Hammers, axes and long swords.</summary>
+        public bool NeedsBothHands => IsMelee && Item.Def.model.shape is "katana" or "saber" or "hammer" or "axe" or "mace";
+        public float SecondsPerAttack => 1 / Mathf.Max(0.1f, Stat("rate", 1) * RateFactor);
         CombatRules Rules => data.Combat.Rules;
 
-        public event Action Changed, Overheated, Empty;
+        public event Action Changed, Overheated, Empty, Cooled;
         public event Action<WeaponDef> Fired;
         /// <summary>True if that hit was the last one.</summary>
         public event Action<bool> HitTarget;
@@ -84,6 +89,7 @@ namespace OverclockMall
             hand.sharedMesh = item == null ? null : data.Models.GetMesh(item);
             hand.GetComponent<MeshRenderer>().sharedMaterial = data.Models.Material;
             nextShot = Time.time + 0.3f; // drawing it takes a moment
+            drawn = 0;
             Changed?.Invoke();
         }
 
@@ -101,7 +107,11 @@ namespace OverclockMall
             Energy = Mathf.Min(MaxEnergy, Energy + (EnergyPerSecond + ExtraRecharge + SolarRecharge) * Time.deltaTime);
             if (Time.time > lastShot + Rules.heatCoolDelaySeconds)
                 Heat = Mathf.Max(0, Heat - (float)Rules.heatCoolPerSecond * Time.deltaTime);
-            if (coolKey.WasPressedThisFrame() && Heat > 0 && !IsBlocked && !movement.MouseIsFree) Block(Rules.ventSeconds);
+            if (coolKey.WasPressedThisFrame() && Heat > 0 && !IsBlocked && !movement.MouseIsFree)
+            {
+                Block(Rules.ventSeconds);
+                Cooled?.Invoke();
+            }
 
             // The click that captures the mouse again must not fire. So it had to be captured before.
             bool captured = Cursor.lockState == CursorLockMode.Locked && !movement.MouseIsFree;
@@ -151,7 +161,7 @@ namespace OverclockMall
         void Attack(float power)
         {
             float cost = Stat("energy");
-            nextShot = Time.time + 1 / Mathf.Max(0.1f, Stat("rate", 1) * RateFactor);
+            nextShot = Time.time + SecondsPerAttack / movement.Hurry;
             if (Refuses()) return;
             if (Energy < cost)
             {
@@ -183,10 +193,17 @@ namespace OverclockMall
         // Guns jump back a little, hammers and blades swing.
         void MoveHand()
         {
-            kick = Mathf.MoveTowards(kick, 0, Time.deltaTime * 5);
+            kick = Mathf.MoveTowards(kick, 0, Time.deltaTime * 5 * movement.Hurry);
             bool melee = Weapon.mode == "melee";
-            hand.transform.localPosition = handPosition + (melee ? Vector3.forward * 0.25f : Vector3.back * 0.08f) * kick + UnityEngine.Random.insideUnitSphere * (charging * 0.006f);
-            hand.transform.localRotation = Quaternion.Euler(melee ? kick * 65 : kick * -6, 0, 0) * handRotation;
+            float time = Time.deltaTime * movement.Hurry;
+            // A new weapon comes up from below, a hot one is tipped to let the steam out, and when you run it sinks a little.
+            drawn = Mathf.MoveTowards(drawn, 1, time * 3.2f);
+            vent = Mathf.MoveTowards(vent, IsBlocked ? 1 : 0, time * 4);
+            lowered = Mathf.Lerp(lowered, movement.IsSprinting && Time.time > lastShot + 0.4f ? 1 : 0, 1 - Mathf.Exp(-9 * time));
+            float below = Mathf.Pow(1 - drawn, 3), tip = Mathf.SmoothStep(0, 1, vent);
+            hand.transform.localPosition = handPosition + (melee ? Vector3.forward * 0.25f : Vector3.back * 0.08f) * kick + UnityEngine.Random.insideUnitSphere * (charging * 0.006f)
+                + new Vector3(-0.05f * lowered, -0.32f * below - 0.05f * lowered - 0.04f * tip, -0.03f * lowered);
+            hand.transform.localRotation = Quaternion.Euler((melee ? kick * 65 : kick * -9) + below * 55 + lowered * 14 - tip * 20, -lowered * 26, tip * 38 + kick * 3) * handRotation;
         }
     }
 }

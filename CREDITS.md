@@ -39,7 +39,7 @@ License text: https://creativecommons.org/publicdomain/zero/1.0/
 | `Kenney/Food/*` | [Food Kit](https://opengameart.org/content/food-kit) | Kenney (kenney.nl) |
 | `Kenney/Sounds/jingles_*` | [85 Short Music Jingles](https://opengameart.org/content/85-short-music-jingles) | Kenney (kenney.nl) |
 | `Quaternius/George, Stan` | [Animated Mech Pack](https://opengameart.org/content/animated-mech-pack) | Quaternius |
-| `Cyborg/Body.fbx`, `Hair.fbx` and pictures | [Universal Base Characters](https://quaternius.itch.io/universal-base-characters) (Standard) | Quaternius |
+| `Cyborg/Body.fbx`, `Hair*.fbx` and pictures | [Universal Base Characters](https://quaternius.itch.io/universal-base-characters) (Standard) | Quaternius |
 | `Cyborg/Moves.fbx` | [Universal Animation Library](https://quaternius.itch.io/universal-animation-library) (Standard) | Quaternius |
 | `Quaternius/Robot.fbx` | [Animated Lowpoly Robot](https://opengameart.org/content/animated-lowpoly-robot) | Quaternius |
 | `Arcade/*` | [Arcade Machine Pack](https://opengameart.org/content/arcade-machine-pack) | see the page |
@@ -72,6 +72,7 @@ All from [OpenGameArt.org](https://opengameart.org), all marked CC0 (public doma
 | Ambient horror song | see the page | https://opengameart.org/node/172232 |
 | Modular SciFi MegaKit [Standard] (the bunker) | Quaternius | https://quaternius.itch.io/modular-sci-fi-megakit |
 | Evil Cyborg (the Terminator) | Irondust | https://opengameart.org/content/evil-cyborg |
+| Grass, forest ground, rock (made brighter), snow and lava (Grass001, Ground037, Rock035, Snow006, Lava004) | ambientCG | https://ambientcg.com |
 | Realistic props in the folder PolyHaven | Poly Haven | https://polyhaven.com |
 | 12 more surfaces (Asphalt025C, Bricks097, Concrete034, Concrete047A, CorrugatedSteel007A, PaintedPlaster017, Planks037A, Tiles107, Tiles132A, WoodFloor051, Carpet016, PaintedMetal004) | ambientCG | https://ambientcg.com |
 
@@ -116,3 +117,14 @@ Every file in `Recorded` is a mix of cut and pitched recordings from these packs
 - [Ghost Moaning](https://opengameart.org/content/ghost-monster-voice-moaning-growling) by qubodup
 - [Heartbeat Sounds](https://opengameart.org/content/heartbeat-sounds) by estevinho
 - [Horror Scream](https://opengameart.org/content/horror-scream1) by asepafandi89
+
+## Cars and robots
+
+All marked CC0 (public domain) on their pages.
+
+| Files in `Assets/ThirdParty` | What | Author | Page |
+| --- | --- | --- | --- |
+| `Cars/Corrado*` | Car VW Corradon (more colors were made from its picture) | rohezal | https://opengameart.org/content/car-vw-corradon |
+| `Cars/Uaz*` | UAZ-452 Utility Van Lowpoly | see the page | https://opengameart.org/content/uaz-452-utility-van-lowpoly |
+| `ShockBot/*` | Shock Bot (the Rune Warden; its movements come from the Universal Animation Library) | tehbucket | https://opengameart.org/content/shock-bot |
+| `Quaternius/SciFi/*` | Sci-Fi Essentials Kit [Standard] (watcher eye, crawler, walker, crates) | Quaternius | https://opengameart.org/content/sci-fi-essentials-kit |

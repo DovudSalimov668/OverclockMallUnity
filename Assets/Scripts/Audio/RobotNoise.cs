@@ -74,7 +74,7 @@ namespace OverclockMall
         void Take(Follower follower, AudioSource speaker, Robot robot)
         {
             (follower.robot, follower.last, follower.walked, follower.speed) = (robot, robot.transform.position, 0, 0);
-            var loop = robot is Drone ? rotor : robot is Mech or Terminator ? null : motor;
+            var loop = robot is Drone ? rotor : robot is Mech or Terminator or Crawler or Walker ? null : motor;
             (speaker.clip, speaker.loop, speaker.volume) = (loop, true, loop == null ? 1 : 0);
             if (loop == null) return;
             speaker.time = Random.Range(0, loop.length * 0.9f); // two drones never sound in step
@@ -101,11 +101,11 @@ namespace OverclockMall
                 return;
             }
             follower.walked += moved;
-            bool heavy = robot is Mech;
+            bool heavy = robot is Mech or Walker;
             var clips = heavy ? heavySteps : steps;
             if (clips.Length == 0 || follower.walked < (heavy ? 1.5f : 0.75f) + follower.speed * 0.17f) return;
             follower.walked = 0;
-            speaker.pitch = Random.Range(0.93f, 1.07f) * (robot is Janitor ? 0.8f : 1);
+            speaker.pitch = Random.Range(0.93f, 1.07f) * (robot is Boss ? 0.8f : robot is Crawler ? 1.4f : 1);
             speaker.PlayOneShot(clips[Random.Range(0, clips.Length)], heavy ? 1 : robot.IsAngry ? 0.75f : 0.5f);
         }
     }

@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -43,6 +44,7 @@ namespace OverclockMall.EditorTools
             Set(menu, "continueButton", MakeButton(window, "Continue", "CONTINUE  [Esc]", 28, "#1f86c9", new(LeftSide, -248), new(540, 64), "Play"));
             Set(menu, "menuButton", MakeButton(window, "Menu", "MAIN MENU", 22, "#46536f", new(LeftSide - 138, -316), new(264, 48), "Skull"));
             Set(menu, "quitButton", MakeButton(window, "Quit", "QUIT GAME", 22, "#46536f", new(LeftSide + 138, -316), new(264, 48), "Quit"));
+            FlyIn(window, new[] { "Robots", "Creative", "View Switch", "Continue", "Menu", "Quit" }.Select(n => window.Find(n)).Where(p => p != null).ToArray());
 
             Area(window, "Middle Line", "#e8001c", new(-6, -20), new(2, 610)).GetComponent<Image>().raycastTarget = false;
             Caption(window, "KEYS", new(RightSide, 262));
@@ -50,12 +52,12 @@ namespace OverclockMall.EditorTools
             {
                 ("W A S D", "Walk"), ("Shift", "Run"), ("Space", "Jump, or fly with a hover pack"), ("Mouse", "Look, left button attacks"),
                 ("E", "Pick up"), ("F", "Use a workbench"), ("Tab", "Backpack and equipment"), ("G", "Use your gadget"), ("R", "Cool your weapon"),
-                ("H", "Eat what helps now"), ("V", "Change the view"), ("B", "All items (creative mode)"), ("1 - 9", "Quick slots (creative mode)"), ("F3", "Show the FPS")
+                ("H", "Eat what helps now"), ("C", "Roll while you walk"), ("X", "Sandevistan: slow time"), ("V", "Change the view"), ("B", "All items (creative mode)"), ("1 - 9", "Quick slots (creative mode)"), ("F3", "Show the FPS")
             };
             for (int i = 0; i < keys.Length; i++)
             {
-                float y = 216 - i * 40;
-                if (i % 2 == 0) Picture(window, "Row", UiPictures.Round, Faded("#ffffff", 0.08f), new(RightSide, y), new(560, 42));
+                float y = 220 - i * 36.5f;
+                if (i % 2 == 0) Picture(window, "Row", UiPictures.Round, Faded("#ffffff", 0.08f), new(RightSide, y), new(560, 38));
                 KeyCap(window, keys[i].Item1, new(RightSide - 210, y), 116);
                 Label(window, "Key Text", keys[i].Item2, 21, Bright, Vector2.one / 2, new(RightSide + 70, y), new(400, 36)).alignment = TextAnchor.MiddleLeft;
             }

@@ -131,6 +131,19 @@ namespace OverclockMall.EditorTools
             }
         }
 
+        // A virus scanner may hold a file for a moment. Waits up to five seconds for it.
+        static void WaitUntilFree(string file)
+        {
+            for (int i = 0; i < 25 && System.IO.File.Exists(file); i++)
+            {
+                try
+                {
+                    using (System.IO.File.Open(file, System.IO.FileMode.Open, System.IO.FileAccess.ReadWrite, System.IO.FileShare.None)) return;
+                }
+                catch (System.IO.IOException) { System.Threading.Thread.Sleep(200); }
+            }
+        }
+
         // Shiny floors and metal show a photo of the hall. It is made here, so it costs nothing in the game.
         static void BuildMallReflections()
         {
@@ -145,11 +158,14 @@ namespace OverclockMall.EditorTools
             probe.farClipPlane = 100;
             probe.mode = ReflectionProbeMode.Custom;
             probe.renderDynamicObjects = true;
+            WaitUntilFree(MallReflectionsFile);
             bool done = Lightmapping.BakeReflectionProbe(probe, MallReflectionsFile);
             Object.DestroyImmediate(probe.gameObject); // the whole scene uses the photo now
-            if (!done) { Debug.LogWarning("The reflections could not be made. The game works, but metal looks dull."); return; }
+            var photo = AssetDatabase.LoadAssetAtPath<Cubemap>(MallReflectionsFile); // if the new one failed, this is still the last one
+            if (!done) Debug.LogWarning(photo != null ? "The reflections could not be made again. The mall keeps the old ones." : "The reflections could not be made. The game works, but metal looks dull.");
+            if (photo == null) return;
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
-            RenderSettings.customReflectionTexture = AssetDatabase.LoadAssetAtPath<Cubemap>(MallReflectionsFile);
+            RenderSettings.customReflectionTexture = photo;
             RenderSettings.reflectionIntensity = 0.7f;
         }
     }
