@@ -31,21 +31,27 @@ namespace OverclockMall
 
         void Awake()
         {
+            TakeCopies();
             BuildBody();
+            ApplyLook();
             CutArms();
             Transform Bone(string name) => skin.bones.First(b => b.name == name);
             (chest, hand, index, pinky, middle) = (Bone("spine_02"), Bone("hand_r"), Bone("index_01_r"), Bone("pinky_01_r"), Bone("middle_01_r"));
             moves = GetComponent<Animation>();
+            PrepareMoments(Bone("spine_01"));
             foreach (string name in new[] { Aim, Guard, "Pistol_Shoot", "Sword_Attack", "Punch_Cross" })
             {
                 moves[name].layer = name is Aim or Guard ? 1 : 2;
                 moves[name].AddMixingTransform(Bone("spine_01"), true);
             }
+            // Without this, the first moment shows the pose of the file: arms stretched out.
+            moves.Play("Idle_Loop");
+            moves.Sample();
         }
 
         void BuildBody()
         {
-            var cutter = new BodyCutter(transform, skin);
+            cutter = new BodyCutter(transform, skin);
             // "m" makes the piece smaller: skin under the clothes is only left at their edges.
             bool Jacket(Vector3 p, string bone, float m) => p.y > 0.915f + m && p.x > -0.235f + m && p.x < 0.665f - m
                 && (bone == "pelvis" || bone.StartsWith("spine") || bone.StartsWith("clavicle") || bone.StartsWith("upperarm") || bone == "lowerarm_l" || bone == "neck_01" && p.y < 1.535f - m || bone.StartsWith("thigh") && p.y > 0.93f + m);
@@ -55,15 +61,15 @@ namespace OverclockMall
             bool Metal(Vector3 p, string bone) => p.x < -0.2f && p.y > 1.2f && bone.EndsWith("_r") && bone != "clavicle_r"
                 || p.x > 0 && p.y < 0.5f && (bone.StartsWith("calf") || bone.StartsWith("foot") || bone.StartsWith("ball"));
 
-            var coat = cutter.Cut("Jacket", (p, b) => Jacket(p, b, 0), 0.021f, 5);
+            coat = cutter.Cut("Jacket", (p, b) => Jacket(p, b, 0), 0.021f, 5);
+            hems = Hem.Straighten(coat);
             Add(coat, jacket);
             Add(cutter.Cut("Trousers", (p, b) => Trousers(p, b, 0), 0.013f, 5), trousers);
             Add(cutter.Cut("Boot", (p, b) => Boot(p, b, 0), 0.017f, 6), boots);
             Add(cutter.Cut("Face Plate", (p, b) => b == "Head" && p.x < -0.01f && p.y is > 1.655f and < 1.79f && p.z < 0.03f, 0.0035f, 1), plate);
-            Add(new CyborgParts(cutter, coat).Build(), machine);
             var rest = cutter.Cut("Skin", (p, b) => !Metal(p, b) && (!Jacket(p, b, 0.035f) || b == "lowerarm_l" && p.x > 0.5f) && !Trousers(p, b, 0.035f) && !Boot(p, b, 0.035f));
-            Add(rest, skin.sharedMaterial);
-            Add(new BodyCutter(transform, eyebrows).Cut("Eyebrow", (p, _) => p.x > 0), eyebrows.sharedMaterial); // the other one was on the metal side
+            Add(rest, skinPaint);
+            Add(new BodyCutter(transform, eyebrows).Cut("Eyebrow", (p, _) => p.x > 0), hairPaint); // the other one was on the metal side
             skin.enabled = eyebrows.enabled = false;
 
             void Add(Mesh mesh, Material material)
@@ -80,8 +86,8 @@ namespace OverclockMall
             string wanted = isDead ? "Death01" : isFlying ? "Jump_Loop" : pace < 0.3f ? "Idle_Loop"
                 : pace < WalkUntil ? "Walk_Loop" : pace < JogUntil ? "Jog_Fwd_Loop" : "Sprint_Loop";
             float natural = wanted switch { "Walk_Loop" => WalkPace, "Jog_Fwd_Loop" => JogPace, "Sprint_Loop" => SprintPace, _ => 0 };
-            if (natural > 0) moves[wanted].speed = speed / natural;
-            if (!moves.IsPlaying(wanted)) moves.CrossFade(wanted, 0.18f);
+            moves[wanted].speed = (natural > 0 ? speed / natural : 1) * Hurry;
+            if (!moves.IsPlaying(wanted)) moves.CrossFade(wanted, 0.18f / Hurry);
             if (isDead) Hold(null);
         }
 
@@ -98,7 +104,7 @@ namespace OverclockMall
         public void Attack(bool isGun, bool isEmpty = false)
         {
             string move = isGun ? "Pistol_Shoot" : isEmpty ? "Punch_Cross" : "Sword_Attack";
-            float speed = isGun ? 1.6f : 2.4f;
+            float speed = (isGun ? 1.6f : 2.4f) * Hurry;
             if (Time.time < busyUntil && isGun) return; // fast guns would shake the arms
             (moves[move].time, moves[move].speed) = (0, speed);
             moves.CrossFade(move, 0.05f);
@@ -113,6 +119,8 @@ namespace OverclockMall
         void OnDestroy()
         {
             foreach (var mesh in meshes) Destroy(mesh);
+            Destroy(machineMesh);
+            foreach (var paint in own) Destroy(paint);
         }
     }
 }

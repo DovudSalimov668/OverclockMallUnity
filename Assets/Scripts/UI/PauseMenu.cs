@@ -88,7 +88,7 @@ namespace OverclockMall
         static void ShowSwitch(Button button, bool on)
         {
             button.GetComponentInChildren<Text>().text = on ? "ON" : "OFF";
-            button.image.color = on ? new Color(0.91f, 0, 0.11f) : new Color(0.18f, 0.18f, 0.18f);
+            button.image.color = on ? Accent.Now : new Color(0.18f, 0.18f, 0.18f);
         }
 
         static void ToMenu()

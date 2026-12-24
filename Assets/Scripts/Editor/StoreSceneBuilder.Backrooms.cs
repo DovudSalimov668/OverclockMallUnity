@@ -27,6 +27,7 @@ namespace OverclockMall.EditorTools
             (RenderSettings.fog, RenderSettings.fogMode) = (true, FogMode.ExponentialSquared);
             RenderSettings.reflectionIntensity = 0.15f;
             BuildTapeLook();
+            boxes.Clear();
 
             var player = BuildVisitor(out var movement, out var camera);
             var level = BuildLevelMaker();
@@ -41,6 +42,7 @@ namespace OverclockMall.EditorTools
             (scaler.uiScaleMode, scaler.referenceResolution, scaler.screenMatchMode) = (CanvasScaler.ScaleMode.ScaleWithScreenSize, new(1920, 1080), CanvasScaler.ScreenMatchMode.Expand);
             canvas.gameObject.AddComponent<GraphicRaycaster>();
             new GameObject("Event System", typeof(EventSystem)).AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
+            canvas.gameObject.AddComponent<AccentPaint>();
             var hud = BuildBackroomsHud(canvas.transform, player);
             var vhs = BuildVhs(canvas.transform);
 
@@ -63,7 +65,7 @@ namespace OverclockMall.EditorTools
             Set(scares, "sound", sound);
             Set(scares, "figureModel", monster.GetComponent<MonsterBody>());
 
-            BuildStartMenu(canvas.transform, game, movement, vhs);
+            BuildStartMenu(canvas.transform, game, movement, vhs, BuildMenuStage(camera, sound));
             BuildBackroomsPause(canvas.gameObject, movement, camera);
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, BackroomsScenePath);

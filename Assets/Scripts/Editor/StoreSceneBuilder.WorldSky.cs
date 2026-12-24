@@ -7,11 +7,13 @@ namespace OverclockMall.EditorTools
     {
         static void Sky(FloorTheme theme)
         {
-            Material sand = materials.Plain("#f2d9a8", 0.15f), white = materials.Plain("#fff6ea", 0.5f);
+            Material sand = materials.Plain("#f2d9a8", 0.15f), grass = materials.Meadow, white = materials.Plain("#fff6ea", 0.5f);
             foreach (int side in new[] { -1, 1 })
             {
                 float a = side * 17.5f, b = side * 34.9f;
-                mesher.Add(sand, At(-66, 0.004f, Mathf.Min(a, b)), At(66, 0.02f, Mathf.Max(a, b)), only: s => s == Vector3.up);
+                // Sand around the pools, and a lawn with palms on both sides of it.
+                mesher.Add(grass, At(-66, 0.004f, Mathf.Min(a, b)), At(66, 0.02f, Mathf.Max(a, b)), only: s => s == Vector3.up);
+                mesher.Add(sand, At(-66, 0.01f, Mathf.Min(side * 21, side * 30.8f)), At(66, 0.03f, Mathf.Max(side * 21, side * 30.8f)), only: s => s == Vector3.up);
                 foreach (float x in new[] { -36f, 26f }) Pool(x, side * 26, white);
                 for (float x = -62; x <= 62; x += 9.5f) Palm(x + Roll(-1.5f, 1.5f), side * Roll(31.8f, 33.5f), Roll(4.5f, 7));
                 for (float x = -60; x <= 60; x += 15) Palm(x, side * 18.8f, Roll(3.8f, 5));

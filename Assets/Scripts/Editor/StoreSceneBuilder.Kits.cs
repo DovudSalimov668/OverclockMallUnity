@@ -43,12 +43,13 @@ namespace OverclockMall.EditorTools
             // "name#a,b" takes only the pieces whose names contain a or b.
             string[] wanted = file.Contains('#') ? file.Split('#')[1].Split(',') : null;
             file = file.Split('#')[0];
-            var source = AssetDatabase.LoadAssetAtPath<GameObject>(Free + file + ".fbx");
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>(Free + file + ".fbx") ?? AssetDatabase.LoadAssetAtPath<GameObject>(Free + file + ".obj");
+            bool isCar = file.StartsWith("Cars/");
             if (source == null) return kitModels[key] = null;
 
             var filters = source.GetComponentsInChildren<MeshFilter>().Where(f => wanted == null || wanted.Any(f.name.EndsWith)).ToArray();
             var turn = Matrix4x4.Rotate(stand ?? Quaternion.identity);
-            bool painted = picture != null; // all colors come from one picture
+            bool painted = picture != null && !isCar; // all colors come from one picture
             // One group of triangles per material.
             var groups = filters.SelectMany(f => f.GetComponent<MeshRenderer>().sharedMaterials.Select((m, part) => (f, m, part))).GroupBy(p => painted ? (p.m.name.Contains("glass") ? "glass" : "paint") : p.m.name).ToList();
             var pieces = groups.Select(g =>
@@ -66,11 +67,14 @@ namespace OverclockMall.EditorTools
             var foot = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
             mesh.vertices = mesh.vertices.Select(p => (p - foot) * scale).ToArray();
             mesh.RecalculateBounds();
+            if (file.StartsWith("PolyHaven/")) mesh = Lighter(mesh);
             Simplify(mesh);
             AssetDatabase.AddObjectToAsset(mesh, MallMeshPath);
             var looks = groups.Select(g => g.Key == "glass" && painted ? materials.Glass
                 : painted ? materials.ForKit(picture)
+                : isCar ? materials.ForCar(picture, g.First().m.name)
                 : file.StartsWith("PolyHaven/") ? materials.ForProp(mesh.name, g.First().m.name)
+                : file.StartsWith("Quaternius/SciFi/") ? materials.ForSciFi(g.First().m.name)
                 : file.StartsWith("Bunker/") ? materials.ForBunker(g.First().m.name) ?? materials.Dark
                 : file.StartsWith("Kenney/Models/") ? FurnitureMaterial(mesh.name, g.Key)
                 : materials.ForKitColor(g.First().m)).ToArray();

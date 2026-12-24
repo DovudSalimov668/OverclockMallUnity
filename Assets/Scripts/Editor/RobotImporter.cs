@@ -12,7 +12,7 @@ namespace OverclockMall.EditorTools
     {
         public const string Folder = "Assets/ThirdParty/Quaternius/";
 
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessModel()
         {
@@ -22,6 +22,7 @@ namespace OverclockMall.EditorTools
             importer.importCameras = importer.importLights = false;
             importer.animationCompression = ModelImporterAnimationCompression.KeyframeReduction;
             importer.meshCompression = ModelImporterMeshCompression.Medium;
+            importer.isReadable = assetPath.Contains("/Prop_"); // the scene builder glues those into one mesh
         }
 
         // The files have every movement twice, once as "RobotArmature|Walk" and once as "Walk".
@@ -43,7 +44,11 @@ namespace OverclockMall.EditorTools
 
         void OnPreprocessTexture()
         {
-            if (assetPath.StartsWith(Folder)) ((TextureImporter)assetImporter).maxTextureSize = 1024;
+            if (!assetPath.StartsWith(Folder)) return;
+            var importer = (TextureImporter)assetImporter;
+            importer.maxTextureSize = 1024;
+            if (assetPath.Contains("_Normal")) importer.textureType = TextureImporterType.NormalMap;
+            else if (assetPath.Contains("_Mask")) importer.sRGBTexture = false;
         }
     }
 }

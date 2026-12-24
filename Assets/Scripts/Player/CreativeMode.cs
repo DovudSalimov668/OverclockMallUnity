@@ -11,7 +11,9 @@ namespace OverclockMall
     {
         [SerializeField, Tooltip("Shown while the mode is on")] GameObject sign;
 
+        const float SignSeconds = 9;
         bool isOn;
+        float hideSignAt;
 
         public bool IsOn
         {
@@ -24,12 +26,15 @@ namespace OverclockMall
                 GetComponent<PlayerPickup>().Backpack.HasNoLimit = value;
                 GetComponent<PlayerGadget>().IsAlwaysReady = value;
                 sign.SetActive(value);
+                hideSignAt = Time.time + SignSeconds;
             }
         }
 
         void Update()
         {
             if (!isOn) return;
+            // By then you know the keys. They are in the pause menu too.
+            if (sign.activeSelf && Time.time > hideSignAt) sign.SetActive(false);
             var weapon = GetComponent<PlayerWeapon>();
             weapon.AddEnergy(weapon.MaxEnergy);
             weapon.ClearHeat();

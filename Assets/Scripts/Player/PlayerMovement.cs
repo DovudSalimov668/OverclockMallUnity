@@ -31,6 +31,14 @@ namespace OverclockMall
         float pitch, eyeHeight, lying, lastJump = -1, bounce;
         PlayerWeapon weapon;
 
+        const float RollSpeed = 9.5f, RollSeconds = 0.62f, RollBreak = 0.35f;
+        float rolling, rollWait;
+        Vector3 rollWay;
+
+        /// <summary>You dive to the side or forward. Nothing can hurt you meanwhile.</summary>
+        public bool IsRolling => rolling > 0;
+        public event System.Action<Vector3> Rolled;
+
         bool mouseIsFree;
 
         public Transform Eyes => eyes;
@@ -46,6 +54,8 @@ namespace OverclockMall
         public float GearFactor { get; set; } = 1;
         /// <summary>From the injector, only for a few seconds.</summary>
         public float BoostFactor { get; set; } = 1;
+        /// <summary>How much faster your time runs than the world's. Only the Sandevistan changes it.</summary>
+        public float Hurry { get; set; } = 1;
         /// <summary>From food. While you eat you are slower.</summary>
         public float FoodFactor { get; set; } = 1;
         /// <summary>Only when you run.</summary>
@@ -55,6 +65,7 @@ namespace OverclockMall
         /// <summary>How much energy that needs per second.</summary>
         public float LiftEnergy { get; set; }
         public bool IsHovering { get; private set; }
+        public bool IsSprinting => sprint.IsPressed() && body.isGrounded && new Vector2(velocity.x, velocity.z).sqrMagnitude > 20;
         /// <summary>From the floor you are on: 0.4 on the space station, so you jump higher and fall slowly.</summary>
         public float GravityFactor { get; set; } = 1;
         /// <summary>How well your feet hold the ground. On ice it is almost nothing.</summary>
@@ -64,6 +75,9 @@ namespace OverclockMall
         public bool IsFlying { get; private set; }
         /// <summary>True while you are knocked out: you fall over and can't move.</summary>
         public bool IsFrozen { get; set; }
+
+        /// <summary>True while you write in a field: then the letters must not move you.</summary>
+        public bool IsTyping { get; set; }
 
         /// <summary>True while a window is open: you can still walk, but the mouse clicks buttons.</summary>
         public bool MouseIsFree
@@ -103,8 +117,8 @@ namespace OverclockMall
             if (IsFrozen) return;
             if (Cursor.lockState == CursorLockMode.Locked) Look(look.ReadValue<Vector2>() * (mouseSensitivity * SensitivityFactor));
             UpdateFlying();
-            if (IsFlying) Fly(Time.deltaTime);
-            else Move(Time.deltaTime);
+            if (IsFlying) Fly(Time.deltaTime * Hurry);
+            else Move(Time.deltaTime * Hurry);
         }
 
         void UpdateFlying()
@@ -120,6 +134,7 @@ namespace OverclockMall
         // Up with the jump key, down with the crouch key. Walls still stop you.
         void Fly(float deltaTime)
         {
+            if (IsTyping) return;
             Vector2 input = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1);
             float up = (jump.IsPressed() ? 1 : 0) - (crouch.IsPressed() ? 1 : 0);
             Vector3 way = transform.right * input.x + transform.forward * input.y + Vector3.up * up;
@@ -176,17 +191,19 @@ namespace OverclockMall
         void Move(float deltaTime)
         {
             // ClampMagnitude: without it, W+D together would be 1.41 times faster than W alone.
-            Vector2 input = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1);
+            Vector2 input = IsTyping ? Vector2.zero : Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1);
             bool grounded = body.isGrounded;
             float speed = (sprint.IsPressed() && input.y > 0.1f ? sprintSpeed * SprintFactor : walkSpeed) * SpeedFactor * GearFactor * BoostFactor * FoodFactor;
             Vector3 target = (transform.right * input.x + transform.forward * input.y) * speed;
 
+            Roll(ref target, input, grounded, deltaTime);
             float vertical = velocity.y;
             velocity.y = 0;
+            if (IsRolling) velocity = target;
             float acceleration = grounded ? groundAcceleration * Grip : airAcceleration;
             velocity = Vector3.MoveTowards(velocity, target, acceleration * deltaTime);
 
-            if (grounded && jump.IsPressed()) vertical = jumpSpeed;
+            if (grounded && jump.IsPressed() && !IsTyping) vertical = jumpSpeed;
             else if (grounded) vertical = -StickToGround;
             if (bounce > 0) (vertical, bounce) = (bounce, 0);
             float newVertical = Mathf.Max(vertical - gravity * GravityFactor * deltaTime, -MaxFallSpeed);
@@ -199,6 +216,23 @@ namespace OverclockMall
             velocity.y = (vertical + newVertical) / 2;
             CollisionFlags hit = body.Move(velocity * deltaTime);
             velocity.y = (hit & CollisionFlags.Above) != 0 ? Mathf.Min(newVertical, 0) : newVertical;
+        }
+
+        // The crouch key (C) while you walk.
+        void Roll(ref Vector3 target, Vector2 input, bool grounded, float deltaTime)
+        {
+            rollWait = Mathf.Max(0, rollWait - deltaTime);
+            if (rolling > 0)
+            {
+                rolling -= deltaTime;
+                target = rollWay * (RollSpeed * Mathf.Lerp(0.45f, 1, Mathf.Clamp01(rolling / RollSeconds * 1.6f)));
+                if (rolling <= 0) rollWait = RollBreak;
+                return;
+            }
+            if (!grounded || rollWait > 0 || !crouch.WasPressedThisFrame() || input.sqrMagnitude < 0.05f || mouseIsFree) return;
+            rolling = RollSeconds;
+            rollWay = (transform.right * input.x + transform.forward * input.y).normalized;
+            Rolled?.Invoke(rollWay);
         }
 
         // Unity calls this for everything the body bumps into. Remove the speed that points

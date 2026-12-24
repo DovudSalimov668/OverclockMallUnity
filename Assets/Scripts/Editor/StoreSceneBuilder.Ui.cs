@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,6 +16,14 @@ namespace OverclockMall.EditorTools
             image.rectTransform.anchoredPosition = position;
             image.rectTransform.sizeDelta = size;
             return image.rectTransform;
+        }
+
+        // These parts of a window fly in one after the other when it opens.
+        static void FlyIn(RectTransform window, Object[] parts, float x = -260, float y = 0)
+        {
+            var fly = window.gameObject.AddComponent<Cascade>();
+            Set(fly, "parts", parts.Select(p => (Object)((Component)p).GetComponent<RectTransform>()).ToArray());
+            fly.Way = new(x, y);
         }
 
         static Button MakeButton(Transform parent, string name, string text, int fontSize, string color, Vector2 position, Vector2 size, string symbol = null)
@@ -42,14 +51,6 @@ namespace OverclockMall.EditorTools
                 Symbol(area, symbol, ink, new(-width / 2 - 8, 0), fontSize * 1.15f);
             }
             return button;
-        }
-
-        // Without decoration, for the blocky windows of creative mode.
-        static Button BlockButton(Transform parent, string name, string text, int fontSize, string color, Vector2 position, Vector2 size)
-        {
-            var area = Area(parent, name, color, position, size);
-            Label(area, "Text", text, fontSize, "#ffffff", Vector2.one / 2, Vector2.zero, size - new Vector2(24, 0));
-            return Clickable(area);
         }
 
         static Button Clickable(RectTransform area)

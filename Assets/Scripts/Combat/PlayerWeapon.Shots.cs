@@ -60,8 +60,11 @@ namespace OverclockMall
             effects.ShowBeam(muzzle, end, color, weapon.pierce ? 0.06f : 0.025f);
         }
 
-        void Swing(WeaponDef weapon, float damage, Color color)
+        // The blade needs a moment until it gets there.
+        async void Swing(WeaponDef weapon, float damage, Color color)
         {
+            if (Item != null) await Awaitable.WaitForSecondsAsync(Mathf.Min(0.16f, SecondsPerAttack * 0.33f) / movement.Hurry);
+            if (this == null || IsFrozen) return;
             float reach = Stat("reach", 2);
             int left = Rules.meleeMaxTargets;
             foreach (var (target, point) in Near(transform.position, reach).OrderBy(t => Flat(t.point - transform.position).magnitude))
@@ -83,9 +86,17 @@ namespace OverclockMall
                 ? seen.point : eyes.position + eyes.forward * 60;
             if ((goal - eyes.position).magnitude < 1.2f) muzzle = eyes.position; // too close: your hand is already behind it
 
-            var shot = effects.MakeShot(weapon.projectile.shape, color, muzzle);
             float radius = Stat("radius");
-            shot.Launch((goal - muzzle).normalized * (float)weapon.projectile.speed, weapon.projectile, (hit, position) =>
+            // Several at once fly side by side and share the damage.
+            int count = Mathf.Max(1, weapon.pellets);
+            damage /= count;
+            for (int i = 0; i < count; i++)
+            {
+                var way = Quaternion.AngleAxis((i - (count - 1) / 2f) * (float)weapon.spread * Mathf.Rad2Deg, eyes.up) * (goal - muzzle).normalized;
+                ThrowOne(way);
+            }
+
+            void ThrowOne(Vector3 way) => effects.MakeShot(weapon.projectile.shape, color, muzzle).Launch(way * (float)weapon.projectile.speed, weapon.projectile, (hit, position) =>
             {
                 effects.ShowSparks(position, hit?.normal ?? Vector3.up, color, radius > 0 ? 40 : 10);
                 if (radius > 0) Explode(position + (hit?.normal ?? Vector3.zero) * 0.1f, radius, damage, weapon, color);

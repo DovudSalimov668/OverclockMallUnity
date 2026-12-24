@@ -8,12 +8,14 @@ using UnityEngine.UI;
 namespace OverclockMall
 {
     /// <summary>
-    /// The window of creative mode: a grid with every item of the game. Click one to take it on the mouse,
-    /// click a quick slot to put it there. The right mouse button puts it there at once.
+    /// The window of creative mode: a grid with every item of the game, a field to search in, and a large picture of
+    /// the item under the mouse. Click one to take it on the mouse, click a quick slot to put it there. The right
+    /// mouse button puts it there at once.
     /// </summary>
     public class CreativePanel : MonoBehaviour
     {
-        const int Columns = 9, Rows = 5;
+        const int Columns = 7, Rows = 5;
+        const float WaveSeconds = 0.014f; // the slots of a new page pop up one after the other
 
         [SerializeField] GameData data;
         [SerializeField] CreativeMode mode;
@@ -26,19 +28,26 @@ namespace OverclockMall
         [SerializeField] GameObject window;
         [SerializeField, Tooltip("Copied for every slot of the grid")] ItemSlot slotTemplate;
         [SerializeField] ScrollRect scroll;
-        [SerializeField] ItemSlot[] tabs, quickSlots;
+        [SerializeField] ItemSlot[] quickSlots;
+        [SerializeField] Button[] tabs;
+        [SerializeField] Text[] tabNames;
+        [SerializeField] InputField search;
+        [SerializeField] ItemDetails details;
         [SerializeField] Button[] rarities;
         [SerializeField] Button destroyButton;
-        [SerializeField] Text title, tip;
-        [SerializeField] RectTransform tipBox;
+        [SerializeField] Text title;
         [SerializeField] RawImage held;
 
-        static readonly string[] Titles = { "Weapons", "Armor and Backs", "Gadgets and Makers", "Parts", "Food" };
+        static readonly string[] Titles = { "WEAPONS", "ARMOR", "GADGETS", "PARTS", "FOOD" };
+        static readonly Color Quiet = new(0.15f, 0.15f, 0.17f);
+        static Color Chosen => Accent.Now;
 
         readonly SeededRandom random = new((uint)Environment.TickCount);
         readonly List<ItemSlot> slots = new();
         ItemSlot pointed;
-        Item onMouse;
+        Item onMouse, shown;
+        Vector2 lastMouse;
+        float swing;
         int tab, tier = 5;
 
         void Awake()
@@ -56,14 +65,24 @@ namespace OverclockMall
                 int number = i + 1; // a new variable, so that every button remembers its own number
                 rarities[i].onClick.AddListener(() => { tier = number; Fill(); });
             }
-            foreach (var slot in tabs) slot.Clicked += (s, _) => { tab = Array.IndexOf(tabs, s); scroll.verticalNormalizedPosition = 1; Fill(); };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                int number = i;
+                tabs[i].onClick.AddListener(() =>
+                {
+                    tab = number;
+                    if (search.text != "") search.SetTextWithoutNotify("");
+                    Fill();
+                });
+            }
+            search.onValueChanged.AddListener(_ => Fill());
             foreach (var slot in quickSlots) Listen(slot, ClickQuick);
         }
 
         void Listen(ItemSlot slot, Action<ItemSlot, bool> click)
         {
             slot.Clicked += click;
-            slot.Entered += s => { pointed = s; s.SetMark(true); };
+            slot.Entered += s => { pointed = s; s.SetMark(true); Look(s.Item); };
             slot.Left += s => { s.SetMark(false); if (pointed == s) pointed = null; };
         }
 
@@ -74,11 +93,12 @@ namespace OverclockMall
         void LateUpdate()
         {
             bool open = window.activeSelf;
-            if (openKey.WasPressedThisFrame() && mode.IsOn && (open || !movement.MouseIsFree)) SetOpen(!open);
+            movement.IsTyping = open && search.isFocused;
+            if (openKey.WasPressedThisFrame() && !movement.IsTyping && mode.IsOn && (open || !movement.MouseIsFree)) SetOpen(!open);
             else if (open && Keyboard.current?.escapeKey.wasPressedThisFrame == true) SetOpen(false);
             if (!window.activeSelf) return;
 
-            int number = CreativeBar.PressedNumber();
+            int number = movement.IsTyping ? -1 : CreativeBar.PressedNumber();
             if (number >= 0 && pointed?.Item != null) PutCopy(number, pointed.Item);
             FollowMouse();
         }
@@ -87,6 +107,7 @@ namespace OverclockMall
         {
             window.SetActive(open);
             movement.MouseIsFree = open;
+            if (!open) movement.IsTyping = false;
             Hold(null);
             if (pointed != null) pointed.SetMark(false);
             pointed = null;
@@ -97,7 +118,10 @@ namespace OverclockMall
 
         void Fill()
         {
-            var items = ItemsOf(tab).ToList();
+            string word = search.text.Trim();
+            bool isSearch = word.Length > 0;
+            // A search looks through everything, not only through this page.
+            var items = (isSearch ? Enumerable.Range(0, Titles.Length).SelectMany(ItemsOf).Where(i => NameOf(i).IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0) : ItemsOf(tab)).ToList();
             int wanted = Mathf.Max(Rows, Mathf.CeilToInt(items.Count / (float)Columns)) * Columns; // the last row is full too
             while (slots.Count < wanted)
             {
@@ -109,19 +133,38 @@ namespace OverclockMall
             for (int i = 0; i < slots.Count; i++)
             {
                 slots[i].gameObject.SetActive(i < wanted);
-                slots[i].Show(i < items.Count ? items[i] : null, icons);
+                var item = i < items.Count ? items[i] : null;
+                if (i >= wanted) continue;
+                slots[i].Show(item, icons, item == null ? "" : NameOf(item), item == null ? default : PartCatalog.ParseColor(data.Catalog.Rarity(item.Tier).color), (i / Columns + i % Columns) * WaveSeconds * 1.6f);
             }
-            title.text = Titles[tab];
+            scroll.verticalNormalizedPosition = 1;
+            title.text = isSearch ? $"{items.Count} FOUND" : $"{Titles[tab]}  <color=#8c8c94>{items.Count}</color>";
+            if (items.Count > 0) Look(items[0]);
+            else details.Show($"Nothing has \"{word}\" in its name.");
             for (int i = 0; i < tabs.Length; i++)
             {
-                if (tabs[i].Item == null) tabs[i].Show(ItemsOf(i).First(), icons);
-                tabs[i].SetMark(i == tab);
+                bool isOpen = i == tab && !isSearch;
+                tabs[i].image.color = isOpen ? Chosen : Quiet;
+                tabNames[i].rectTransform.parent.localScale = Vector3.one * (isOpen ? 1.06f : 1);
             }
             for (int i = 0; i < rarities.Length; i++)
             {
                 var rarity = data.Catalog.Rarity(i + 1);
-                rarities[i].GetComponentInChildren<Text>().text = i + 1 == tier ? $"<b>[{rarity.name}]</b>" : rarity.name;
+                var color = PartCatalog.ParseColor(rarity.color);
+                bool isOn = i + 1 == tier;
+                rarities[i].image.color = isOn ? color : Color.Lerp(color, Quiet, 0.82f);
+                var name = rarities[i].GetComponentInChildren<Text>();
+                (name.text, name.color) = (rarity.name.ToUpperInvariant(), isOn ? Color.black : color);
             }
+        }
+
+        static string NameOf(Item item) => item is FusedItem made ? made.Def.name : item.Name;
+
+        void Look(Item item)
+        {
+            if (item == null || item == shown) return;
+            shown = item;
+            details.Show(item);
         }
 
         IEnumerable<Item> ItemsOf(int kind)
@@ -191,15 +234,11 @@ namespace OverclockMall
             var root = (RectTransform)window.transform;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, Mouse.current.position.ReadValue(), null, out var place);
             held.rectTransform.anchoredPosition = place;
-            var item = onMouse == null ? pointed?.Item : null;
-            tipBox.gameObject.SetActive(item != null);
-            if (item == null) return;
-            tip.text = FusionTexts.Describe(item, data.Catalog.Rarity(item.Tier), data.FusionData);
-            tipBox.sizeDelta = new Vector2(480, tip.preferredHeight + 28);
-            // To the right of the mouse, but never outside the screen.
-            var limit = root.rect.size / 2 - tipBox.sizeDelta;
-            if (place.x + 24 > limit.x) place.x -= tipBox.sizeDelta.x + 48;
-            tipBox.anchoredPosition = new Vector2(place.x + 24, Mathf.Max(place.y + 12, tipBox.sizeDelta.y - root.rect.height / 2));
+            // It hangs on the mouse and swings when you move it.
+            float time = Mathf.Max(1e-4f, Time.unscaledDeltaTime);
+            swing = Mathf.Lerp(swing, Mathf.Clamp((place.x - lastMouse.x) / time * -0.02f, -38, 38), 1 - Mathf.Exp(-10 * time));
+            lastMouse = place;
+            held.rectTransform.localRotation = Quaternion.Euler(0, 0, swing);
         }
     }
 }

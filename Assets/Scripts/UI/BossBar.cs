@@ -14,8 +14,8 @@ namespace OverclockMall
         [SerializeField] RectTransform bar;
         [SerializeField] Text title;
 
-        Janitor boss;
-        float width, until, flashUntil;
+        Boss boss;
+        float width, until, flashUntil, nextLook;
 
         void Awake()
         {
@@ -26,18 +26,18 @@ namespace OverclockMall
         void OnEnable() => robots.BossPhase += NewPhase;
         void OnDisable() => robots.BossPhase -= NewPhase;
 
-        void NewPhase(Janitor janitor) => flashUntil = Time.time + 2.5f;
+        void NewPhase(Boss worse) => flashUntil = Time.time + 2.5f;
 
         void Update()
         {
-            if (boss == null) boss = robots.Robots.OfType<Janitor>().FirstOrDefault();
+            if (Time.time >= nextLook && (boss == null || !boss.IsAngry && Time.time >= until)) (nextLook, boss) = (Time.time + 0.5f, robots.Robots.OfType<Boss>().OrderByDescending(b => b.IsAngry).FirstOrDefault());
             if (boss != null && boss.IsAngry && boss.isActiveAndEnabled) until = Time.time + StaySeconds;
             bool show = boss != null && Time.time < until;
             if (box.activeSelf != show) box.SetActive(show);
             if (!show) return;
 
             bar.sizeDelta = new Vector2(width * boss.HealthShare, bar.sizeDelta.y);
-            string text = $"{boss.Kind.name}   ·   {boss.PhaseNumber}/3  {boss.Phase.name}";
+            string text = $"{boss.Kind.name}   ·   {boss.PhaseNumber}/{boss.PhaseCount}  {boss.Phase.name}";
             if (title.text != text) title.text = text;
             // A new part of the fight begins: the name flashes.
             title.color = Time.time < flashUntil && Mathf.Repeat(Time.time, 0.3f) < 0.15f ? new Color(1, 0.35f, 0.35f) : Color.white;

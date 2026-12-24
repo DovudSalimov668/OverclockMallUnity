@@ -88,6 +88,7 @@ namespace OverclockMall.EditorTools
             }
             BuildWeapon(data, player, eyes.transform, hud, icons, out var health, out var effects);
             BuildThirdPerson(player, eyes.transform, camera);
+            BuildCyberware(player, camera, hud);
             var robots = BuildRobots(data, spawner, health, effects);
             BuildGadget(data, player, hud, effects, robots);
             BuildFood(data, player, hud);
@@ -108,6 +109,7 @@ namespace OverclockMall.EditorTools
         static Hud BuildHud(GameData data, ItemIcons icons)
         {
             var canvas = Canvas("HUD", RenderMode.ScreenSpaceOverlay);
+            canvas.gameObject.AddComponent<AccentPaint>();
             var scaler = canvas.gameObject.AddComponent<CanvasScaler>(); // same size on every screen
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);

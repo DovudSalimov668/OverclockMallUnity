@@ -66,6 +66,15 @@ namespace OverclockMall.EditorTools
                 return text;
             }
             float left = -width / 2;
+            if (width < 500)
+            {
+                // Too narrow for a comparison with what you wear.
+                Set(row, "label", Column("Label", "#9fc4cc", left + 82, 164, TextAnchor.MiddleLeft, false));
+                Set(row, "bar", Meter(area, "Bar", Blue, new(left + 172, 0), width - 262, 10));
+                Set(row, "value", Column("Value", "#ffffff", left + width - 40, 80, TextAnchor.MiddleRight, true));
+                Set(row, "difference", Column("Difference", Green, 0, 0, TextAnchor.MiddleLeft, true));
+                return row;
+            }
             Set(row, "label", Column("Label", "#9fc4cc", left + 95, 180, TextAnchor.MiddleLeft, false));
             Set(row, "bar", Meter(area, "Bar", Blue, new(left + 195, 0), width - 410, 9));
             Set(row, "value", Column("Value", "#ffffff", left + width - 155, 100, TextAnchor.MiddleRight, true));

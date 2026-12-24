@@ -111,6 +111,16 @@
     "heatsink_hammer": { "mode": "melee", "color": "#ff8c42", "sound": "thud" },
     "keyboard_mace": { "mode": "melee", "color": "#cfd8dc", "sound": "clack" },
     "cable_whip": { "mode": "melee", "color": "#ff6b6b", "sound": "whip" },
+    "katana": { "mode": "melee", "color": "#e8f2ff", "sound": "slash" },
+    "light_saber": { "mode": "melee", "color": "#ff4a55", "sound": "saber" },
+    "shurikens": {
+      "mode": "projectile",
+      "color": "#ff2fd5",
+      "sound": "star",
+      "pellets": 3,
+      "spread": 0.05,
+      "projectile": { "shape": "star", "speed": 34, "gravity": 2.5, "lifetime": 1.8 }
+    },
     "energy_blade": { "mode": "melee", "color": "#5ee7ff", "sound": "hum" },
     "shock_baton": {
       "mode": "melee",

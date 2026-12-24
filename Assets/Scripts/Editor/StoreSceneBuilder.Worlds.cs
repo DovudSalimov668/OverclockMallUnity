@@ -17,6 +17,7 @@ namespace OverclockMall.EditorTools
         {
             pads.Clear();
             drifting.Clear();
+            World(1, Volcano);
             World(4, Jungle);
             World(5, Ocean);
             World(6, Candy);

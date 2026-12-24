@@ -147,7 +147,33 @@ namespace OverclockMall
         public void Octahedron(float radius) => Arc(0, radius, -90, 90, 2, 4);
 
         /// <summary>A ring lying flat around the Y axis.</summary>
-        public void Torus(float radius, float tube) => Arc(radius, tube, 0, 360, 10, 28);
+        /// <summary>A closed tube along a line of points. Every point gives "corners + 1" corners of the mesh, in this order.</summary>
+        public void Loop(System.Collections.Generic.IReadOnlyList<Vector3> line, float radius, int corners)
+        {
+            int first = vertices.Count, count = line.Count;
+            float walked = 0;
+            for (int i = 0; i < count; i++)
+            {
+                var along = (line[(i + 1) % count] - line[(i + count - 1) % count]).normalized;
+                var side = Vector3.Cross(along, Mathf.Abs(along.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
+                var up = Vector3.Cross(side, along);
+                walked += (line[i] - line[(i + count - 1) % count]).magnitude;
+                for (int c = 0; c <= corners; c++)
+                {
+                    float angle = c * Mathf.PI * 2 / corners;
+                    var way = side * Mathf.Cos(angle) + up * Mathf.Sin(angle);
+                    Vertex(line[i] + way * radius, way, InPicture(new Vector2(walked, angle * radius)));
+                }
+            }
+            for (int i = 0; i < count; i++)
+                for (int c = 0; c < corners; c++)
+                {
+                    int a = first + i * (corners + 1) + c, b = first + (i + 1) % count * (corners + 1) + c;
+                    Quad(a, a + 1, b + 1, b);
+                }
+        }
+
+        public void Torus(float radius, float tube, int segments = 28) => Arc(radius, tube, 0, 360, 10, segments);
 
         void Arc(float center, float radius, float fromDegrees, float toDegrees, int steps, int segments)
         {

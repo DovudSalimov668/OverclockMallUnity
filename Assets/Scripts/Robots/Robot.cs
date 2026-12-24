@@ -66,6 +66,7 @@ namespace OverclockMall
             Agent.agentTypeID = Spawner.Map.TypeFor((float)Def.radius);
             Agent.radius = (float)Def.radius;
             Agent.height = (float)Def.height;
+            if (Def.width > 0) GetComponent<BoxCollider>().size = new Vector3((float)Def.width, (float)Def.height, (float)Def.width);
             Agent.acceleration = 18;
             Agent.angularSpeed = 400;
             Agent.stoppingDistance = (float)Def.attack.range * 0.6f;
@@ -233,6 +234,9 @@ namespace OverclockMall
         }
 
         protected virtual bool Arrived => !Agent.isOnNavMesh || !Agent.pathPending && Agent.remainingDistance <= Agent.stoppingDistance + 0.1f;
+
+        /// <summary>The same way, but up to so many degrees off. Nobody aims perfectly.</summary>
+        protected static Vector3 Spread(Vector3 way, float degrees) => Quaternion.RotateTowards(Quaternion.identity, Random.rotation, Random.value * degrees) * way;
 
         protected static Vector3 Flat(Vector3 v) => new(v.x, 0, v.z);
     }

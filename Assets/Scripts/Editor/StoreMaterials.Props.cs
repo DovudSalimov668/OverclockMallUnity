@@ -31,6 +31,41 @@ namespace OverclockMall.EditorTools
             return material;
         }
 
+        /// <summary>Shiny paint. The wheels and the number plates have pictures of their own.</summary>
+        public Material ForCar(string picture, string original)
+        {
+            Directory.CreateDirectory(Folder + "/Mall");
+            string file = original.StartsWith("Wheel") ? "Cars/UazWheel" : original.StartsWith("Pixelly") || original.StartsWith("License") ? "Cars/UazPalette" : picture;
+            bool isRusty = picture.EndsWith("Rust");
+            var material = Lit("Mall/" + file.Replace('/', ' '), "#ffffff", isRusty ? 0.15f : file == picture ? 0.78f : 0.4f);
+            material.mainTexture = Find<Texture2D>($"Assets/ThirdParty/{file}.png");
+            material.SetFloat("_Metallic", isRusty ? 0 : 0.25f);
+            return material;
+        }
+
+        /// <summary>The kit with the small robots. "MI_Enemies_Large" finds Enemies_Large_Color and so on.</summary>
+        public Material ForSciFi(string original)
+        {
+            Directory.CreateDirectory(Folder + "/Mall");
+            string set = original.Split('.')[0].Replace("MI_", ""), start = RobotImporter.Folder + "SciFi/" + set;
+            var material = Lit("Mall/SciFi " + set, "#ffffff", 0.5f);
+            SetPictures(material, Find<Texture2D>(start + "_Color.jpg"), Find<Texture2D>(start + "_Normal.jpg"), Find<Texture2D>(start + "_Mask.png"));
+            Shine(material, Find<Texture2D>(start + "_Glow.jpg"), 3);
+            return material;
+        }
+
+        /// <summary>The armor and the weapon of the boss. Their lights are bright, so you see it from far away.</summary>
+        public Material ForWarden(string piece)
+        {
+            Directory.CreateDirectory(Folder + "/Mall");
+            string start = CyborgImporter.BossFolder + piece;
+            var material = Lit("Mall/Warden " + piece, "#ffffff", 0.5f, 0.4f);
+            SetPictures(material, Find<Texture2D>(start + "_Color.jpg"), Find<Texture2D>(start + "_Normal.jpg"), Find<Texture2D>(start + "_Mask.png"));
+            material.color = new Color(1.7f, 1.7f, 1.8f); // the pictures are very dark
+            Shine(material, Find<Texture2D>(start + "_Glow.jpg"), 4);
+            return material;
+        }
+
         /// <summary>A material of the bunker pieces, or null for things we leave out, like stickers and fake light.</summary>
         public Material ForBunker(string original)
         {
@@ -55,7 +90,7 @@ namespace OverclockMall.EditorTools
             SetKeyword(material, "_EMISSION", glow != null);
             material.SetTexture("_EmissionMap", glow);
             material.SetColor("_EmissionColor", glow != null ? Color.white * strength : Color.black);
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            material.globalIlluminationFlags = glow != null ? Glows : MaterialGlobalIlluminationFlags.EmissiveIsBlack;
         }
     }
 }

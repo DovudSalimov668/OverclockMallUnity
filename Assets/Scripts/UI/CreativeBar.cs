@@ -36,7 +36,8 @@ namespace OverclockMall
 
         void Update()
         {
-            if (bar.activeSelf != mode.IsOn) bar.SetActive(mode.IsOn);
+            bool show = mode.IsOn && !movement.MouseIsFree; // the windows have their own bar
+            if (bar.activeSelf != show) bar.SetActive(show);
             if (!mode.IsOn || movement.MouseIsFree || Time.timeScale == 0) return;
             float wheel = Mouse.current?.scroll.ReadValue().y ?? 0;
             if (wheel != 0) Choose((chosen + (wheel > 0 ? Count - 1 : 1)) % Count, false);

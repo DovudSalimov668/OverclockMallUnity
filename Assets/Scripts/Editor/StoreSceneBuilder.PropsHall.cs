@@ -12,7 +12,7 @@ namespace OverclockMall.EditorTools
             // From left to right: tandoor, plov, shashlik, lagman.
             string[][] dishes =
             {
-                new[] { "loaf-round", "cutting-board", "loaf-round", "tajine", "loaf-round" },
+                new[] { "loaf-round", "croissant", "strawberry_chocolate_cake", "croissant", "tajine" },
                 new[] { "pot-stew", "plate-deep", "bowl-soup", "pan-stew", "plate-dinner" },
                 new[] { "skewer", "cutting-board", "turkey", "whole-ham", "soda-bottle" },
                 new[] { "steamer", "bowl-soup", "pot", "bowl-soup", "mug" }
@@ -24,7 +24,9 @@ namespace OverclockMall.EditorTools
                 {
                     string dish = dishes[i][next % 5];
                     float height = dish switch { "loaf-round" => 0.11f, "cutting-board" => 0.03f, "skewer" => 0.05f, "plate-deep" or "tajine" => 0.06f, "steamer" => 0.3f, "soda-bottle" => 0.28f, "turkey" or "whole-ham" => 0.18f, "mug" => 0.1f, _ => 0.14f };
-                    if (Prop(FoodModel(dish, height), new(x, counters[i].max.y, counters[i].Center.z), next * 37, false)) next++;
+                    bool isReal = dish is "croissant" or "strawberry_chocolate_cake";
+                    if (isReal) height = dish == "croissant" ? 0.07f : 0.09f;
+                    if (Prop(isReal ? Real(dish, height) : FoodModel(dish, height), new(x, counters[i].max.y, counters[i].Center.z), next * 37, false)) next++;
                 }
             }
             foreach (var grill in plan.Boxes.Where(b => b.kind == "grill"))

@@ -46,6 +46,8 @@ namespace OverclockMall.EditorTools
         public static Sprite Fade => Frame("Fade", 32, 0, p => Mathf.Pow(Mathf.Clamp01(p.y / 32 + 0.5f), 1.6f));
         /// <summary>Bright in the middle, nothing at the left and right end.</summary>
         public static Sprite Beam => Frame("Beam", 128, 0, p => Mathf.SmoothStep(1, 0, Mathf.Abs(p.x) / 63));
+        /// <summary>Bright in the middle of its height: the glow along a line.</summary>
+        public static Sprite Shine => Frame("Shine", 128, 0, p => Mathf.Pow(Mathf.Clamp01(1 - Mathf.Abs(p.y) / 62), 2.2f));
         public static Sprite Edges => Frame("Edges", 128, 0, p => Mathf.Pow(Mathf.Clamp01(p.magnitude / 88), 3.2f));
         public static Sprite Halo => Frame("Halo", 128, 0, p => Mathf.Pow(Mathf.Clamp01(1 - p.magnitude / 64), 1.8f));
         public static Sprite Ring => Frame("Ring", 128, 0, p => Line(p.magnitude - 58, 4));

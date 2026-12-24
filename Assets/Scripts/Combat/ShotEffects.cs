@@ -35,6 +35,10 @@ namespace OverclockMall
         public Mesh Disk => Shape("flat", sketch => sketch.Cylinder(1, 1, 0.01f, 40));
         /// <summary>A flat ring of the same size.</summary>
         public Mesh Ring => Shape("ring", sketch => sketch.Torus(0.96f, 0.04f));
+        /// <summary>A circle of burning signs, one meter in radius.</summary>
+        public Mesh Runes => Shape("runes", RuneShape.Draw);
+        /// <summary>Shows the colors of a mesh, brighter than white.</summary>
+        public Material GlowMaterial => material;
         public Mesh Ball => Shape("ball", sketch => sketch.Sphere(0.09f));
 
         // Every shape is made once and then reused.
@@ -99,9 +103,11 @@ namespace OverclockMall
                 if (shape == "disk") sketch.Cylinder(0.11f, 0.11f, 0.02f, 20);
                 else if (shape == "arrow") sketch.Cylinder(0.008f, 0.008f, 0.5f, 6);
                 else if (shape == "drone") sketch.Box(new Vector3(0.16f, 0.05f, 0.16f));
+                else if (shape == "star") DetailedModels.Star(new ModelKit(sketch, color, color), Vector3.zero, 0.085f, 0);
                 else sketch.Sphere(0.09f);
                 mesh = shapes[(shape, color)] = sketch.Build("Shot " + shape);
             }
+            if (shape == "star") shot.Spin = 1700;
             shot.GetComponent<MeshFilter>().sharedMesh = mesh;
             shot.GetComponent<MeshRenderer>().sharedMaterial = material;
 

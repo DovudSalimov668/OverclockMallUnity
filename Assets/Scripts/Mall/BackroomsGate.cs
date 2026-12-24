@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using OverclockMall.Backrooms;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -19,8 +18,7 @@ namespace OverclockMall
         [SerializeField, Tooltip("In the order of the levels. Blue arrow = away from the wall")] Transform[] doors = { };
         [SerializeField] AudioSource fall;
 
-        readonly List<GameObject> asleep = new();
-        readonly List<Behaviour> paused = new();
+        readonly MallSleep mall = new();
         GameMode modeBefore;
         int door;
 
@@ -42,7 +40,7 @@ namespace OverclockMall
             modeBefore = GameChoice.Mode;
             (GameChoice.Mode, GameChoice.Level) = (GameMode.Escape, level);
             if (fall.clip != null) fall.Play();
-            FallAsleep();
+            mall.Begin(gameObject);
             StartCoroutine(Load());
         }
 
@@ -57,33 +55,6 @@ namespace OverclockMall
         {
             SceneManager.sceneLoaded -= OnLoaded;
             SceneManager.SetActiveScene(scene);
-        }
-
-        // Everything stops, except for the maps of the robots: they would take seconds to make again.
-        void FallAsleep()
-        {
-            foreach (var root in gameObject.scene.GetRootGameObjects())
-            {
-                if (root == gameObject || !root.activeSelf) continue;
-                if (!root.TryGetComponent<WalkMap>(out _))
-                {
-                    Sleep(root);
-                    continue;
-                }
-                foreach (Transform child in root.transform) if (child.gameObject.activeSelf) Sleep(child.gameObject);
-                foreach (var part in root.GetComponents<Behaviour>())
-                {
-                    if (part is WalkMap || !part.enabled) continue;
-                    part.enabled = false;
-                    paused.Add(part);
-                }
-            }
-
-            void Sleep(GameObject thing)
-            {
-                thing.SetActive(false);
-                asleep.Add(thing);
-            }
         }
 
         /// <summary>True in a level that you entered through one of the doors.</summary>
@@ -104,10 +75,7 @@ namespace OverclockMall
             var level = SceneManager.GetActiveScene();
             SceneManager.SetActiveScene(gameObject.scene);
             yield return SceneManager.UnloadSceneAsync(level);
-            foreach (var thing in asleep) if (thing != null) thing.SetActive(true);
-            foreach (var part in paused) if (part != null) part.enabled = true;
-            asleep.Clear();
-            paused.Clear();
+            mall.End();
             var exit = doors[door];
             player.JumpTo(exit.position + exit.forward * 1.6f);
             player.transform.rotation = Quaternion.Euler(0, exit.eulerAngles.y, 0);

@@ -39,9 +39,9 @@ namespace OverclockMall
             if (!meshes.TryGetValue(kind, out var look))
                 look = meshes[kind] = kind switch
                 {
-                    "drone" => (DroneBody(), DroneEyes(), DroneRotor()),
+                    "drone" or "eyedrone" => (DroneBody(), DroneEyes(), DroneRotor()),
                     "terminator" => (DecoyBody(), Beacon(), null), // only without the downloaded model
-                    "mech" => (MechBody(), MechEyes(), null),
+                    "mech" or "walker" or "warden" => (MechBody(), MechEyes(), null),
                     "janitor" => (JanitorBody(), MechEyes(), null),
                     _ => (VacuumBody(), VacuumEyes(), VacuumBrush())
                 };
@@ -50,8 +50,8 @@ namespace OverclockMall
             Show(robot, "Body", look.body, body);
             Show(robot, "Eyes", look.eyes, calm);
             if (look.spinning != null) Show(robot, "Spinning", look.spinning, body);
-            if (kind == "drone") FourRotors(robot.transform.Find("Spinning"));
-            if (kind is "drone" or "vacuum") robot.AddComponent<RobotSway>().Setup(kind == "drone");
+            if (kind is "drone" or "eyedrone") FourRotors(robot.transform.Find("Spinning"));
+            if (kind is "drone" or "eyedrone" or "vacuum" or "crawler") robot.AddComponent<RobotSway>().Setup(def.flyHeight > 0);
             return robot;
         }
 
@@ -86,6 +86,11 @@ namespace OverclockMall
             model.AddComponent<RobotLook>().Setup(look, (float)def.height);
             // The Terminator has eyes of its own.
             if (System.Array.Exists(model.GetComponentsInChildren<MeshRenderer>(), r => r.name == "Eyes")) return robot;
+            if (look.hasLights)
+            {
+                if (def.flyHeight > 0) robot.AddComponent<RobotSway>().Setup(true);
+                return robot;
+            }
             if (!meshes.TryGetValue("beacon", out var light)) light = meshes["beacon"] = (null, Beacon(), null);
             Show(robot, "Eyes", light.eyes, calm);
             var head = System.Array.Find(model.GetComponentsInChildren<Transform>(), t => t.name == "Head_end");
@@ -130,7 +135,11 @@ namespace OverclockMall
             part.GetComponent<MeshRenderer>().sharedMaterial = material;
         }
 
-        public void Flash(Robot robot) => flashUntil[robot] = Time.time + FlashSeconds;
+        public void Flash(Robot robot)
+        {
+            flashUntil[robot] = Time.time + FlashSeconds;
+            if (views.TryGetValue(robot, out var view) && view.look != null) view.look.Flinch();
+        }
 
         /// <summary>Red eyes: it is after you. The whole robot lights up for a moment when you hit it.</summary>
         public void ShowMood(Robot robot)
@@ -144,14 +153,14 @@ namespace OverclockMall
                 view.isEvil = view.look != null && view.look.HasRedEyes;
                 views[robot] = view;
             }
-            view.eyes.sharedMaterial = robot.IsAngry || view.isEvil ? angry : calm;
+            if (view.eyes != null) view.eyes.sharedMaterial = robot.IsAngry || view.isEvil ? angry : calm;
             bool hit = flashUntil.TryGetValue(robot, out float until);
             if (hit && Time.time >= until)
             {
                 flashUntil.Remove(robot);
                 hit = false;
             }
-            if (view.look != null) view.look.Show(hit);
+            if (view.look != null) view.look.Show(hit, robot.IsAngry);
             else view.body.sharedMaterial = hit ? bodyHit : body;
             if (view.spinning == null) return;
             float turn = (robot.IsAngry ? 1400 : 700) * Time.deltaTime;

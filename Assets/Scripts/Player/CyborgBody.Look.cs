@@ -1,0 +1,97 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace OverclockMall
+{
+    // Your own colors, clothes, hair and headgear. See CharacterLook for the choices.
+    public partial class CyborgBody
+    {
+        [SerializeField, Tooltip("In the order of the hair choices. The last choice, bald, has none")] GameObject[] hairs = { };
+        [SerializeField] GameObject beard;
+        [SerializeField] Texture2D lightSkin, darkSkin;
+        [SerializeField, Tooltip("In the order of Cloth")] Texture2D[] clothColors = { }, clothBumps = { }, clothMasks = { };
+
+        // How many meters one picture of each cloth covers on the body.
+        static readonly float[] ClothMeters = { 0.12f, 0.2f, 0.07f, 0.3f, 0.35f, 0.3f };
+
+        readonly List<Material> own = new(); // copies, so your colors don't change the files
+        Material skinPaint, hairPaint;
+        Quaternion[] samples;
+        BodyCutter cutter;
+        Mesh coat, machineMesh;
+        SkinnedMeshRenderer machinePiece;
+        List<Hem> hems;
+        (int metal, int glow, int gear, int jacket) built = (-1, -1, -1, -1);
+
+        Material Copy(Material original)
+        {
+            var copy = new Material(original);
+            own.Add(copy);
+            return copy;
+        }
+
+        void TakeCopies()
+        {
+            (jacket, trousers, boots, plate) = (Copy(jacket), Copy(trousers), Copy(boots), Copy(plate));
+            (skinPaint, hairPaint) = (Copy(skin.sharedMaterial), Copy(eyebrows.sharedMaterial));
+            var straight = Quaternion.Inverse(transform.rotation); // before the first animation, when the head still looks straight ahead
+            samples = hairs.Append(beard).Select(h => h == null ? Quaternion.identity : straight * h.GetComponentInChildren<Renderer>(true).transform.rotation).ToArray();
+            foreach (var hair in hairs)
+                foreach (var part in hair.GetComponentsInChildren<Renderer>(true)) part.sharedMaterial = hairPaint;
+            if (beard != null) beard.GetComponentInChildren<Renderer>(true).sharedMaterial = hairPaint;
+        }
+
+        public Material HairPaint => hairPaint;
+
+        /// <summary>A hairstyle or the beard, and how to turn it so that it looks at a camera. Null: there is none.</summary>
+        public (Mesh mesh, Quaternion turn)? Sample(LookPart part, int number)
+        {
+            var thing = part == LookPart.Beard ? number == 1 ? beard : null : number < hairs.Length ? hairs[number] : null;
+            if (thing == null) return null;
+            var filter = thing.GetComponentInChildren<MeshFilter>(true);
+            var mesh = filter != null ? filter.sharedMesh : thing.GetComponentInChildren<SkinnedMeshRenderer>(true).sharedMesh;
+            return (mesh, samples[part == LookPart.Beard ? hairs.Length : number]);
+        }
+
+        /// <summary>Puts on what is chosen in CharacterLook. Fast enough to call at every click.</summary>
+        public void ApplyLook()
+        {
+            Dress(jacket, CharacterLook.Now(LookPart.Jacket));
+            Dress(trousers, CharacterLook.Now(LookPart.Trousers));
+            Dress(boots, CharacterLook.Now(LookPart.Boots));
+            plate.color = CharacterLook.Now(LookPart.Metal).color;
+            hairPaint.color = CharacterLook.Now(LookPart.HairColor).color;
+            skinPaint.color = CharacterLook.Now(LookPart.Skin).color;
+            if (lightSkin != null && darkSkin != null) skinPaint.mainTexture = CharacterLook.IsDarkSkin ? darkSkin : lightSkin;
+            for (int i = 0; i < hairs.Length; i++) hairs[i].SetActive(i == CharacterLook.Chosen(LookPart.Hair));
+            if (beard != null) beard.SetActive(CharacterLook.Chosen(LookPart.Beard) == 1);
+
+            var wanted = (CharacterLook.Chosen(LookPart.Metal), CharacterLook.Chosen(LookPart.Glow), CharacterLook.Chosen(LookPart.HeadGear), CharacterLook.Chosen(LookPart.Jacket));
+            if (wanted == built) return;
+            built = wanted;
+            var parts = new CyborgParts(cutter, coat, hems, CharacterLook.Now(LookPart.Jacket), CharacterLook.Now(LookPart.Metal).color, CharacterLook.Now(LookPart.Glow).color);
+            var mesh = parts.Build(CharacterLook.Now(LookPart.HeadGear).name);
+            if (machinePiece == null) machinePiece = cutter.Wear(mesh, machine);
+            else
+            {
+                mesh.RecalculateBounds();
+                machinePiece.sharedMesh = mesh;
+                Destroy(machineMesh);
+            }
+            machineMesh = mesh;
+        }
+
+        void Dress(Material material, CharacterLook.Choice choice)
+        {
+            int cloth = (int)choice.cloth;
+            material.color = choice.color;
+            material.SetFloat("_Metallic", choice.metal);
+            if (cloth >= clothColors.Length || clothColors[cloth] == null) return;
+            material.mainTexture = clothColors[cloth];
+            material.mainTextureScale = Vector2.one / ClothMeters[cloth];
+            material.SetTexture("_BumpMap", clothBumps[cloth]);
+            material.SetTexture("_MetallicGlossMap", clothMasks[cloth]);
+        }
+    }
+}

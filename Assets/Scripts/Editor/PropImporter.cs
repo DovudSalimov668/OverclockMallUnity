@@ -12,8 +12,8 @@ namespace OverclockMall.EditorTools
     {
         public const string Folder = "Assets/ThirdParty/PolyHaven/";
 
-        const string Bunker = "Assets/ThirdParty/Bunker/";
-        bool IsOurs => assetPath.StartsWith(Folder) || assetPath.StartsWith(Bunker);
+        const string Bunker = "Assets/ThirdParty/Bunker/", Cars = "Assets/ThirdParty/Cars/";
+        bool IsOurs => assetPath.StartsWith(Folder) || assetPath.StartsWith(Bunker) || assetPath.StartsWith(Cars);
 
         public override uint GetVersion() => 2;
 
