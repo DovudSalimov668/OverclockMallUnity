@@ -132,7 +132,7 @@ namespace OverclockMall
         {
             display.sharedMesh = data.Models.GetMesh(item);
             var renderer = display.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = data.Models.Material;
+            renderer.sharedMaterial = data.Models.MaterialOf(item);
             renderer.enabled = true;
             glow.color = PartCatalog.ParseColor(data.Catalog.Rarity(item.Tier).color);
             glow.intensity = 3;

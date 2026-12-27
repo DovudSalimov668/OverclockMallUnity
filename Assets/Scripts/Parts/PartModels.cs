@@ -55,9 +55,13 @@ namespace OverclockMall
             return meshes[key] = sketch.Build(key);
         }
 
+        /// <summary>A real model has its own photos. Everything else shares one material.</summary>
+        public Material MaterialOf(Item item) => RealWeapons.Material(item.Model.shape) is { } own ? own : Material;
+
         public Mesh GetMesh(Item item)
         {
             var model = item.Model;
+            if (RealWeapons.Mesh(model.shape) is { } real) return real;
             if (meshes.TryGetValue(item.Id, out var mesh)) return mesh;
 
             if (!shapes.TryGetValue(model.shape, out var shape)) shape = shapes["box"];

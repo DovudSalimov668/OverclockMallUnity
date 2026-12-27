@@ -87,7 +87,7 @@ namespace OverclockMall
         {
             Item = item;
             hand.sharedMesh = item == null ? null : data.Models.GetMesh(item);
-            hand.GetComponent<MeshRenderer>().sharedMaterial = data.Models.Material;
+            hand.GetComponent<MeshRenderer>().sharedMaterial = item == null ? data.Models.Material : data.Models.MaterialOf(item);
             nextShot = Time.time + 0.3f; // drawing it takes a moment
             drawn = 0;
             Changed?.Invoke();

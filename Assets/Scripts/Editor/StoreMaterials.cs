@@ -127,7 +127,7 @@ namespace OverclockMall.EditorTools
             return color != null;
         }
 
-        static void SetPictures(Material material, Texture2D color, Texture2D bumps, Texture2D mask)
+        internal static void SetPictures(Material material, Texture2D color, Texture2D bumps, Texture2D mask)
         {
             material.mainTexture = color;
             material.SetTexture("_BumpMap", bumps);

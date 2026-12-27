@@ -20,13 +20,13 @@ namespace OverclockMall
         {
             if (icons.TryGetValue(item.Id, out var icon)) return icon;
             studio ??= new PhotoStudio(transform, Vector3.down * 500, Size, Size, data.Models.Material);
-            return icons[item.Id] = Take(data.Models.GetMesh(item));
+            return icons[item.Id] = Take(data.Models.GetMesh(item), data.Models.MaterialOf(item));
         }
 
-        Texture2D Take(Mesh mesh)
+        Texture2D Take(Mesh mesh, Material material)
         {
             var turn = Quaternion.Euler(0, 0, 32) * Quaternion.Euler(-24, 32, 0);
-            studio.Take(mesh, turn, PhotoStudio.Reach(mesh, turn) * 1.04f);
+            studio.Take(mesh, turn, PhotoStudio.Reach(mesh, turn) * 1.04f, material);
 
             var before = RenderTexture.active;
             RenderTexture.active = studio.Picture;

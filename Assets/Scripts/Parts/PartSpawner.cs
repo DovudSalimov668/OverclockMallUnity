@@ -92,7 +92,7 @@ namespace OverclockMall
             var root = new GameObject { layer = lootSpots.gameObject.layer };
             root.transform.SetParent(transform);
             root.transform.position = position;
-            var model = AddMesh("Model", root.transform, data.Models.GetMesh(thing), data.Models.Material);
+            var model = AddMesh("Model", root.transform, data.Models.GetMesh(thing), data.Models.MaterialOf(thing));
             AddMesh("Glow", root.transform, glowMesh, glowMaterials[rarity.tier - 1]);
 
             var item = root.AddComponent<PartItem>();
