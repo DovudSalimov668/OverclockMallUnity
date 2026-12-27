@@ -13,7 +13,7 @@ namespace OverclockMall
     /// Your own 3D models. A file you choose is copied into the game's folder, so it still works when you move or
     /// delete the original. Every file is read only once, even if several characters wear it.
     /// </summary>
-    public static class MyModels
+    public static partial class MyModels
     {
         const string Key = "myModel";
         public const long LargestFile = 200L << 20; // bytes
