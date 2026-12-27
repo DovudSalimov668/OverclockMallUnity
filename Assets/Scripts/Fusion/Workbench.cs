@@ -40,7 +40,7 @@ namespace OverclockMall
         public float Progress => IsFusing ? Mathf.Clamp01((Time.time - startTime) / seconds) : 0;
         /// <summary>True while this part is on the workbench: you can't drop it then.</summary>
         public bool IsUsing(Item item) => IsFusing && parts.Contains(item);
-        public bool InReach => Distance() <= UseRange;
+        public bool InReach => isActiveAndEnabled && Distance() <= UseRange;
 
         void Awake()
         {

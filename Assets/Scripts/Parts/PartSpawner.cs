@@ -141,7 +141,7 @@ namespace OverclockMall
         {
             float time = Time.time, deltaTime = Time.deltaTime;
             while (dropped.Count > 0 && time >= dropped[0].until) Remove(dropped[0].item);
-            Refill();
+            if (hidden == null) Refill();
             Vector3 here = viewer.position;
             float near = animateDistance * animateDistance;
             foreach (var item in items)
@@ -158,6 +158,7 @@ namespace OverclockMall
             float bestScore = float.PositiveInfinity;
             foreach (var item in items)
             {
+                if (hidden != null && !item.gameObject.activeSelf) continue;
                 Vector3 toItem = item.Center - eye;
                 if (toItem.sqrMagnitude > range * range) continue;
                 float along = Vector3.Dot(toItem, direction);
@@ -170,6 +171,29 @@ namespace OverclockMall
                 bestScore = score;
             }
             return best;
+        }
+
+        List<PartItem> hidden;
+
+        /// <summary>You are in another world: the parts of the mall disappear, but you can still drop yours.</summary>
+        public void Hide()
+        {
+            Target = null;
+            hidden = new(items);
+            foreach (var item in hidden) item.gameObject.SetActive(false);
+        }
+
+        /// <summary>You are back. What you dropped over there now lies here.</summary>
+        public void Show(Vector3 place)
+        {
+            if (hidden == null) return;
+            Target = null;
+            var before = new HashSet<PartItem>(hidden);
+            int number = 0;
+            foreach (var item in items)
+                if (before.Contains(item)) item.gameObject.SetActive(true);
+                else item.transform.position = place + Quaternion.Euler(0, number++ * 137.5f, 0) * Vector3.forward * (0.3f + 0.08f * number);
+            hidden = null;
         }
 
         // Is there a wall or a shelf in between? Parts have no colliders, so they never block.

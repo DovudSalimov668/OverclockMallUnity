@@ -33,7 +33,11 @@ namespace OverclockMall
             for (int i = 0; i < marks.Length; i++) Put(marks[i], i * 360f / marks.Length - look, false);
 
             Vector3 me = movement.transform.position;
-            Put(benchMark, Angle(bench.position - me) - look, true);
+            // In another world there is no workbench.
+            bool isHere = bench.gameObject.activeInHierarchy;
+            if (isHere) Put(benchMark, Angle(bench.position - me) - look, true);
+            else benchMark.enabled = false;
+            if (benchDistance.enabled != isHere) benchDistance.enabled = isHere;
             int used = 0;
             foreach (var robot in robots.Robots)
             {

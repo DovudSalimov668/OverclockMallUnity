@@ -36,6 +36,14 @@ namespace OverclockMall.Backrooms
         /// <summary>False during titles, scares and the menu.</summary>
         public bool IsPlaying => !isBusy;
 
+        /// <summary>Before the first level: you come from the mall as yourself.</summary>
+        public void Bring(PlayerMovement you)
+        {
+            player = PlayerBody.Bring(you, player);
+            hud.Player = player;
+            GetComponent<Scares>().Player = player;
+        }
+
         void Start()
         {
             // The choice of the last time must not count when the game starts anew.

@@ -67,7 +67,7 @@ namespace OverclockMall
             nextLook = Time.time + 0.25f;
             // Another place may bring its own cars.
             if (Time.frameCount % 8 == 0 || cars.Length == 0 || cars.Any(c => c == null)) cars = FindObjectsByType<Car>();
-            var closest = cars.Where(c => c != null && (c.Box.ClosestPoint(transform.position + Vector3.up) - transform.position - Vector3.up).magnitude < Reach)
+            var closest = cars.Where(c => c != null && c.isActiveAndEnabled && (c.Box.ClosestPoint(transform.position + Vector3.up) - transform.position - Vector3.up).magnitude < Reach)
                 .OrderBy(c => (c.transform.position - transform.position).sqrMagnitude).FirstOrDefault();
             if (closest != null && closest != near && hud != null) hud.ShowMessage($"[T] Drive the {closest.Title}");
             near = closest;

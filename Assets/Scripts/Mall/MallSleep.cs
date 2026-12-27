@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace OverclockMall
@@ -13,11 +14,12 @@ namespace OverclockMall
         readonly List<Behaviour> paused = new();
 
         /// <param name="awake">The door itself. It has to stay awake to bring you back.</param>
-        public void Begin(GameObject awake)
+        /// <param name="alsoAwake">What comes along with you</param>
+        public void Begin(GameObject awake, params Component[] alsoAwake)
         {
             foreach (var root in awake.scene.GetRootGameObjects())
             {
-                if (root == awake || !root.activeSelf) continue;
+                if (root == awake || !root.activeSelf || alsoAwake.Any(c => c != null && c.transform.root == root.transform)) continue;
                 if (!root.TryGetComponent<WalkMap>(out _))
                 {
                     Sleep(root);

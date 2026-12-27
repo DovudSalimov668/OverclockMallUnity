@@ -18,11 +18,15 @@ namespace OverclockMall.Backrooms
         PlayerMovement movement;
         CharacterController body;
         float walked, brightness, safeUntil, adrenalineUntil;
-        bool isTired;
+        bool isTired, isFromMall;
+        PlayerHealth health;
+        Vector3 lastPlace;
+        float lastTurn;
 
         public Transform Eyes => movement.Eyes;
         public bool IsMoving { get; private set; }
         public bool IsRunning { get; private set; }
+        public bool IsFromMall => isFromMall;
         public bool IsCaught { get; set; }
         public bool LightIsOn { get; private set; }
         public bool IsSafe => Time.time < safeUntil;
@@ -44,8 +48,37 @@ namespace OverclockMall.Backrooms
         {
             movement = GetComponent<PlayerMovement>();
             body = GetComponent<CharacterController>();
+            if (flashlight != null) FindLight(); // else you come from the mall, see Bring
+        }
+
+        void FindLight()
+        {
             brightness = flashlight.intensity;
             flashlight.enabled = false;
+        }
+
+        /// <summary>You come from the mall with your own body and all your things. Mika only lends you the flashlight.</summary>
+        public static PlayerBody Bring(PlayerMovement you, PlayerBody mika)
+        {
+            var mine = you.gameObject.AddComponent<PlayerBody>();
+            (mine.isFromMall, mine.flashlight, mine.click) = (true, mika.flashlight, mika.click);
+            mine.flashlight.transform.SetParent(you.Eyes, false);
+            mine.sounds = mine.flashlight.gameObject.AddComponent<AudioSource>();
+            mine.sounds.playOnAwake = false;
+            mine.FindLight();
+            mika.gameObject.SetActive(false);
+            if (you.TryGetComponent<PlayerHealth>(out mine.health)) mine.health.CameBack += mine.StandUp;
+            return mine;
+        }
+
+        // Knocked out down here you wake up down here, not in the mall.
+        void StandUp() => Begin(lastPlace, lastTurn, 5);
+
+        void OnDestroy()
+        {
+            if (!isFromMall) return;
+            if (health != null) health.CameBack -= StandUp;
+            if (flashlight != null) Destroy(flashlight.gameObject);
         }
 
         void OnEnable() => lightKey.Enable();
@@ -53,6 +86,7 @@ namespace OverclockMall.Backrooms
 
         public void Begin(Vector3 place, float turn, float safeSeconds)
         {
+            (lastPlace, lastTurn) = (place, turn);
             movement.enabled = true;
             movement.JumpTo(place);
             transform.rotation = Quaternion.Euler(0, turn, 0);
@@ -97,6 +131,7 @@ namespace OverclockMall.Backrooms
             float pace = speed.magnitude;
             IsMoving = pace > 0.5f;
             IsRunning = pace > 5 && movement.SprintFactor >= 1;
+            if (isFromMall) return; // your own body has its own steps and gets tired in its own way
             Breathe();
             Step(pace);
         }

@@ -18,6 +18,9 @@ namespace OverclockMall
         [SerializeField] Button continueButton, quitButton, menuButton;
         [SerializeField, Tooltip("These three are only in the mall")] Button robotsButton, creativeButton, viewButton;
 
+        Text menuText;
+        string menuName;
+
         void Awake()
         {
             window.SetActive(false);
@@ -35,7 +38,8 @@ namespace OverclockMall
             continueButton.onClick.AddListener(() => SetOpen(false));
             quitButton.onClick.AddListener(Quit);
             menuButton.onClick.AddListener(ToMenu);
-            if (BackroomsGate.IsVisit) menuButton.GetComponentInChildren<Text>().text = "BACK TO THE MALL";
+            menuText = menuButton.GetComponentInChildren<Text>();
+            menuName = menuText.text;
             if (robotsButton == null) return;
             robotsButton.onClick.AddListener(() =>
             {
@@ -77,6 +81,7 @@ namespace OverclockMall
 
         void SetOpen(bool open)
         {
+            if (open) menuText.text = BackroomsGate.IsVisit ? "TO THE MALL" : menuName;
             if (open) ShowNumbers(); // the view can also be changed with a key
             window.SetActive(open);
             movement.MouseIsFree = open;
