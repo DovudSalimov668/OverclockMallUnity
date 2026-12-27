@@ -57,7 +57,7 @@ namespace OverclockMall
         /// <summary>The color of its shots and sparks.</summary>
         public string Color => Weapon.color;
         /// <summary>Hammers, axes and long swords.</summary>
-        public bool NeedsBothHands => IsMelee && Item.Def.model.shape is "katana" or "saber" or "hammer" or "axe" or "mace";
+        public bool NeedsBothHands => IsMelee && Item.Def.model.shape is "katana" or "estoc" or "saber" or "hammer" or "axe" or "mace";
         public float SecondsPerAttack => 1 / Mathf.Max(0.1f, Stat("rate", 1) * RateFactor);
         CombatRules Rules => data.Combat.Rules;
 

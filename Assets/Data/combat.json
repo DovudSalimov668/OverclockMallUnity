@@ -112,6 +112,11 @@
     "keyboard_mace": { "mode": "melee", "color": "#cfd8dc", "sound": "clack" },
     "cable_whip": { "mode": "melee", "color": "#ff6b6b", "sound": "whip" },
     "katana": { "mode": "melee", "color": "#e8f2ff", "sound": "slash" },
+    "estoc": { "mode": "melee", "color": "#dfe8f2", "sound": "slash" },
+    "saber": { "mode": "melee", "color": "#e8f2ff", "sound": "slash" },
+    "machete": { "mode": "melee", "color": "#cfd8dc", "sound": "slash" },
+    "dagger": { "mode": "melee", "color": "#fff0d0", "sound": "slash" },
+    "fish_knife": { "mode": "melee", "color": "#d8f4ff", "sound": "slash" },
     "light_saber": { "mode": "melee", "color": "#ff4a55", "sound": "saber" },
     "shurikens": {
       "mode": "projectile",

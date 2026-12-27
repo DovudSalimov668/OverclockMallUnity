@@ -12,7 +12,7 @@ namespace OverclockMall.EditorTools
 
         class Weapon
         {
-            public string shape, model;
+            public string shape, model, without; // "without" leaves out a part of the file
             public Vector3 tip, edge; // where they point in the downloaded file
             public Vector3 move; // afterward, in meters: x along the weapon
             public float size = 1;
@@ -21,6 +21,11 @@ namespace OverclockMall.EditorTools
         static readonly Weapon[] Weapons =
         {
             new() { shape = "katana", model = "antique_katana_01", tip = Vector3.up, edge = Vector3.right, move = new(-0.046f, 0.03f, 0) },
+            new() { shape = "estoc", model = "antique_estoc", tip = Vector3.up, edge = Vector3.right, size = 0.85f, move = new(-0.19f, 0.03f, 0) },
+            new() { shape = "cavalry_saber", model = "wooden_handle_saber", tip = Vector3.up, edge = Vector3.forward, move = new(-0.17f, 0.02f, 0) },
+            new() { shape = "machete", model = "machete", tip = Vector3.up, edge = Vector3.forward, move = new(-0.11f, 0.022f, 0) },
+            new() { shape = "dagger", model = "ornate_medieval_dagger", without = "scabbard", tip = Vector3.up, edge = Vector3.right, move = new(-0.09f, 0.03f, 0) },
+            new() { shape = "fish_knife", model = "fish_knife", tip = Vector3.up, edge = Vector3.left, size = 1.2f, move = new(-0.06f, 0.03f, 0) },
         };
 
         [MenuItem("Overclock Mall/Make Real Weapons")]
@@ -33,7 +38,7 @@ namespace OverclockMall.EditorTools
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(path + ".fbx");
                 // The sharp side should look up and the tip to the right.
                 var turn = Matrix4x4.TRS(weapon.move, Quaternion.LookRotation(Vector3.right, Vector3.up) * Quaternion.Inverse(Quaternion.LookRotation(weapon.tip, weapon.edge)), Vector3.one * weapon.size);
-                var parts = model.GetComponentsInChildren<MeshFilter>();
+                var parts = model.GetComponentsInChildren<MeshFilter>().Where(p => weapon.without == null || !p.name.Contains(weapon.without));
                 Save(parts.Select(p => new CombineInstance { mesh = p.sharedMesh, transform = turn * p.transform.localToWorldMatrix }).ToArray(), $"{Folder}{weapon.shape} mesh.asset");
 
                 string file = $"{Folder}{weapon.shape}.mat";

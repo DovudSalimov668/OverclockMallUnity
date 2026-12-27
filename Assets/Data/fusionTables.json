@@ -443,6 +443,91 @@
       "flavor": "Folded a thousand times, sold once. Three cuts, then a breath."
     },
     {
+      "id": "estoc",
+      "name": "Estoc",
+      "category": "melee",
+      "weight": 2.1,
+      "stats": {
+        "damage": [26, 34],
+        "rate": [1.8, 2.2],
+        "reach": [3, 3.4]
+      },
+      "model": {
+        "shape": "estoc",
+        "color": "#b9c0c8",
+        "accent": "#5a4630"
+      },
+      "flavor": "One and a quarter metres of personal space."
+    },
+    {
+      "id": "saber",
+      "name": "Cavalry Saber",
+      "category": "melee",
+      "weight": 1.2,
+      "stats": {
+        "damage": [24, 32],
+        "rate": [2.4, 2.9],
+        "reach": [2.2, 2.5]
+      },
+      "model": {
+        "shape": "cavalry_saber",
+        "color": "#b9c0c8",
+        "accent": "#5a4630"
+      },
+      "flavor": "Horse not included."
+    },
+    {
+      "id": "machete",
+      "name": "Machete",
+      "category": "melee",
+      "weight": 1.1,
+      "stats": {
+        "damage": [30, 38],
+        "rate": [1.7, 2.1],
+        "reach": [2, 2.3]
+      },
+      "model": {
+        "shape": "machete",
+        "color": "#4a5058",
+        "accent": "#5a4630"
+      },
+      "flavor": "For jungles, and for shelves that fight back."
+    },
+    {
+      "id": "dagger",
+      "name": "Ornate Dagger",
+      "category": "melee",
+      "weight": 0.6,
+      "stats": {
+        "damage": [18, 24],
+        "rate": [3.2, 3.8],
+        "reach": [1.6, 1.9]
+      },
+      "model": {
+        "shape": "dagger",
+        "color": "#c9ced6",
+        "accent": "#b98352"
+      },
+      "flavor": "Small, sharp and older than the mall."
+    },
+    {
+      "id": "fish_knife",
+      "name": "Fish Knife",
+      "category": "melee",
+      "weight": 0.3,
+      "stats": {
+        "damage": [13, 17],
+        "rate": [4, 4.8],
+        "reach": [1.5, 1.8]
+      },
+      "model": {
+        "shape": "fish_knife",
+        "color": "#c9ced6",
+        "accent": "#b98352"
+      },
+      "flavor": "The fish never saw it coming. Nor will the robots."
+    },
+    {
       "id": "light_saber",
       "name": "Light Saber",
       "category": "melee",
