@@ -30,7 +30,7 @@ namespace OverclockMall
 
         void LateUpdate()
         {
-            bool show = !movement.MouseIsFree;
+            bool show = PlayOptions.HasCompass && !movement.MouseIsFree;
             if (strip.activeSelf != show) strip.SetActive(show);
             if (!show) return;
 

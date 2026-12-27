@@ -191,7 +191,7 @@ namespace OverclockMall
         {
             // Left/right turns the whole body, up/down only the camera.
             transform.Rotate(0, degrees.x, 0);
-            pitch = Mathf.Clamp(pitch - degrees.y, -89f, 89f);
+            pitch = Mathf.Clamp(pitch - (PlayOptions.IsLookInverted ? -degrees.y : degrees.y), -89f, 89f);
             eyes.localRotation = Quaternion.Euler(pitch, 0, 0);
         }
 

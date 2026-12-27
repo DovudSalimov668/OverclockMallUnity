@@ -45,7 +45,7 @@ namespace OverclockMall
         public void Add(Component who, float height, float amount)
         {
             if (view == null) view = Camera.main;
-            if (amount <= 0 || (who.transform.position - view.transform.position).sqrMagnitude > FarAway * FarAway) return;
+            if (!PlayOptions.HasNumbers || amount <= 0 || (who.transform.position - view.transform.position).sqrMagnitude > FarAway * FarAway) return;
             Number oldest = null, number = null;
             foreach (var n in numbers)
             {

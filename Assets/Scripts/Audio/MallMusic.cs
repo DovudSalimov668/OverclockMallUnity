@@ -15,6 +15,8 @@ namespace OverclockMall
 
         float fightUntil, nextCheck;
 
+        void Awake() => PlayOptions.Prepare(mall, basement, fight);
+
         void Update()
         {
             if (Time.time >= nextCheck)
@@ -25,9 +27,10 @@ namespace OverclockMall
                         if (robot.IsAngry && robot.isActiveAndEnabled) fightUntil = Time.time + CalmAfterSeconds;
             }
             var now = Time.time < fightUntil ? fight : player.position.y < BasementBelow ? basement : mall;
-            Fade(mall, now, volume);
-            Fade(basement, now, volume);
-            Fade(fight, now, volume);
+            float loud = volume * PlayOptions.Music;
+            Fade(mall, now, loud);
+            Fade(basement, now, loud);
+            Fade(fight, now, loud);
             var air = player.position.y < BasementBelow ? basementAir : mallAir;
             Fade(mallAir, air, airVolume);
             Fade(basementAir, air, airVolume);
@@ -38,7 +41,7 @@ namespace OverclockMall
         {
             if (source.clip == null) return;
             float goal = source == now ? volume : 0;
-            source.volume = Mathf.MoveTowards(source.volume, goal, volume * Time.unscaledDeltaTime / FadeSeconds);
+            source.volume = Mathf.MoveTowards(source.volume, goal, 0.22f * Time.unscaledDeltaTime / FadeSeconds);
             if (source.volume > 0 && !source.isPlaying) source.Play();
             else if (source.volume == 0 && source.isPlaying) source.Pause(); // it goes on from there next time
         }

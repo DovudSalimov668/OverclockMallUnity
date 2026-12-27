@@ -30,6 +30,7 @@ namespace OverclockMall.Backrooms
 
         void Awake()
         {
+            PlayOptions.Prepare(music);
             hum.clip = lampHum;
             dread.clip = deepAir;
             heart.clip = heartbeat;
@@ -57,7 +58,7 @@ namespace OverclockMall.Backrooms
         {
             // The old song fades out first. While something hunts you, the music makes room for the strings.
             bool changes = nextSong != music.clip;
-            music.volume = Mathf.MoveTowards(music.volume, changes ? 0 : isHunted ? MusicVolume * 0.35f : MusicVolume, Time.deltaTime * 0.35f);
+            music.volume = Mathf.MoveTowards(music.volume, changes ? 0 : (isHunted ? MusicVolume * 0.35f : MusicVolume) * PlayOptions.Music, Time.deltaTime * 0.35f);
             if (changes && music.volume < 0.01f)
             {
                 music.clip = nextSong;

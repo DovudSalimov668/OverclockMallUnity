@@ -11,6 +11,12 @@ namespace OverclockMall
 
         readonly List<(SettingChoice line, Text words)> rows = new();
         GameObject page;
+        int tab;
+
+        static readonly SettingsTab[] Tabs = { new() { name = "VIDEO", lines = VideoSettings.Lines, reset = VideoSettings.Reset }, PlayOptions.Sound, PlayOptions.Game };
+
+        /// <summary>The page was closed. The sliders of the pause menu show other values now.</summary>
+        public event System.Action Closed;
 
         public bool IsOpen => page != null;
 
@@ -42,10 +48,20 @@ namespace OverclockMall
             page = shade.gameObject;
             var skin = UiSkin.Now;
             var font = skin.LoadFont();
-            SkinPicker.Words(page.transform, "VIDEO SETTINGS", Mathf.RoundToInt(50 * (font != null ? skin.fontScale : 1)), Ink, new(0, 460), new(1000, 80), font);
+            SkinPicker.Words(page.transform, "SETTINGS", Mathf.RoundToInt(50 * (font != null ? skin.fontScale : 1)), Ink, new(-560, 460), new(440, 80), font);
 
-            for (int i = 0; i < VideoSettings.Lines.Length; i++) AddRow(VideoSettings.Lines[i], i);
-            Button(page.transform, "RESET", new(-170, -462), new(300, 60), () => { VideoSettings.Reset(); ShowValues(); });
+            for (int i = 0; i < Tabs.Length; i++)
+            {
+                int number = i;
+                Button(page.transform, Tabs[i].name, new(-150 + i * 290, 456), new(270, 56), () =>
+                {
+                    tab = number;
+                    Open();
+                }, i == tab ? Accent.Now : Color.Lerp(Paper, UiSkin.Now.ink, 0.15f));
+            }
+            var lines = System.Array.FindAll(Tabs[tab].lines, l => l.isShown == null || l.isShown());
+            for (int i = 0; i < lines.Length; i++) AddRow(lines[i], i);
+            Button(page.transform, "RESET", new(-170, -462), new(300, 60), () => { Tabs[tab].reset(); ShowValues(); });
             Button(page.transform, "DONE", new(170, -462), new(300, 60), Close);
         }
 
@@ -73,11 +89,11 @@ namespace OverclockMall
             return text;
         }
 
-        static void Button(Transform parent, string words, Vector2 position, Vector2 size, UnityEngine.Events.UnityAction clicked)
+        static void Button(Transform parent, string words, Vector2 position, Vector2 size, UnityEngine.Events.UnityAction clicked, Color? color = null)
         {
-            var image = SkinPicker.Box(parent, words, Vector2.one / 2, position, size, Accent.Now);
+            var image = SkinPicker.Box(parent, words, Vector2.one / 2, position, size, color ?? Accent.Now);
             image.gameObject.AddComponent<Button>().onClick.AddListener(clicked);
-            var text = SkinPicker.Words(image.transform, words, 28, AccentPaint.Lift(Color.white, Accent.Now), Vector2.zero, size, null);
+            var text = SkinPicker.Words(image.transform, words, 28, AccentPaint.Lift(Color.white, color ?? Accent.Now), Vector2.zero, size, null);
             text.fontStyle = FontStyle.Bold;
         }
 
@@ -96,6 +112,7 @@ namespace OverclockMall
         {
             PlayerPrefs.Save();
             Destroy(page);
+            Closed?.Invoke();
         }
 
         void OnDisable()

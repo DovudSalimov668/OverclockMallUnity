@@ -10,14 +10,26 @@ namespace OverclockMall
         public Func<string[]> choices;
         public Func<int> get;
         public Action<int> set;
+        public bool isScale; // from little to much: it stops at both ends
+        public Func<bool> isShown;
 
         public string Words => choices() is { Length: > 0 } all ? all[Mathf.Clamp(get(), 0, all.Length - 1)] : "";
 
         public void Step(int by)
         {
             int count = choices().Length;
-            if (count > 0) set((Mathf.Clamp(get(), 0, count - 1) + by + count) % count);
+            if (count == 0) return;
+            if (isScale) set(Mathf.Clamp(get() + by, 0, count - 1));
+            else set((Mathf.Clamp(get(), 0, count - 1) + by + count) % count);
         }
+    }
+
+    /// <summary>A page of the settings.</summary>
+    public class SettingsTab
+    {
+        public string name;
+        public SettingChoice[] lines;
+        public Action reset;
     }
 
     /// <summary>
@@ -51,7 +63,7 @@ namespace OverclockMall
         }
 
         static SettingChoice Line(string key, string name, string hint, params string[] choices) =>
-            new() { name = name, hint = hint, choices = () => choices, get = () => Get(key), set = value => Save(key, value) };
+            new() { name = name, hint = hint, isScale = key is "brightness" or "scale", choices = () => choices, get = () => Get(key), set = value => Save(key, value) };
 
         /// <summary>0 to 3, or 4 when the values do not belong to one of them.</summary>
         public static int Quality

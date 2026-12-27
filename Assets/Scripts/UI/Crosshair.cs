@@ -32,7 +32,7 @@ namespace OverclockMall
         void Update()
         {
             if (backpackChip.activeSelf == movement.MouseIsFree) SetVisible(!movement.MouseIsFree);
-            bool isUseful = !movement.MouseIsFree && (third == null || third.HasCross);
+            bool isUseful = PlayOptions.HasCross && !movement.MouseIsFree && (third == null || third.HasCross);
             if (cross.activeSelf != isUseful) cross.SetActive(isUseful);
             jump = Mathf.MoveTowards(jump, 0, Time.deltaTime * (20 + jump * 6));
             float spread = Calm + jump + Mathf.Min(8, body.velocity.magnitude * 0.9f);

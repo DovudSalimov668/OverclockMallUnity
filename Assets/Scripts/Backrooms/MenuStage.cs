@@ -140,12 +140,16 @@ namespace OverclockMall.Backrooms
             touched = Time.unscaledTime;
         }
 
-        void Start() => PaintRings();
+        void Start()
+        {
+            PlayOptions.Prepare(music);
+            PaintRings();
+        }
 
         void LateUpdate()
         {
             cyborg.Move(0, false, false);
-            music.volume = Mathf.MoveTowards(music.volume, scenery != null && scenery.name != "Backrooms" ? 0.4f : 0, Time.unscaledDeltaTime * 0.6f);
+            music.volume = Mathf.MoveTowards(music.volume, scenery != null && scenery.name != "Backrooms" ? 0.4f * PlayOptions.Music : 0, Time.unscaledDeltaTime * 0.6f);
             float ease = 1 - Mathf.Exp(-4.5f * Time.unscaledDeltaTime);
             now = (Mathf.Lerp(now.height, goal.height, ease), Mathf.Lerp(now.distance, goal.distance, ease), Mathf.Lerp(now.side, goal.side, ease));
 
