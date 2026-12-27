@@ -1,0 +1,69 @@
+# Performance plan
+
+Unity 6000.7.1f1, URP 17.7 (Forward+), DirectX 12. First-person 3D game: a ten-floor mall, a campus, the Backrooms.
+
+## Baseline (before any change)
+
+Development Build, 2560 x 1600, VSync off, enemies on, fixed camera way. Mall 60 s, campus 20 s, average of 3 runs.
+Test PC: RTX 5060 Laptop, Core Ultra 9 275HX, 32 GB, "Balanced" power plan.
+
+| | Mall | Campus |
+|---|---|---|
+| Average frame | 5.91 ms | 4.20 ms |
+| 95th / 99th percentile | 7.48 / 8.12 ms | 5.44 / 5.98 ms |
+| GPU | 5.82 ms | 4.11 ms |
+| CPU main / render thread | 2.70 / 0.81 ms | 2.20 / 0.77 ms |
+| Draw calls / SetPass | 3998 / 150 | 1126 / 439 |
+| Triangles drawn | 7.1 million | 1.9 million |
+| Garbage per frame | 427 B | 841 B |
+| RAM / graphics memory | 1.90 / 1.39 GB | 2.12 / 1.58 GB |
+
+The three averages differ by about 5%, so a smaller gain than that does not count as proven by this benchmark alone.
+
+**The limit is the GPU**, in both places.
+
+## What each part costs (mall, 6 places, enemies off, GPU ms saved when it is switched off)
+
+| Part | Mean | Lowest to highest |
+|---|---|---|
+| Ambient occlusion (SSAO) with its extra drawing pass | 2.16 | 1.96 to 2.68 |
+| Things on other floors | 1.53 (and 0.75 CPU) | 1.14 to 2.34 |
+| Lamps | 1.16 | 0.18 to 2.39 |
+| Glass and other clear things | 0.49 | 0.01 to 1.12 |
+| Effects (post-processing) | 0.42 | 0.14 to 0.70 |
+| Smooth edges (SMAA) | 0.18 | 0.08 to 0.34 |
+| UI | 0.08 | noise |
+| Opaque texture copy | 0.02 | noise |
+
+The noise of this test is about 0.2 ms. The savings overlap, so they can't simply be added up.
+Rendering half the pixels each way saves 3.15 ms: most of the cost depends on the number of pixels. That is only a test, not a fix.
+
+## Problems, most expensive first
+
+| # | Problem | Fix to test | Can gain at most | Quality risk | Effort |
+|---|---|---|---|---|---|
+| 1 | SSAO is set to "Depth Normals", so all solid things are drawn an extra time, and it works at full resolution | Compare the cheaper sources and half resolution, with pictures side by side | 2.2 ms GPU | Medium: keep only if it looks the same | Small |
+| 2 | Floors don't hide each other: no occlusion culling | Baked occlusion culling against GPU occlusion culling; keep the faster | 1.5 ms GPU, 0.75 ms CPU, more with walls | None if nothing pops | Medium |
+| 3 | 30 realtime lamps, none baked | Smaller ranges where nobody sees a difference; switch off lamps that reach nothing visible | 1.2 ms GPU | Medium | Medium |
+| 4 | Single slow frames: 8 above 14 ms in all runs, 7 of them in the second mall run | Find the cause first; it may be other programs | Smoother game | None | Unknown |
+| 5 | About 4000 draw calls | GPU Resident Drawer | CPU only, so little on this PC, more on weak processors | None expected | Small |
+| 6 | Memory grows by 40 to 70 MB each time the mall loads again | Find out whether it is a leak | Stability | None | Medium |
+| 7 | Clear things are drawn over each other | Look for glass that nobody can see | 0.5 ms GPU | Low | Medium |
+| 8 | Only one quality level for PC, no resolution, VSync or FPS choice | Low / Medium / High / Ultra | Weak PCs | None on High | Medium |
+
+Not worth it: the opaque texture copy, UI and SMAA cost almost nothing.
+
+## Not measured yet
+
+- The Backrooms, the start menu, loading times, DirectX 11, IL2CPP and a 15-minute run.
+- Weaker PCs: there is only this one to measure on.
+- The slow frames come from a Development Build with other programs open.
+
+## How to measure again
+
+Build with **Development Build** on (**File > Build Profiles**), then start the program with:
+
+`-bench C:\some\folder -benchruns 3 -benchshots -screen-width 2560 -screen-height 1600 -screen-fullscreen 1`
+
+`-benchcosts` measures the costs of the parts instead. `-benchquick` is a short trial. The results are in `results.csv`.
+The benchmark is only in Development Builds, never in the normal game.
