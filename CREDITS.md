@@ -43,6 +43,7 @@ License text: https://creativecommons.org/publicdomain/zero/1.0/
 | `Quaternius/George, Stan` | [Animated Mech Pack](https://opengameart.org/content/animated-mech-pack) | Quaternius |
 | `Cyborg/Body.fbx`, `Hair*.fbx` and pictures | [Universal Base Characters](https://quaternius.itch.io/universal-base-characters) (Standard) | Quaternius |
 | `Cyborg/Moves.fbx` | [Universal Animation Library](https://quaternius.itch.io/universal-animation-library) (Standard) | Quaternius |
+| `Cyborg/Moves2.fbx` | [Universal Animation Library 2](https://opengameart.org/content/universal-animation-library-2) (Standard) | Quaternius |
 | `Quaternius/Robot.fbx` | [Animated Lowpoly Robot](https://opengameart.org/content/animated-lowpoly-robot) | Quaternius |
 | `Arcade/*` | [Arcade Machine Pack](https://opengameart.org/content/arcade-machine-pack) | see the page |
 | `Vending/*` | [Vending Machines, low poly style](https://opengameart.org/content/vending-machines-low-poly-style) | see the page |
@@ -186,3 +187,28 @@ The shapes, furniture layout and signs of the campus come from the web page "MDI
 ## Packages
 
 - **Unity glTFast 6.22.0** by Unity Technologies and the glTFast authors, Apache License 2.0. It opens the GLB and VRM files that players import. https://github.com/Unity-Technologies/com.unity.cloud.gltfast
+
+## Weapons
+
+In `PolyHaven/Weapons`, all CC0, from [Poly Haven](https://polyhaven.com/models). The pictures were converted and made smaller.
+
+| Weapon | Author |
+|---|---|
+| [Antique Estoc](https://polyhaven.com/a/antique_estoc) | James Ray Cock, Ulan Cabanilla |
+| [Antique Katana 01](https://polyhaven.com/a/antique_katana_01) | Tal Swicegood |
+| [Baseball Bat](https://polyhaven.com/a/baseball_bat) | Enrique Martín |
+| [Brass Pan 01](https://polyhaven.com/a/brass_pan_01) | Rico Cilliers |
+| [Cross Pein Hammer](https://polyhaven.com/a/cross_pein_hammer) | Tics |
+| [Crowbar 01](https://polyhaven.com/a/crowbar_01) | Alexander Otterbeck |
+| [Fish Knife](https://polyhaven.com/a/fish_knife) | Mateusz Sadek |
+| [Hatchet](https://polyhaven.com/a/hatchet) | James Ray Cock, Ulan Cabanilla |
+| [Machete](https://polyhaven.com/a/machete) | Ulan Cabanilla |
+| [Ornate Medieval Dagger](https://polyhaven.com/a/ornate_medieval_dagger) | Sofia Pahaoja |
+| [Ornate Medieval Mace](https://polyhaven.com/a/ornate_medieval_mace) | Ulan Cabanilla |
+| [Ornate War Hammer](https://polyhaven.com/a/ornate_war_hammer) | James Ray Cock, Ulan Cabanilla |
+| [Pipe Wrench](https://polyhaven.com/a/pipe_wrench) | Will Evarts |
+| [Service Pistol](https://polyhaven.com/a/service_pistol) | Mateusz Sadek |
+| [Sledgehammer 01](https://polyhaven.com/a/sledgehammer_01) | Dylan Guzman |
+| [Stick Grenade](https://polyhaven.com/a/stick_grenade) | singaii |
+| [Wooden Axe](https://polyhaven.com/a/wooden_axe) | Ulan Cabanilla |
+| [Wooden Handle Saber](https://polyhaven.com/a/wooden_handle_saber) | Ulan Cabanilla |

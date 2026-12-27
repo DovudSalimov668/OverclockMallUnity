@@ -23,7 +23,7 @@ namespace OverclockMall.EditorTools
             var importer = (ModelImporter)assetImporter;
             importer.animationType = ModelImporterAnimationType.Legacy;
             importer.importCameras = importer.importLights = false;
-            importer.importAnimation = assetPath.EndsWith("Moves.fbx");
+            importer.importAnimation = assetPath.Contains("/Moves");
             importer.isReadable = true; // the clothes and the machine parts are cut out of the body
         }
 
