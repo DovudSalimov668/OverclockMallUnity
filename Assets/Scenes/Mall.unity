@@ -134959,6 +134959,8 @@ Animation:
   - {fileID: -6540212038565268958, guid: 8647f1c084befa24b8cf4872ae281333, type: 3}
   - {fileID: 3659977189094709723, guid: 8647f1c084befa24b8cf4872ae281333, type: 3}
   - {fileID: 8800687838965813479, guid: 8647f1c084befa24b8cf4872ae281333, type: 3}
+  - {fileID: -8061687084165900903, guid: bb2d53cfcd7d6b54db279e88d86ec7aa, type: 3}
+  - {fileID: -7192042517891519836, guid: bb2d53cfcd7d6b54db279e88d86ec7aa, type: 3}
   m_WrapMode: 0
   m_PlayAutomatically: 0
   m_AnimatePhysics: 0
@@ -766577,7 +766579,6 @@ MonoBehaviour:
   - {fileID: 1709303355}
   - {fileID: 1750701860}
   - {fileID: 280238983}
-  fall: {fileID: 378744023}
 --- !u!4 &1793156535
 Transform:
   m_ObjectHideFlags: 0

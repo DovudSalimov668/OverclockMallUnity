@@ -87,8 +87,8 @@ namespace OverclockMall
                 if (cyborg == null) return;
                 bool isEmpty = hand.sharedMesh == null;
                 if (def.mode == "melee" && !isEmpty) cyborg.Slice(weapon.SecondsPerAttack);
-                else if (isBehind) cyborg.Attack(def.mode != "melee", isEmpty);
-                else if (isEmpty) cyborg.Punch();
+                else if (isEmpty) cyborg.Punch(isBehind);
+                else if (isBehind) cyborg.Attack(def.mode != "melee");
             };
             health.Hurt += (amount, _) => { if (cyborg != null && isBehind && amount > 0) cyborg.Play(amount > 15 ? "Hit_Head" : "Hit_Chest", 0.35f); };
             GetComponent<PlayerPickup>().PickedUp += _ => { if (cyborg != null && isBehind) cyborg.Play("PickUp_Table", 0.55f); };
@@ -199,6 +199,7 @@ namespace OverclockMall
             cyborg.Hold(hand.sharedMesh == null || isFencing ? null : true);
             cyborg.TurnChest(transform.up, hand.sharedMesh == null ? 0.55f : 1);
             float pitch = movement.Eyes.eulerAngles.x;
+            cyborg.AimBlow(transform.up);
             cyborg.Lean((pitch > 180 ? pitch - 360 : pitch) * 0.75f, transform.right);
             cyborg.PlantFeet(transform.position.y - controller.skinWidth, grounded);
             if (!isFencing) return;

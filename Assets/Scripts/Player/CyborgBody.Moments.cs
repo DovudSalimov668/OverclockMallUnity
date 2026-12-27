@@ -5,7 +5,7 @@ namespace OverclockMall
     // Short movements that happen once: jumping off, landing, rolling, being hit, reloading, picking something up.
     public partial class CyborgBody
     {
-        static readonly string[] UpperMoments = { "Hit_Chest", "Hit_Head", "PickUp_Table", "Pistol_Reload", "Spell_Simple_Shoot", "Interact", "Punch_Jab" };
+        static readonly string[] UpperMoments = { "Hit_Chest", "Hit_Head", "PickUp_Table", "Pistol_Reload", "Spell_Simple_Shoot", "Interact", "Punch_Jab", "Punch_Cross", "Melee_Hook", "Melee_Hook_Rec" };
         static readonly string[] WholeMoments = { "Jump_Start", "Jump_Land", "Roll" };
 
         Vector3 tilt, lastSpeed;

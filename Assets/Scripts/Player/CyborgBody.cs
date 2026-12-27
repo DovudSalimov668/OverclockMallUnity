@@ -41,11 +41,12 @@ namespace OverclockMall
             (chest, hand, index, pinky, middle) = (Bone("spine_02"), Bone("hand_r"), Bone("index_01_r"), Bone("pinky_01_r"), Bone("middle_01_r"));
             moves = GetComponent<Animation>();
             PrepareMoments(Bone("spine_01"));
-            foreach (string name in new[] { Aim, Guard, "Pistol_Shoot", "Sword_Attack", "Punch_Cross" })
+            foreach (string name in new[] { Aim, Guard, "Pistol_Shoot", "Sword_Attack" })
             {
                 moves[name].layer = name is Aim or Guard ? 1 : 2;
                 moves[name].AddMixingTransform(Bone("spine_01"), true);
             }
+            LearnPunches();
             // Without this, the first moment shows the pose of the file: arms stretched out.
             moves.Play("Idle_Loop");
             moves.Sample();
@@ -84,6 +85,7 @@ namespace OverclockMall
         /// <param name="speed">In meters per second; less than 0 when you walk backward</param>
         public void Move(float speed, bool isFlying, bool isDead)
         {
+            MoveBlow();
             if (isDead) Only("Death01", Hurry, 0.15f);
             else if (isFlying) Only("Jump_Loop", Hurry, 0.2f);
             else Walk(speed);
@@ -100,9 +102,9 @@ namespace OverclockMall
             held = pose;
         }
 
-        public void Attack(bool isGun, bool isEmpty = false)
+        public void Attack(bool isGun)
         {
-            string move = isGun ? "Pistol_Shoot" : isEmpty ? "Punch_Cross" : "Sword_Attack";
+            string move = isGun ? "Pistol_Shoot" : "Sword_Attack";
             float speed = (isGun ? 1.6f : 2.4f) * Hurry;
             if (Time.time < busyUntil && isGun) return; // fast guns would shake the arms
             (moves[move].time, moves[move].speed) = (0, speed);
