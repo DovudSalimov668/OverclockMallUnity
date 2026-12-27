@@ -34,7 +34,7 @@ namespace OverclockMall.EditorTools
             Ceiling = Lit("Ceiling", "#5a6270", 0.1f);
             Surface(Ceiling, "Ceiling", 3.6f, 3.6f, "#98a1b0");
             MallFloor = Lit("MallFloor", "#1a1f2e", 0.4f);
-            Surface(MallFloor, "Marble", 2.1f, 2.1f, "#9aa3b5");
+            Surface(MallFloor, "MallTiles", 5, 5, "#9aa3b5");
 
             // Painted metal: the picture only has the bumps of the paint, the color is ours.
             Shelf = Lit("Shelf", "#7f93b8", 0.3f);

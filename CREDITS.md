@@ -21,6 +21,7 @@ License text: https://creativecommons.org/publicdomain/zero/1.0/
 | `ambientCG/WoodLight_*` | [Wood090A](https://ambientcg.com/view?id=Wood090A) | ambientCG.com |
 | `ambientCG/WoodDark_*` | [Wood027](https://ambientcg.com/view?id=Wood027) | ambientCG.com |
 | `ambientCG/Marble_*` | [Tiles074](https://ambientcg.com/view?id=Tiles074) | ambientCG.com |
+| `ambientCG/MallTiles_*` | [Tiles078](https://ambientcg.com/view?id=Tiles078) | ambientCG.com |
 | `ambientCG/Circuit_*` | [Chip001](https://ambientcg.com/view?id=Chip001) | ambientCG.com |
 | `ambientCG/Steel_*` | [Metal038](https://ambientcg.com/view?id=Metal038) | ambientCG.com |
 | `ambientCG/Copper_*` | [Metal035](https://ambientcg.com/view?id=Metal035) | ambientCG.com |
