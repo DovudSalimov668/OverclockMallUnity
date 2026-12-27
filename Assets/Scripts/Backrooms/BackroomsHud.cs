@@ -31,9 +31,11 @@ namespace OverclockMall.Backrooms
             }
         }
 
+        public Font Font => fuses.font;
+
         public bool IsVisible { set => box.SetActive(value); }
 
-        public void ShowFuses(int found, int needed) => fuses.text = needed == 0 ? "RUN" : found == needed ? "EXIT IS OPEN" : $"FUSES {found}/{needed}";
+        public void ShowFuses(int found, int needed) => fuses.text = needed < 0 ? "" : needed == 0 ? "RUN" : found == needed ? "EXIT IS OPEN" : $"FUSES {found}/{needed}";
 
         /// <summary>Seconds, or below 0 to show nothing.</summary>
         public void ShowClock(float seconds)

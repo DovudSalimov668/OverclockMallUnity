@@ -63,7 +63,8 @@ namespace OverclockMall.Backrooms
                 voice.Say(Story.Tapes[index][tapesFound++]);
             };
             finds.Escaped += () => StartCoroutine(Leave());
-            if (mode is GameMode.Escape or GameMode.Endless or GameMode.Blackout or GameMode.TimeAttack or GameMode.Explore) Begin(mode, GameChoice.Level);
+            finds.WentHome += GoHome;
+            if (mode is GameMode.Escape or GameMode.Endless or GameMode.Blackout or GameMode.TimeAttack or GameMode.Explore or GameMode.Visit) Begin(mode, GameChoice.Level);
             else ShowBackground();
         }
 
@@ -93,24 +94,26 @@ namespace OverclockMall.Backrooms
             lights.Restart();
 
             // Look into the corridor and not at a wall.
+            bool isVisit = mode == GameMode.Visit;
             var next = maker.Maze.Next(maker.StartCell, maker.ExitCell) - maker.StartCell;
             player.Begin(Maze.Middle(maker.StartCell) + Vector3.up * 0.05f, Mathf.Atan2(next.x, next.y) * Mathf.Rad2Deg, SafeSeconds);
             if (parts != null) parts.Gather(player.transform.position);
             player.SetLight(mode == GameMode.Blackout || look.lampsOn < 0.4f);
 
-            int fuses = look.isChase ? 0 : look.fuses + (mode == GameMode.Endless ? done / 4 : 0);
+            int fuses = look.isChase || isVisit ? 0 : look.fuses + (mode == GameMode.Endless ? done / 4 : 0);
             finds.Place(maker, fuses, look.lampsOn < 0.4f || mode == GameMode.Blackout ? 4 : 2, mode == GameMode.Escape ? Story.Tapes[index].Length : 0);
+            if (isVisit) ShowWayHome(new Vector3(next.x, 0, next.y));
             if (mode != GameMode.Explore) PlaceMonsters(look);
 
             timeLeft = mode == GameMode.TimeAttack ? SecondsPerCell * (look.width + look.depth) * (1 + fuses * 0.5f) : -1;
             hud.IsVisible = true;
-            hud.ShowFuses(0, fuses);
+            hud.ShowFuses(0, isVisit ? -1 : fuses);
             hud.ShowClock(timeLeft);
             sound.Play(look, index);
             vhs.SetStatic(0);
             vhs.Corner = Words();
             vhs.Announce("LEVEL " + look.number, look.title);
-            vhs.Note(look.isChase ? "DO NOT LOOK BACK" : look.warning, 8);
+            vhs.Note(isVisit ? "THE DOOR BEHIND YOU LEADS BACK TO THE MALL" : look.isChase ? "DO NOT LOOK BACK" : look.warning, 8);
             tapesFound = 0;
             looseUntil = 0;
             player.BreathUse = look.isChase ? 0.45f : 1;
@@ -124,6 +127,7 @@ namespace OverclockMall.Backrooms
         {
             GameMode.Endless => $"ENDLESS\nDEPTH {done + 1}   BEST {GameChoice.Best(GameMode.Endless)}",
             GameMode.Blackout => $"BLACKOUT\nTAPE {tries}",
+            GameMode.Visit => "THE BACKROOMS\nLEVEL " + levels[index].number,
             GameMode.TimeAttack => "TIME ATTACK",
             GameMode.Explore => "EXPLORE\nNOTHING IS HERE",
             _ => $"STORY\nCHAPTER {index + 1} OF {levels.Length}"
@@ -225,6 +229,12 @@ namespace OverclockMall.Backrooms
             }
             else if (++index == levels.Length)
             {
+                if (mode == GameMode.Visit)
+                {
+                    index--;
+                    GoHome(); // there is nothing deeper
+                    yield break;
+                }
                 yield return Finish();
                 yield break;
             }

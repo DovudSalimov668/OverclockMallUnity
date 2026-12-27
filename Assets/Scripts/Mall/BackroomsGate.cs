@@ -7,9 +7,9 @@ using UnityEngine.SceneManagement;
 namespace OverclockMall
 {
     /// <summary>
-    /// The black doors under the mall. Walk into one and you fall into a level of the Backrooms. You
+    /// The black doors under the mall. Walk into one and you are in a level of the Backrooms. You
     /// keep your body, your bag and your weapons. The mall waits meanwhile, just as you left it, and you come
-    /// back out of the same door.
+    /// back out of the door that belongs to the level you leave.
     /// </summary>
     public class BackroomsGate : MonoBehaviour
     {
@@ -18,11 +18,11 @@ namespace OverclockMall
         [SerializeField] PlayerMovement player;
         [SerializeField] Hud hud;
         [SerializeField, Tooltip("In the order of the levels. Blue arrow = away from the wall")] Transform[] doors = { };
-        [SerializeField] AudioSource fall;
 
         readonly MallSleep mall = new();
         GameMode modeBefore;
         int door;
+        bool isLeaving;
         PartSpawner parts;
         Camera view;
         CameraClearFlags clearBefore;
@@ -46,8 +46,7 @@ namespace OverclockMall
             parts = FindAnyObjectByType<PartSpawner>();
             door = level;
             modeBefore = GameChoice.Mode;
-            (GameChoice.Mode, GameChoice.Level) = (GameMode.Escape, level);
-            if (fall.clip != null) fall.Play();
+            (GameChoice.Mode, GameChoice.Level) = (GameMode.Visit, level);
             parts.Hide();
             mall.Begin(gameObject, player, hud, parts, FindAnyObjectByType<GameData>(), FindAnyObjectByType<ItemIcons>(), FindAnyObjectByType<ShotEffects>(),
                 FindAnyObjectByType<GameSounds>(), FindAnyObjectByType<CombatSounds>(), FindAnyObjectByType<GameSettings>(), UnityEngine.EventSystems.EventSystem.current);
@@ -97,16 +96,19 @@ namespace OverclockMall
         public static bool IsVisit => FindAnyObjectByType<BackroomsGate>() is { IsAway: true };
 
         /// <summary>Back to the mall, if you came from there. False if you started in the main menu.</summary>
-        public static bool TryReturn()
+        public static bool TryReturn(int level = -1)
         {
             var gate = FindAnyObjectByType<BackroomsGate>();
             if (gate == null || !gate.IsAway) return false;
+            if (level >= 0 && level < gate.doors.Length) gate.door = level;
             gate.StartCoroutine(gate.Return());
             return true;
         }
 
         IEnumerator Return()
         {
+            if (isLeaving) yield break;
+            isLeaving = true;
             GameChoice.Mode = modeBefore;
             Destroy(player.GetComponent<PlayerBody>());
             var level = SceneManager.GetActiveScene();
@@ -121,6 +123,7 @@ namespace OverclockMall
             parts.Show(player.transform.position);
             hud.ShowMessage("You are back under the mall. The elevator takes you up.");
             IsAway = false;
+            isLeaving = false;
         }
     }
 }

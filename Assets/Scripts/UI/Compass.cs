@@ -20,8 +20,13 @@ namespace OverclockMall
         [SerializeField] Text benchDistance;
         [SerializeField] Graphic[] robotMarks;
 
+        /// <summary>In another world: the door back to the mall. The mark of the workbench shows it instead.</summary>
+        public Transform Home { get; set; }
+
+        bool isShining;
+        Color colorBefore;
         float nextRefresh;
-        int shownDistance = -1;
+        int shownDistance = int.MinValue;
 
         void LateUpdate()
         {
@@ -33,10 +38,21 @@ namespace OverclockMall
             for (int i = 0; i < marks.Length; i++) Put(marks[i], i * 360f / marks.Length - look, false);
 
             Vector3 me = movement.transform.position;
-            // In another world there is no workbench.
-            bool isHere = bench.gameObject.activeInHierarchy;
-            if (isHere) Put(benchMark, Angle(bench.position - me) - look, true);
+            var goal = Home != null ? Home : bench;
+            bool isHere = goal.gameObject.activeInHierarchy;
+            if (isHere) Put(benchMark, Angle(goal.position - me) - look, true);
             else benchMark.enabled = false;
+            // The way home shines, whatever color the display has.
+            if (Home != null)
+            {
+                if (!isShining) (isShining, colorBefore) = (true, benchMark.color);
+                benchMark.color = benchDistance.color = Color.white;
+            }
+            else if (isShining)
+            {
+                isShining = false;
+                benchMark.color = benchDistance.color = colorBefore;
+            }
             if (benchDistance.enabled != isHere) benchDistance.enabled = isHere;
             int used = 0;
             foreach (var robot in robots.Robots)
@@ -48,8 +64,8 @@ namespace OverclockMall
 
             if (Time.time < nextRefresh) return;
             nextRefresh = Time.time + RefreshSeconds;
-            int distance = Mathf.RoundToInt(Vector3.Distance(bench.position, me));
-            if (distance != shownDistance) benchDistance.text = $"{shownDistance = distance} m";
+            int distance = Mathf.RoundToInt(Vector3.Distance(goal.position, me) * (Home != null ? -1 : 1));
+            if (distance != shownDistance) benchDistance.text = (shownDistance = distance) < 0 ? $"MALL {-distance} m" : $"{distance} m"; // below 0: the way home
         }
 
         static float Angle(Vector3 way) => Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;

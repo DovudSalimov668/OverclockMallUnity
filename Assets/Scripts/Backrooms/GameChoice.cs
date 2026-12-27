@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace OverclockMall.Backrooms
 {
-    public enum GameMode { Menu, Mall, Creative, Escape, Endless, Blackout, TimeAttack, Explore }
+    public enum GameMode { Menu, Mall, Creative, Escape, Endless, Blackout, TimeAttack, Explore, Visit }
 
     /// <summary>What you chose in the menu. PlayerPrefs keeps it while Unity loads another scene.</summary>
     public static class GameChoice

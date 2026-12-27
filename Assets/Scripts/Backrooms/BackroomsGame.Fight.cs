@@ -70,6 +70,20 @@ namespace OverclockMall.Backrooms
             player.Charge();
         }
 
+        void ShowWayHome(Vector3 way)
+        {
+            finds.PlaceHome(maker, way, hud.Font);
+            FindAnyObjectByType<Compass>().Home = finds.Home;
+        }
+
+        // You come out of the door that belongs to this level.
+        void GoHome()
+        {
+            isBusy = true;
+            sound.Win();
+            BackroomsGate.TryReturn(index);
+        }
+
         // Shots and blades are loud.
         void OnNoise(Vector3 place, float range)
         {
