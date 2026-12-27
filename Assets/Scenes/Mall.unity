@@ -704889,7 +704889,7 @@ MonoBehaviour:
   eat: {fileID: 8300000, guid: 2b94562398c0b9b4ebadfe2bb4a408c2, type: 3}
   eaten: {fileID: 8300000, guid: f319d57fe614cb74db054d6238f0959b, type: 3}
   made: {fileID: 8300000, guid: 11d91f410b21fd3488836ca98e0515fd, type: 3}
-  jingle: {fileID: 8300000, guid: 0ed001a8df75aa34e84c43ab5eab23db, type: 3}
+  jingle: {fileID: 8300000, guid: 4a7878b13a514734d8a672187aed587c, type: 3}
   bossPhase: {fileID: 8300000, guid: a230d90c4ad73a145ba922a60b005001, type: 3}
   bossDown: {fileID: 8300000, guid: 59458e0f88ab8c945b6ad02aef38f3b5, type: 3}
   hits:
