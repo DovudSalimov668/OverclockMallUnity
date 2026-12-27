@@ -68,6 +68,7 @@ namespace OverclockMall.EditorTools
 
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, MallScenePath);
+            CalculateVisibility();
             AddToBuild();
             Debug.Log($"Mall built: {plan.Boxes.Count} boxes in {pieces} meshes, {plan.stores.Count} shops.");
         }

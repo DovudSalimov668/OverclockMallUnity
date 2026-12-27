@@ -43,10 +43,10 @@ Rendering half the pixels each way saves 3.15 ms: most of the cost depends on th
 | # | Problem | Fix to test | Can gain at most | Quality risk | Effort |
 |---|---|---|---|---|---|
 | 1 (done) | SSAO is set to "Depth Normals", so all solid things are drawn an extra time, and it works at full resolution | Compare the cheaper sources and half resolution, with pictures side by side | 2.2 ms GPU | Medium: keep only if it looks the same | Small |
-| 2 | Floors don't hide each other: no occlusion culling | Baked occlusion culling against GPU occlusion culling; keep the faster | 1.5 ms GPU, 0.75 ms CPU, more with walls | None if nothing pops | Medium |
+| 2 (done) | Floors don't hide each other: no occlusion culling | Baked occlusion culling against GPU occlusion culling; keep the faster | 1.5 ms GPU, 0.75 ms CPU, more with walls | None if nothing pops | Medium |
 | 3 | 30 realtime lamps, none baked | Smaller ranges where nobody sees a difference; switch off lamps that reach nothing visible | 1.2 ms GPU | Medium | Medium |
 | 4 | Single slow frames: 8 above 14 ms in all runs, 7 of them in the second mall run | Find the cause first; it may be other programs | Smoother game | None | Unknown |
-| 5 | About 4000 draw calls | GPU Resident Drawer | CPU only, so little on this PC, more on weak processors | None expected | Small |
+| 5 (tested, not used) | About 4000 draw calls | GPU Resident Drawer | CPU only, so little on this PC, more on weak processors | None expected | Small |
 | 6 | Memory grows by 40 to 70 MB each time the mall loads again | Find out whether it is a leak | Stability | None | Medium |
 | 7 | Clear things are drawn over each other | Look for glass that nobody can see | 0.5 ms GPU | Low | Medium |
 | 8 | Only one quality level for PC, no resolution, VSync or FPS choice | Low / Medium / High / Ultra | Weak PCs | None on High | Medium |
@@ -59,12 +59,21 @@ Not worth it: the opaque texture copy, UI and SMAA cost almost nothing.
 |---|---|---|---|
 | Baseline | 5.91 / 8.12 ms | 4.20 / 5.98 ms | |
 | 1. Depth Priming = Auto (`Assets/Settings/PC_Renderer`) | 5.16 / 6.79 ms | 2.91 / 4.09 ms | The same: checked in the mall, campus, start menu, six Backrooms levels and with enemies |
+| 2. Baked occlusion culling in the mall | 3.80 / 5.31 ms | 2.91 / 4.26 ms (not used there) | 1200 random views with and without: 1 differs, in 0.04% of the picture |
 
 **Why Depth Priming:** SSAO already needs a pass that finds the front surface of every pixel. With priming, Unity doesn't calculate
 light and color for surfaces behind it. The other ways change the look:
 
 - SSAO at half resolution: faint differences at edges, may flicker in motion. An idea for the Medium quality level.
 - SSAO from depth only, or after the opaque objects: the corners look clearly different. Not used.
+
+**Why baked occlusion culling:** draw calls in the mall fell from 3993 to 903. The other way was tested too:
+
+- GPU Resident Drawer with GPU occlusion culling: mall 5.04 / 7.52 ms, campus 3.31 / 4.69 ms. The GPU had 12% less to do in the mall,
+  but the CPU main thread 46% more, and slow frames got slower. Reverted.
+- Turning it on needs a clean build. A normal build reused old files, crashed and showed an empty screen.
+- Unity marks `Camera.useOcclusionCulling` as outdated since 6000.7. Measure again before moving to a newer version.
+- After changing the mall by hand: **Overclock Mall > Calculate What Is Visible** (48 s). Rebuilding the mall does it by itself.
 
 ## Not measured yet
 

@@ -1,3 +1,4 @@
+#pragma warning disable CS0618 // useOcclusionCulling: a later Unity will only have the GPU way, but that is slower here (see PERFORMANCE_PLAN.md)
 using System.Collections;
 using OverclockMall.Campus;
 using UnityEngine;
@@ -75,6 +76,7 @@ namespace OverclockMall
             mall.SetActive(false);
             SceneManager.SetActiveScene(scene); // now its sky and its haze count
             (view.clearFlags, view.farClipPlane, Settings.shadowDistance) = (CameraClearFlags.Skybox, FarthestView, ShadowDistance);
+            view.useOcclusionCulling = false; // what is visible was only calculated for the mall
             (player.GravityFactor, player.Grip) = (1, 1);
             Arrive(campus.Arrival);
             IsAway = true;
@@ -109,7 +111,11 @@ namespace OverclockMall
             isBusy = false;
         }
 
-        void Restore() => (view.clearFlags, view.farClipPlane, Settings.shadowDistance) = (clearBefore, viewBefore, shadowsBefore);
+        void Restore()
+        {
+            (view.clearFlags, view.farClipPlane, Settings.shadowDistance) = (clearBefore, viewBefore, shadowsBefore);
+            view.useOcclusionCulling = true;
+        }
 
         // The shadow distance belongs to the whole project, so it must not stay changed when you stop the game here.
         void OnDestroy()
