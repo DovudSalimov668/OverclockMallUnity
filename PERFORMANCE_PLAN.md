@@ -42,7 +42,7 @@ Rendering half the pixels each way saves 3.15 ms: most of the cost depends on th
 
 | # | Problem | Fix to test | Can gain at most | Quality risk | Effort |
 |---|---|---|---|---|---|
-| 1 | SSAO is set to "Depth Normals", so all solid things are drawn an extra time, and it works at full resolution | Compare the cheaper sources and half resolution, with pictures side by side | 2.2 ms GPU | Medium: keep only if it looks the same | Small |
+| 1 (done) | SSAO is set to "Depth Normals", so all solid things are drawn an extra time, and it works at full resolution | Compare the cheaper sources and half resolution, with pictures side by side | 2.2 ms GPU | Medium: keep only if it looks the same | Small |
 | 2 | Floors don't hide each other: no occlusion culling | Baked occlusion culling against GPU occlusion culling; keep the faster | 1.5 ms GPU, 0.75 ms CPU, more with walls | None if nothing pops | Medium |
 | 3 | 30 realtime lamps, none baked | Smaller ranges where nobody sees a difference; switch off lamps that reach nothing visible | 1.2 ms GPU | Medium | Medium |
 | 4 | Single slow frames: 8 above 14 ms in all runs, 7 of them in the second mall run | Find the cause first; it may be other programs | Smoother game | None | Unknown |
@@ -52,6 +52,19 @@ Rendering half the pixels each way saves 3.15 ms: most of the cost depends on th
 | 8 | Only one quality level for PC, no resolution, VSync or FPS choice | Low / Medium / High / Ultra | Weak PCs | None on High | Medium |
 
 Not worth it: the opaque texture copy, UI and SMAA cost almost nothing.
+
+## Done
+
+| Change | Mall average / 99th percentile | Campus average / 99th percentile | Look |
+|---|---|---|---|
+| Baseline | 5.91 / 8.12 ms | 4.20 / 5.98 ms | |
+| 1. Depth Priming = Auto (`Assets/Settings/PC_Renderer`) | 5.16 / 6.79 ms | 2.91 / 4.09 ms | The same: checked in the mall, campus, start menu, six Backrooms levels and with enemies |
+
+**Why Depth Priming:** SSAO already needs a pass that finds the front surface of every pixel. With priming, Unity doesn't calculate
+light and color for surfaces behind it. The other ways change the look:
+
+- SSAO at half resolution: faint differences at edges, may flicker in motion. An idea for the Medium quality level.
+- SSAO from depth only, or after the opaque objects: the corners look clearly different. Not used.
 
 ## Not measured yet
 

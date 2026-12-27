@@ -12,7 +12,7 @@ namespace OverclockMall
 {
     /// <summary>
     /// Measures the speed of the game, always along the same way. It is only in Development Builds, and only runs
-    /// if you start the program with: -bench FOLDER [-benchruns 3] [-benchshots] [-benchquick] [-benchcosts]
+    /// if you start the program with: -bench FOLDER [-benchruns 3] [-benchshots] [-benchquick] [-benchcosts] [-benchvariants]
     /// </summary>
     [DefaultExecutionOrder(10000)] // after everything else that moves the camera
     public partial class Benchmark : MonoBehaviour
@@ -83,9 +83,11 @@ namespace OverclockMall
                     Application.Quit();
                     yield break;
                 }
+                bool isComparing = Argument("-benchvariants") != null;
+                if (isComparing) yield return Variants("mall", mallWay);
                 if (run == 1) ScreenCapture.CaptureScreenshot(Path.Combine(folder, "check.png")); // to see that the camera is right
                 yield return new WaitForSecondsRealtime(1);
-                yield return Record(run, "mall", mallWay, SecondsPerLine * scale);
+                if (!isComparing) yield return Record(run, "mall", mallWay, SecondsPerLine * scale);
                 if (run == 1 && Argument("-benchshots") != null) yield return Shots("mall", mallWay);
 
                 isHolding = false;
@@ -97,6 +99,12 @@ namespace OverclockMall
                 Follow(campusWay, 0);
                 isHolding = true;
                 yield return new WaitForSecondsRealtime(WarmUp);
+                if (isComparing)
+                {
+                    yield return Variants("campus", campusWay);
+                    Application.Quit();
+                    yield break;
+                }
                 yield return Record(run, "campus", campusWay, CampusSeconds / campusWay.Length * scale);
                 if (run == 1 && Argument("-benchshots") != null) yield return Shots("campus", campusWay);
                 isHolding = false;
