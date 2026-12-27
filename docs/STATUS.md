@@ -12,7 +12,7 @@
 - 16 close-range weapons with realistic models, recorded sword cuts and punches
 - The Backrooms: ten hand-made levels with a story, five modes, and random levels 11 to 20
 - First and third person, photo mode, customizing, own 3D characters
-- Creative mode, twelve screen styles, changeable keys, sound and video settings
+- Creative mode, thirteen screen styles, changeable keys, sound and video settings
 
 ## Tested
 
