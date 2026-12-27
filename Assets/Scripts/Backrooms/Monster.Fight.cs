@@ -52,7 +52,7 @@ namespace OverclockMall.Backrooms
             var solid = gameObject.AddComponent<Rigidbody>(); // it moves by itself, but shots and blades must find it
             solid.isKinematic = true;
             Health = gameObject.AddComponent<Health>();
-            Health.Setup(rules, Strength(Kind).life * (1 + level * 0.12f), 0);
+            Health.Setup(rules, Strength(Kind).life * (1 + Mathf.Min(level, 9 + (level - 9) * 0.2f) * 0.12f), 0);
             Health.Hurt += (amount, _) =>
             {
                 WasHurt?.Invoke(this, amount);

@@ -53,7 +53,7 @@ namespace OverclockMall.Backrooms
             int tier = Mathf.Clamp(2 + index / 3, 2, 5);
             var things = new List<Item>();
             var fitting = data.Catalog.Parts.Where(p => p.lootable && p.tierMin <= tier && p.tierMax >= tier).ToList();
-            for (int i = 0; i < 3 + index / 3 && fitting.Count > 0; i++)
+            for (int i = 0; i < Mathf.Min(8, 3 + index / 3) && fitting.Count > 0; i++)
                 things.Add(new PartInstance(fitting[Random.Range(0, fitting.Count)], tier, Random.Range(40, 101)));
             if (isLast)
             {
