@@ -89,3 +89,18 @@ Build with **Development Build** on (**File > Build Profiles**), then start the 
 
 `-benchcosts` measures the costs of the parts instead. `-benchquick` is a short trial. The results are in `results.csv`.
 The benchmark is only in Development Builds, never in the normal game.
+
+## Frame pacing (stutter)
+
+With VSync, up to 30% of the frames came late on the 240 Hz test screen, although the graphics card needs only about 2.8 ms.
+A frame limit equal to the screen's speed is steadier. "Late" means longer than 1.5x the usual frame.
+
+| Run (2 rounds each) | VSync late | Limit = screen late | Limit 60 late |
+|---|---|---|---|
+| pacing2 | 16.8 / 9.6 % | 5.5 / 3.8 % | 1.8 / 1.7 % |
+| pacing3 | 0.7 / 29.9 % | 0.0 / 0.2 % | 0.0 / 0.0 % |
+
+Other programs were using 3 to 11 processor cores during pacing3, so these numbers are not from a quiet PC.
+Kept: the limit follows the screen (VSync below 100 Hz), and the pause menu has a FRAMES button.
+Not measured: tearing (a program can't see it).
+Tried and removed: copying the item photo on the graphics card. The slow frame stayed at 14 ms.

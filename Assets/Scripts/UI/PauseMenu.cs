@@ -22,6 +22,7 @@ namespace OverclockMall
         {
             window.SetActive(false);
             if (GetComponentInParent<AccentPaint>() is { } paint) SkinPicker.AddTo(continueButton.transform.parent, Vector2.one, new(-210, -62), paint);
+            FramePicker.AddTo(continueButton.transform.parent, Vector2.one, new(-507, -62));
             continueButton.onClick.AddListener(() => SetOpen(false));
             quitButton.onClick.AddListener(Quit);
             menuButton.onClick.AddListener(ToMenu);

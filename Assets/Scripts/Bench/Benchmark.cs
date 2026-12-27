@@ -12,7 +12,7 @@ namespace OverclockMall
 {
     /// <summary>
     /// Measures the speed of the game, always along the same way. It is only in Development Builds, and only runs
-    /// if you start the program with: -bench FOLDER [-benchruns 3] [-benchshots] [-benchquick] [-benchcosts] [-benchvariants]
+    /// if you start the program with: -bench FOLDER [-benchruns 3] [-benchshots] [-benchquick] [-benchcosts] [-benchvariants] [-benchslow] [-benchvsync] [-benchpacing]
     /// </summary>
     [DefaultExecutionOrder(10000)] // after everything else that moves the camera
     public partial class Benchmark : MonoBehaviour
@@ -71,7 +71,7 @@ namespace OverclockMall
             {
                 UnityEngine.Random.InitState(12345);
                 yield return SceneManager.LoadSceneAsync("Mall");
-                (QualitySettings.vSyncCount, Application.targetFrameRate) = (0, -1);
+                (QualitySettings.vSyncCount, Application.targetFrameRate) = (Argument("-benchvsync") != null ? 1 : 0, -1);
                 yield return new WaitForSecondsRealtime(1); // first the game puts the saved settings in place, then we replace them
                 Prepare();
                 Follow(mallWay, 0);
@@ -82,6 +82,17 @@ namespace OverclockMall
                     yield return Costs();
                     Application.Quit();
                     yield break;
+                }
+                if (Argument("-benchpacing") != null)
+                {
+                    yield return ComparePacing(mallWay);
+                    Application.Quit();
+                    yield break;
+                }
+                if (Argument("-benchslow") != null)
+                {
+                    yield return FindSlowFrames(run, mallWay);
+                    continue;
                 }
                 bool isComparing = Argument("-benchvariants") != null;
                 if (isComparing) yield return Variants("mall", mallWay);
@@ -109,7 +120,7 @@ namespace OverclockMall
                 if (run == 1 && Argument("-benchshots") != null) yield return Shots("campus", campusWay);
                 isHolding = false;
             }
-            File.WriteAllLines(Path.Combine(folder, "results.csv"), lines);
+            if (report.Count == 0) File.WriteAllLines(Path.Combine(folder, "results.csv"), lines);
             Application.Quit();
         }
 
