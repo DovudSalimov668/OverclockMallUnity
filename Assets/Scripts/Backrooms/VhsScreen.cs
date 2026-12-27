@@ -21,7 +21,7 @@ namespace OverclockMall.Backrooms
         static readonly int strength = Shader.PropertyToID("_Strength"), noise = Shader.PropertyToID("_Static"), tapeTime = Shader.PropertyToID("_TapeTime");
 
         Material material;
-        [SerializeField, Tooltip("Recordings. Empty: SynthSounds computes them")] AudioClip boom, snow;
+        [SerializeField, Tooltip("Recordings of real things")] AudioClip boom, snow;
         Vector2[] titlePlaces, subtitlePlaces;
         DateTime clock = new(1996, 10, 31, 23, 41, 7);
         float staticGoal, staticNow, shake, noteUntil;
@@ -39,8 +39,6 @@ namespace OverclockMall.Backrooms
             Write(title, "");
             Write(subtitle, "");
             note.text = "";
-            if (boom == null) boom = SynthSounds.Boom();
-            if (snow == null) snow = SynthSounds.Static();
         }
 
         void OnDestroy() => Destroy(material);

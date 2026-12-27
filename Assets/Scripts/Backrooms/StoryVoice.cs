@@ -14,7 +14,7 @@ namespace OverclockMall.Backrooms
         [SerializeField] AudioSource voice;
 
         readonly Queue<string> lines = new();
-        [SerializeField, Tooltip("Short bits of a voice. Empty: SynthSounds computes them")] AudioClip[] murmurs;
+        [SerializeField, Tooltip("Short bits of a voice")] AudioClip[] murmurs;
         string line = "";
         float shown, until;
         int spoken;
@@ -24,7 +24,6 @@ namespace OverclockMall.Backrooms
 
         void Awake()
         {
-            if (murmurs.Length == 0) murmurs = new[] { SynthSounds.Murmur(1), SynthSounds.Murmur(2), SynthSounds.Murmur(3) };
             box.alpha = 0;
         }
 
@@ -76,7 +75,7 @@ namespace OverclockMall.Backrooms
         {
             spoken = letter + 4;
             voice.pitch = (who.text == "MIKA" ? 1.45f : who.text == "DANIEL" ? 0.8f : 0.4f) * Random.Range(0.93f, 1.08f);
-            voice.PlayOneShot(murmurs[line[letter] % murmurs.Length], who.text == "MIKA" ? 0.35f : 0.5f);
+            if (murmurs.Length > 0) voice.PlayOneShot(murmurs[line[letter] % murmurs.Length], who.text == "MIKA" ? 0.35f : 0.5f);
         }
     }
 }

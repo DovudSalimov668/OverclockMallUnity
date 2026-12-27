@@ -119,6 +119,18 @@ Every file in `Recorded` is a mix of cut and pitched recordings from these packs
 - [Heartbeat Sounds](https://opengameart.org/content/heartbeat-sounds) by estevinho
 - [Horror Scream](https://opengameart.org/content/horror-scream1) by asepafandi89
 
+## Swords, throwing stars and slow time
+
+The files in `Assets/Sounds` are mixed for this game from these packs. All of them are CC0.
+
+| Files | Made from |
+| --- | --- |
+| `slash_*` | [20 Sword Sound Effects](https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes) by StarNinjas, [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) |
+| `star_*` | [Fantasy Weapons and Apparel SFX Library](https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library) by Jan Schupke, [Wind, hit, time morph](https://opengameart.org/content/wind-hit-time-morph) by qubodup |
+| `saber_*` | [Light sabre sounds](https://opengameart.org/content/light-sabre-sounds), Swishes Sound Pack |
+| `time_slow`, `time_back` | Wind, hit, time morph |
+| `time_loop` | the heartbeat and the air from `Recorded`, played slower |
+
 ## Cars and robots
 
 All marked CC0 (public domain) on their pages.
