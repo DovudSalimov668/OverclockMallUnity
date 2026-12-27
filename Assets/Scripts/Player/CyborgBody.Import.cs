@@ -56,16 +56,17 @@ namespace OverclockMall
             ModelReady?.Invoke(problem);
         }
 
-        // Through your own eyes you see the arms of the cyborg, from outside your own model.
+        // Through your own eyes you see only the arms of your model. If it has none, those of the cyborg.
         void ShowGuest()
         {
-            bool isWorn = guest != null && !onlyArms;
+            bool isWorn = guest != null && (!onlyArms || guest.HasArms);
             foreach (var part in GetComponentsInChildren<Renderer>(true))
                 if (guest == null || !part.transform.IsChildOf(guest.transform)) part.forceRenderingOff = isWorn;
             // Unity stops the movements of a body that it doesn't draw. But your model needs them.
             GetComponent<Animation>().cullingType = isWorn ? AnimationCullingType.AlwaysAnimate : AnimationCullingType.BasedOnRenderers;
             if (guest == null) return;
             guest.gameObject.SetActive(isWorn);
+            guest.ShowOnlyArms(onlyArms);
         }
 
         Vector3? GuestPalm()

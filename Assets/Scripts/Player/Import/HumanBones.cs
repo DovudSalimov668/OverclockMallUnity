@@ -47,8 +47,12 @@ namespace OverclockMall
         }
 
         // "handindex1", "index01", "findex01" and "indexproximal" are all index_01.
+        // 3ds Max counts: "finger1" is index_01, "finger11" index_02 and "finger12" index_03. The thumb is 0.
         static string Finger(string name)
         {
+            var counted = Regex.Match(name, "^finger([0-4])([12]?)$");
+            if (counted.Success)
+                return new[] { "thumb", "index", "middle", "ring", "pinky" }[counted.Groups[1].Value[0] - '0'] + (counted.Groups[2].Value switch { "1" => "_02", "2" => "_03", _ => "_01" });
             var match = Regex.Match(name, "^(?:hand|f)?(thumb|index|middle|ring|pinky|little)(?:finger)?0?(1|2|3|proximal|intermediate|distal)$");
             if (!match.Success) return null;
             string which = match.Groups[1].Value == "little" ? "pinky" : match.Groups[1].Value;

@@ -10,7 +10,7 @@ namespace OverclockMall
     /// the same bone of the cyborg. So every movement of the game works with it. A model without bones stays stiff.
     /// </summary>
     [DefaultExecutionOrder(200)] // after everything that moves the cyborg
-    public class ImportedBody : MonoBehaviour
+    public partial class ImportedBody : MonoBehaviour
     {
         // From each bone to the next. In the resting pose both must point the same way in both models.
         static readonly (string from, string to)[] Limbs =
@@ -24,11 +24,11 @@ namespace OverclockMall
 
         readonly List<(Transform mine, Transform leader, Quaternion turn)> pairs = new();
         readonly List<(Transform bone, Transform on, Vector3 place)> loose = new(); // feet and hands that don't hang on the leg or arm
-        Transform hips, leaderHips, root, hand, middle;
+        Transform hips, leaderHips, root;
         float legs = 1; // how long the legs are, compared with the cyborg
 
         public bool HasBones => pairs.Count > 0;
-        public Vector3? Palm => hand == null ? null : middle == null ? hand.position : Vector3.Lerp(hand.position, middle.position, 0.75f);
+        public Vector3? Palm => rightPalm == null ? null : Center(rightPalm);
 
         /// <param name="rest">The bones of the cyborg in the pose of the file, seen from the cyborg</param>
         /// <param name="height">From the feet to the top of the head, in the cyborg's own meters</param>
@@ -89,8 +89,7 @@ namespace OverclockMall
                 if (rest.TryGetValue(name, out var leader)) pairs.Add((bone, leader.bone, Quaternion.Inverse(root.rotation * leader.turn) * bone.rotation));
             (hips, leaderHips) = (bones["pelvis"], rest["pelvis"].bone);
             legs = See(hips).y / rest["pelvis"].place.y;
-            bones.TryGetValue("hand_r", out hand);
-            bones.TryGetValue("middle_01_r", out middle);
+            CutArms(bones, rest);
         }
 
         static int Depth(Transform bone) => bone.parent == null ? 0 : Depth(bone.parent) + 1;
@@ -126,6 +125,12 @@ namespace OverclockMall
             if (!HasBones) return;
             hips.position = root.TransformPoint(root.InverseTransformPoint(leaderHips.position) * legs);
             foreach (var (mine, leader, turn) in pairs) mine.rotation = leader.rotation * turn; // parents are first in the list
+            if (onlyArms) ReachPalms();
+            else PutLoose();
+        }
+
+        void PutLoose()
+        {
             foreach (var (bone, on, place) in loose) bone.position = on.TransformPoint(place);
         }
     }
