@@ -58,6 +58,8 @@ namespace OverclockMall
             Keys.Follow(wearKey).Enable();
         }
 
+        public bool IsOpen => window.activeSelf;
+
         void OnDisable()
         {
             openKey.Disable();

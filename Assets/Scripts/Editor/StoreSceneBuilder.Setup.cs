@@ -97,6 +97,7 @@ namespace OverclockMall.EditorTools
             BuildFusionPanel(data, bench, pickup, movement, hud, icons);
             BuildBackpackPanel(data, bench, pickup, movement, hud, icons);
             var creative = BuildCreative(data, pickup, movement, hud, icons);
+            if (plan != null) BuildMissions();
             foreach (string news in new[] { "Message Back", "Message" }) hud.transform.Find(news).SetAsLastSibling(); // over the windows
             BuildPauseMenu(movement, hud, robots, creative); // last, so it covers the other windows
             BuildSounds(pickup, movement, bench, hud);
