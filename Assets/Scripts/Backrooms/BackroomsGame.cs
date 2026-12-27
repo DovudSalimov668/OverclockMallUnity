@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 namespace OverclockMall.Backrooms
 {
     /// <summary>The rules: which level comes next, when you have won it, and what happens when something gets you.</summary>
-    public class BackroomsGame : MonoBehaviour
+    public partial class BackroomsGame : MonoBehaviour
     {
         const float SafeSeconds = 5, SecondsPerCell = 5.5f, LooseSeconds = 14;
 
@@ -42,6 +42,7 @@ namespace OverclockMall.Backrooms
             player = PlayerBody.Bring(you, player);
             hud.Player = player;
             GetComponent<Scares>().Player = player;
+            PrepareFight(you);
         }
 
         void Start()
@@ -85,8 +86,7 @@ namespace OverclockMall.Backrooms
         void StartLevel()
         {
             var look = levels[index];
-            foreach (var monster in monsters) Destroy(monster.gameObject);
-            monsters.Clear();
+            ClearMonsters();
             maker.Build(look, System.Environment.TickCount);
             lights.StayOut = mode == GameMode.Blackout;
             if (lights.StayOut) RenderSettings.ambientLight *= 0.12f;
@@ -149,6 +149,7 @@ namespace OverclockMall.Backrooms
                 };
                 monster.Caught += OnCaught;
                 monsters.Add(monster);
+                if (player.Health != null) Arm(monster);
             }
         }
 

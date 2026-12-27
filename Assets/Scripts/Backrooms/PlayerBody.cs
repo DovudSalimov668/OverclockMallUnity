@@ -20,6 +20,7 @@ namespace OverclockMall.Backrooms
         float walked, brightness, safeUntil, adrenalineUntil;
         bool isTired, isFromMall;
         PlayerHealth health;
+        RobotSpawner robots;
         Vector3 lastPlace;
         float lastTurn;
 
@@ -29,7 +30,9 @@ namespace OverclockMall.Backrooms
         public bool IsFromMall => isFromMall;
         public bool IsCaught { get; set; }
         public bool LightIsOn { get; private set; }
-        public bool IsSafe => Time.time < safeUntil;
+        public bool IsSafe => Time.time < safeUntil || health != null && health.IsDead || robots != null && !robots.IsOn; // "Robots attack: OFF" counts here too
+        /// <summary>Your health from the mall. Null for Mika.</summary>
+        public PlayerHealth Health => health;
         /// <summary>From 0 to 1.</summary>
         public float Breath { get; private set; } = 1;
         public float Battery { get; private set; } = 1;
@@ -67,6 +70,7 @@ namespace OverclockMall.Backrooms
             mine.sounds.playOnAwake = false;
             mine.FindLight();
             mika.gameObject.SetActive(false);
+            mine.robots = FindAnyObjectByType<RobotSpawner>(FindObjectsInactive.Include); // they sleep now
             if (you.TryGetComponent<PlayerHealth>(out mine.health)) mine.health.CameBack += mine.StandUp;
             return mine;
         }

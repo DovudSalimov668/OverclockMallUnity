@@ -199,6 +199,24 @@ namespace OverclockMall.Backrooms
             Destroy(light.gameObject);
         }
 
+        Quaternion upright;
+        bool knowsUpright;
+
+        /// <summary>0 = stands straight, 1 = throws its whole body at you, below 0 = you hit it.</summary>
+        public void Lean(float amount)
+        {
+            var figure = model != null ? model.transform : all;
+            if (!knowsUpright) (upright, knowsUpright) = (figure.localRotation, true);
+            figure.localRotation = Quaternion.Euler(24 * amount, 0, 0) * upright;
+        }
+
+        /// <summary>It hits you with its claws. Not every model has a movement for that.</summary>
+        public void Strike()
+        {
+            if (model != null) model.Once("Attack", 2.2f, 1.1f);
+            else foreach (var arm in arms) arm.localRotation = Quaternion.Euler(-140, 0, 0);
+        }
+
         public void Animate(float speed, bool hunting, Vector3 eyes)
         {
             if (model != null)

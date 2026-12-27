@@ -90,14 +90,14 @@ namespace OverclockMall
             var stun = new HitEffect { type = "emp", seconds = seconds };
             effects.ShowFlash(center, new Color(0.35f, 0.6f, 1));
             effects.ShowSparks(center, Vector3.up, new Color(0.35f, 0.6f, 1), 60);
-            foreach (var robot in robots.InBlast(center, radius)) robot.GetComponent<Health>().Hit(1, center, stun);
+            foreach (var enemy in robots.EnemiesInBlast(center, radius)) enemy.Hit(1, center, stun);
         }
 
         void Blast(Vector3 center, float radius, float damage)
         {
             effects.ShowFlash(center, new Color(1, 0.6f, 0.2f));
             effects.ShowSparks(center, Vector3.up, new Color(1, 0.6f, 0.2f), 30);
-            foreach (var robot in robots.InBlast(center, radius)) robot.GetComponent<Health>().Hit(damage, transform.position);
+            foreach (var enemy in robots.EnemiesInBlast(center, radius)) enemy.Hit(damage, transform.position);
         }
 
         // A charged power bank in your pocket saves you once.

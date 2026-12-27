@@ -225,6 +225,14 @@ namespace OverclockMall
             return !IsBlocked(feet, new Vector3(feet.x, center.y + 0.3f, feet.z));
         }).ToList();
 
+        /// <summary>Enemies that are no robots, like the monsters in the Backrooms.</summary>
+        public List<Health> OtherEnemies { get; } = new();
+
+        /// <summary>Everything your grenades and puddles can hurt.</summary>
+        public List<Health> EnemiesInBlast(Vector3 center, float distance) => InBlast(center, distance).Select(r => r.GetComponent<Health>())
+            .Concat(OtherEnemies.Where(e => e != null && !e.IsDead && (e.GetComponent<Collider>().ClosestPoint(center) - center).magnitude <= distance
+                && !IsBlocked(center + Vector3.up * 0.3f, e.transform.position + Vector3.up))).ToList();
+
         /// <summary>A picture of you that all robots fall for.</summary>
         public void ShowDecoy(Vector3 place, Quaternion turn, float seconds)
         {
