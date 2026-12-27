@@ -9,6 +9,7 @@ namespace OverclockMall
         {
             public string clip, rest; // "rest" is the second half of a long recording
             public float start, seconds; // the slow beginning is left out, so the fist lands right after the click
+            public bool isSword;
             public int side; // 0 = left, 1 = right
             public Vector3[,] places; // [moment, hand], as seen by the character, starting from its guard
             public Quaternion[,] turns;
@@ -23,14 +24,17 @@ namespace OverclockMall
         {
             new() { clip = "Punch_Jab", start = 0.13f, seconds = 0.4f, side = 0 },
             new() { clip = "Punch_Cross", start = 0.12f, seconds = 0.46f, side = 1 },
-            new() { clip = "Melee_Hook", rest = "Melee_Hook_Rec", start = 0.19f, seconds = 0.6f, side = 1 }
+            new() { clip = "Melee_Hook", rest = "Melee_Hook_Rec", start = 0.19f, seconds = 0.6f, side = 1 },
+            new() { clip = "Sword_Regular_A", rest = "Sword_Regular_A_Rec", side = 1, isSword = true }, // up from the right
+            new() { clip = "Sword_Regular_B", rest = "Sword_Regular_B_Rec", side = 1, isSword = true }, // back to the right
+            new() { clip = "Sword_Regular_C", start = 0.24f, side = 1, isSword = true } // down from above
         };
 
         readonly Vector3[] lastPlace = new Vector3[2], fromPlace = new Vector3[2];
         Blow blow;
         Transform back;
         int comboStep = -1;
-        float blowAge = 9, restAt = -1;
+        float blowAge = 9, restAt = -1, blowPace = 1;
 
         // Plays every recording once, in one moment, and writes down where the hands are.
         void LearnPunches()
@@ -60,6 +64,7 @@ namespace OverclockMall
                         b.turns[i, hand] = Quaternion.LookRotation(See(arm.middle.position - arm.hand.position), See(arm.index.position - arm.pinky.position));
                     }
                 }
+                if (b.isSword) continue;
                 // The last moment is the guard. All places are measured from there.
                 Vector3 left = b.places[Moments, 0], right = b.places[Moments, 1];
                 for (int i = 0; i <= Moments; i++) (b.places[i, 0], b.places[i, 1]) = (b.places[i, 0] - left, b.places[i, 1] - right);
@@ -72,13 +77,19 @@ namespace OverclockMall
             comboStep = blow == null || blowAge > blow.seconds + 0.45f ? 0 : (comboStep + 1) % Combo.Length;
             var next = blows[Combo[comboStep]];
             if (next.places == null) next = blows[comboStep % 2];
-            (blow, blowAge, restAt) = (next, 0, -1);
             (fromPlace[0], fromPlace[1]) = (lastPlace[0], lastPlace[1]);
+            Strike(next, isBehind);
+        }
+
+        void Strike(Blow next, bool isBehind)
+        {
+            (blow, blowAge, restAt) = (next, 0, -1);
             if (!isBehind) return;
             float all = moves[next.clip].length + (next.rest == null ? 0 : moves[next.rest].length), pace = all * (1 - next.start) / next.seconds;
             float skipped = all * next.start / moves[next.clip].length;
             float seconds = moves[next.clip].length * (1 - skipped) / pace;
             Play(next.clip, seconds, skipped);
+            blowPace = moves[next.clip].speed;
             if (next.rest != null) restAt = seconds;
         }
 
@@ -86,9 +97,17 @@ namespace OverclockMall
         void MoveBlow()
         {
             if (blow == null) return;
+            var state = moves[restAt < 0 && blow.rest != null ? blow.rest : blow.clip];
+            if (frozen > 0 && blow.isSword) // the blade got stuck for a blink
+            {
+                if (state != null) state.speed = 0;
+                return;
+            }
+            if (state != null && state.speed == 0) state.speed = blowPace;
             blowAge += Time.deltaTime * Hurry;
             if (restAt < 0 || blowAge < restAt) return;
             Play(blow.rest, blow.seconds - restAt);
+            blowPace = moves[blow.rest].speed;
             restAt = -1;
         }
 

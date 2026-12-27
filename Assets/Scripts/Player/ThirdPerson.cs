@@ -86,7 +86,7 @@ namespace OverclockMall
             {
                 if (cyborg == null) return;
                 bool isEmpty = hand.sharedMesh == null;
-                if (def.mode == "melee" && !isEmpty) cyborg.Slice(weapon.SecondsPerAttack);
+                if (def.mode == "melee" && !isEmpty) cyborg.Slice(weapon.SecondsPerAttack, isBehind);
                 else if (isEmpty) cyborg.Punch(isBehind);
                 else if (isBehind) cyborg.Attack(def.mode != "melee");
             };
@@ -203,8 +203,7 @@ namespace OverclockMall
             cyborg.Lean((pitch > 180 ? pitch - 360 : pitch) * 0.75f, transform.right);
             cyborg.PlantFeet(transform.position.y - controller.skinWidth, grounded);
             if (!isFencing) return;
-            cyborg.Twist(transform.up);
-            cyborg.Fence(movement.Eyes, controller.isGrounded ? flat : 0, weapon.NeedsBothHands, 0.07f);
+            cyborg.FenceBehind(movement.Eyes, controller.isGrounded ? flat : 0, weapon.NeedsBothHands, transform.up);
         }
 
         bool HoldsBlade => weapon.IsMelee;
