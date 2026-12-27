@@ -23,6 +23,15 @@ namespace OverclockMall
             window.SetActive(false);
             if (GetComponentInParent<AccentPaint>() is { } paint) SkinPicker.AddTo(continueButton.transform.parent, Vector2.one, new(-210, -62), paint);
             FramePicker.AddTo(continueButton.transform.parent, Vector2.one, new(-507, -62));
+            if (view != null) // only in the mall: in the Backrooms you could look through the walls
+            {
+                var photo = PhotoMode.AddTo(movement, view);
+                FramePicker.MakeButton(continueButton.transform.parent, Vector2.one, new(-745, -62), 210, () =>
+                {
+                    SetOpen(false);
+                    photo.Open();
+                }).text = "PHOTO MODE [P]";
+            }
             continueButton.onClick.AddListener(() => SetOpen(false));
             quitButton.onClick.AddListener(Quit);
             menuButton.onClick.AddListener(ToMenu);

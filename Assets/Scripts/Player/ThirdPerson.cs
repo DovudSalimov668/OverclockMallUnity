@@ -11,6 +11,7 @@ namespace OverclockMall
     public partial class ThirdPerson : MonoBehaviour
     {
         [SerializeField] Camera camera;
+        public Camera Camera => camera;
         [SerializeField, Tooltip("The weapon you see in first person")] MeshFilter hand;
         [SerializeField, Tooltip("The animated character")] GameObject body;
         [SerializeField, Tooltip("How high the model is before we change its size")] float modelHeight = 1;
