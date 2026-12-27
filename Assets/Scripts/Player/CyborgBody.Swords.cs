@@ -23,7 +23,7 @@ namespace OverclockMall
 
         static readonly Pose Ready = new(1, new(0.17f, -0.3f, 0.45f), new(-0.3f, 0.9f, 0.5f), new(-0.35f, -0.45f, 1));
         const float HardMoment = 0.16f; // when the recorded cuts are fastest
-        const int FirstSword = 3, SwordCuts = 3; // in the list of blows
+        const int FirstSword = 3, SwordCuts = 3, FromAbove = 2; // in the list of blows
 
         Pose now = Ready, from = Ready;
         float cutAge = 9, cutSeconds = 0.5f, frozen, bladeWalk;
@@ -42,11 +42,11 @@ namespace OverclockMall
         /// <summary>Where the last cut goes to: -1 left, 1 right.</summary>
         public float CutSide => cut switch { 0 => -1, 1 => 1, _ => -0.5f };
 
-        /// <summary>The next cut of the combo. After a break it starts again with the first.</summary>
-        public void Slice(float seconds, bool isBehind)
+        /// <summary>The next cut of the combo. After a break it starts again with the first. Heavy weapons only strike down from above.</summary>
+        public void Slice(float seconds, bool isBehind, bool isHeavy = false)
         {
-            cut = cutAge > cutSeconds + 0.35f ? 0 : (cut + 1) % SwordCuts;
-            (from, cutAge, cutSeconds) = (now, 0, Mathf.Clamp(seconds * 1.15f, 0.35f, 0.8f));
+            cut = isHeavy ? FromAbove : cutAge > cutSeconds + 0.35f ? 0 : (cut + 1) % SwordCuts;
+            (from, cutAge, cutSeconds) = (now, 0, Mathf.Clamp(seconds * 1.15f, 0.35f, isHeavy ? 1.2f : 0.8f));
             var next = blows[FirstSword + cut];
             if (next.places == null) return; // a scene without the new movements
             next.seconds = cutSeconds;

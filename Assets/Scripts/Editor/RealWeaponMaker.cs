@@ -25,6 +25,16 @@ namespace OverclockMall.EditorTools
             new() { shape = "cavalry_saber", model = "wooden_handle_saber", tip = Vector3.up, edge = Vector3.forward, move = new(-0.17f, 0.02f, 0) },
             new() { shape = "machete", model = "machete", tip = Vector3.up, edge = Vector3.forward, move = new(-0.11f, 0.022f, 0) },
             new() { shape = "dagger", model = "ornate_medieval_dagger", without = "scabbard", tip = Vector3.up, edge = Vector3.right, move = new(-0.09f, 0.03f, 0) },
+            new() { shape = "war_mace", model = "ornate_medieval_mace", tip = Vector3.up, edge = Vector3.right, move = new(-0.12f, 0.03f, 0) },
+            new() { shape = "war_hammer", model = "ornate_war_hammer", tip = Vector3.up, edge = Vector3.right, move = new(-0.04f, 0.03f, 0) },
+            new() { shape = "sledgehammer", model = "sledgehammer_01", tip = Vector3.up, edge = Vector3.right, size = 0.9f, move = new(0.33f, 0.03f, 0) },
+            new() { shape = "small_hammer", model = "cross_pein_hammer", tip = Vector3.up, edge = Vector3.right, size = 1.3f, move = new(-0.04f, 0.03f, 0) },
+            new() { shape = "hatchet", model = "hatchet", tip = Vector3.up, edge = Vector3.forward, size = 1.4f, move = new(-0.1f, 0.03f, 0) },
+            new() { shape = "wood_axe", model = "wooden_axe", tip = Vector3.up, edge = Vector3.forward, move = new(-0.02f, 0.03f, 0) },
+            new() { shape = "bat", model = "baseball_bat", tip = Vector3.up, edge = Vector3.right, move = new(0, 0.03f, 0) },
+            new() { shape = "crowbar", model = "crowbar_01", tip = Vector3.up, edge = Vector3.forward, move = new(0.08f, 0.03f, 0) },
+            new() { shape = "pipe_wrench", model = "pipe_wrench", tip = Vector3.up, edge = Vector3.right, size = 1.2f, move = new(0, 0.03f, 0) },
+            new() { shape = "pan", model = "brass_pan_01", tip = Vector3.forward, edge = Vector3.up, move = new(0.14f, -0.01f, 0) },
             new() { shape = "fish_knife", model = "fish_knife", tip = Vector3.up, edge = Vector3.left, size = 1.2f, move = new(-0.06f, 0.03f, 0) },
         };
 

@@ -86,7 +86,7 @@ namespace OverclockMall
             {
                 if (cyborg == null) return;
                 bool isEmpty = hand.sharedMesh == null;
-                if (def.mode == "melee" && !isEmpty) cyborg.Slice(weapon.SecondsPerAttack, isBehind);
+                if (def.mode == "melee" && !isEmpty) cyborg.Slice(weapon.SecondsPerAttack, isBehind, weapon.IsHeavy);
                 else if (isEmpty) cyborg.Punch(isBehind);
                 else if (isBehind) cyborg.Attack(def.mode != "melee");
             };
