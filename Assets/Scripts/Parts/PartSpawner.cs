@@ -187,13 +187,20 @@ namespace OverclockMall
         public void Show(Vector3 place)
         {
             if (hidden == null) return;
+            Gather(place);
+            foreach (var item in hidden) if (item != null) item.gameObject.SetActive(true);
+            hidden = null;
+        }
+
+        /// <summary>The world around you changes. What you left lying around comes along to this place.</summary>
+        public void Gather(Vector3 place)
+        {
+            if (hidden == null) return;
             Target = null;
             var before = new HashSet<PartItem>(hidden);
             int number = 0;
             foreach (var item in items)
-                if (before.Contains(item)) item.gameObject.SetActive(true);
-                else item.transform.position = place + Quaternion.Euler(0, number++ * 137.5f, 0) * Vector3.forward * (0.3f + 0.08f * number);
-            hidden = null;
+                if (!before.Contains(item)) item.transform.position = place + Quaternion.Euler(0, number++ * 137.5f, 0) * Vector3.forward * (0.3f + 0.08f * number);
         }
 
         // Is there a wall or a shelf in between? Parts have no colliders, so they never block.

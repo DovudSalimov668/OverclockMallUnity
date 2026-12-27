@@ -95,6 +95,7 @@ namespace OverclockMall.Backrooms
             // Look into the corridor and not at a wall.
             var next = maker.Maze.Next(maker.StartCell, maker.ExitCell) - maker.StartCell;
             player.Begin(Maze.Middle(maker.StartCell) + Vector3.up * 0.05f, Mathf.Atan2(next.x, next.y) * Mathf.Rad2Deg, SafeSeconds);
+            if (parts != null) parts.Gather(player.transform.position);
             player.SetLight(mode == GameMode.Blackout || look.lampsOn < 0.4f);
 
             int fuses = look.isChase ? 0 : look.fuses + (mode == GameMode.Endless ? done / 4 : 0);
@@ -144,7 +145,7 @@ namespace OverclockMall.Backrooms
                 monster.Setup(maker.Maze, player, look, cell, speed);
                 monster.Noticed += _ =>
                 {
-                    vhs.Burst(0.5f);
+                    vhs.Burst(player.IsFromMall ? 0.2f : 0.5f);
                     sound.Startle();
                 };
                 monster.Caught += OnCaught;
@@ -166,12 +167,13 @@ namespace OverclockMall.Backrooms
             {
                 nearest = Mathf.Min(nearest, monster.Distance);
                 hunted |= monster.IsHunting;
+                if (monster.IsHunting && monster.IsFighter) bossBar.Show(monster.Health, monster.Title);
             }
             player.Nearest = nearest;
             float fear = Mathf.Clamp01(1 - (nearest - 2) / (hunted ? 16 : 9));
             hud.Fear = hunted ? fear : fear * 0.45f;
             sound.SetFear(fear, hunted);
-            vhs.SetStatic(nearest < 5 ? (5 - nearest) * 0.05f : 0);
+            vhs.SetStatic(nearest < 5 ? (5 - nearest) * (player.IsFromMall ? 0.012f : 0.05f) : 0); // in a fight you must see something
 
             if (timeLeft < 0) return;
             timeLeft = Mathf.Max(0, timeLeft - Time.deltaTime);

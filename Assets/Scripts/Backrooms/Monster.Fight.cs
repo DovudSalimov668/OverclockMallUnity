@@ -19,7 +19,17 @@ namespace OverclockMall.Backrooms
         /// <summary>How tall it is, for the numbers that fly out of it.</summary>
         public float Tall { get; private set; }
         public event Action<Monster, float> WasHurt;
-        public event Action<Monster> Died;
+        public event Action<Monster> Died, Raged;
+        /// <summary>Below half of its life it gets faster and hits more often.</summary>
+        public bool IsRaging { get; private set; }
+        public string Title => (Kind switch
+        {
+            MonsterKind.Smiler => "THE SMILER",
+            MonsterKind.Hound => "THE HOUND",
+            MonsterKind.Guest => "THE LAST GUEST",
+            MonsterKind.Statue => "THE PALE ONE",
+            _ => "THE SKINLESS"
+        }) + (IsRaging ? "   ·   2/2  RAGE" : "   ·   1/2  HUNT");
 
         /// <summary>How much life it has, and how hard it hits.</summary>
         static (float life, float damage) Strength(MonsterKind kind) => kind switch
@@ -47,9 +57,19 @@ namespace OverclockMall.Backrooms
             {
                 WasHurt?.Invoke(this, amount);
                 if (amount > 3) flinch = 1; // not for every bit of fire
+                if (!Health.IsDead && !IsRaging && Health.Current < Health.Max / 2) Rage();
                 if (!Health.IsDead) (suspicion, lostFor, IsHunting) = (1, 0, true); // now it knows where you are
             };
             Health.Died += Fall;
+        }
+
+        void Rage()
+        {
+            IsRaging = true;
+            speed *= 1.2f;
+            nextStrike = Time.time + 0.8f; // it screams first, that is your chance
+            if (screams.Length > 0) voice.PlayOneShot(screams[UnityEngine.Random.Range(0, screams.Length)]);
+            Raged?.Invoke(this);
         }
 
         // Close enough: it stops, raises its claws and strikes. Step back in time, and it misses.
@@ -69,7 +89,7 @@ namespace OverclockMall.Backrooms
                 else if (Time.time >= strikesAt)
                 {
                     strikesAt = -1;
-                    nextStrike = Time.time + Pause;
+                    nextStrike = Time.time + (IsRaging ? Pause * 0.6f : Pause);
                     if (distance < StrikeReach && !player.IsSafe && maze.IsClear(transform.position, player.transform.position))
                         prey.Hit(Strength(Kind).damage, transform.position);
                 }
