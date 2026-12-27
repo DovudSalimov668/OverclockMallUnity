@@ -74,6 +74,7 @@ namespace OverclockMall
         {
             if (!isOpen) return;
             isOpen = false;
+            CloseList();
             Destroy(lamp.gameObject);
             ShowScreen();
             eyes.transform.SetLocalPositionAndRotation(home.place, home.turn);
@@ -101,9 +102,21 @@ namespace OverclockMall
                 if (keys.pKey.wasPressedThisFrame && !movement.MouseIsFree && !movement.IsTyping && !movement.IsFrozen && Time.timeScale > 0) Open();
                 return;
             }
+            if (keys.tKey.wasPressedThisFrame || IsListing && keys.escapeKey.wasPressedThisFrame)
+            {
+                if (IsListing) CloseList();
+                else OpenList();
+                ShowHelp();
+                return;
+            }
             if (keys.escapeKey.wasPressedThisFrame || keys.pKey.wasPressedThisFrame)
             {
                 Close();
+                return;
+            }
+            if (IsListing)
+            {
+                SteerList(keys);
                 return;
             }
             Choose(keys);

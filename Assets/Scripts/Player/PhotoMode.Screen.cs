@@ -37,7 +37,7 @@ namespace OverclockMall
             bar.color = new Color(0, 0, 0, 0.62f);
             title = Write(area, new(0, 60), 24, Color.white);
             keysText = Write(area, new(0, 24), 19, Color.white);
-            message = Write(area, new(0, 112), 22, Color.white);
+            message = Write(help.transform, new(0, 112), 22, Color.white);
         }
 
         static Text Write(Transform parent, Vector2 place, int size, Color color)
@@ -61,11 +61,11 @@ namespace OverclockMall
 
         void ShowHelp()
         {
-            help.SetActive(!isHelpOff);
-            title.text = isOnBody ? "PHOTO MODE:  " + Spots[spot].name : "PHOTO MODE:  FREE FLIGHT";
-            keysText.text = (isOnBody ? "Mouse  turn     Wheel, W, S  closer     A, D, Space, Ctrl  move     F  fly freely"
+            title.transform.parent.gameObject.SetActive(!isHelpOff);
+            title.text = IsListing ? "TEXTURES OF YOUR CHARACTER" : isOnBody ? "PHOTO MODE:  " + Spots[spot].name : "PHOTO MODE:  FREE FLIGHT";
+            keysText.text = IsListing ? "A, D  other texture     Wheel, W, S  zoom     Mouse  move     Click  save picture     H  hide this     T, Esc  back" : (isOnBody ? "Mouse  turn     Wheel, W, S  closer     A, D, Space, Ctrl  move     F  fly freely"
                     : "Mouse  look     W, A, S, D, Space, Ctrl  fly     Shift  fast     Wheel  zoom     F  your character")
-                + "     1 to 6  body parts     L  lamp     Click  save picture     H  hide this     Esc  back";
+                + "     1 to 6  body parts     T  textures     L  lamp     Click  save picture     H  hide this     Esc  back";
         }
 
         void ToggleHelp()
@@ -78,7 +78,8 @@ namespace OverclockMall
 
         IEnumerator SavePicture()
         {
-            help.SetActive(false); // not in the picture
+            var parts = new[] { title.transform.parent.gameObject, message.gameObject };
+            foreach (var part in parts) part.SetActive(false); // not in the picture
             yield return new WaitForEndOfFrame();
             var picture = ScreenCapture.CaptureScreenshotAsTexture();
             string text;
@@ -95,7 +96,13 @@ namespace OverclockMall
                 text = "The picture could not be saved: " + wrong.Message;
             }
             Destroy(picture);
-            help.SetActive(!isHelpOff);
+            message.gameObject.SetActive(true);
+            ShowHelp();
+            yield return Tell(text);
+        }
+
+        IEnumerator Tell(string text)
+        {
             message.text = text;
             yield return new WaitForSecondsRealtime(2.5f);
             message.text = "";
@@ -105,6 +112,7 @@ namespace OverclockMall
 
         void OnDestroy()
         {
+            CloseList();
             if (help != null) Destroy(help);
         }
     }

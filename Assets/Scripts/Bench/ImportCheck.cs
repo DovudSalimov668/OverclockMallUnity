@@ -80,6 +80,17 @@ namespace OverclockMall
                 }
                 yield return Shoot("mall " + Path.GetFileNameWithoutExtension(model));
                 Say($"mall {model}: has bones {view.GetComponentInChildren<CyborgBody>(true).ModelHasBones}");
+                view.View = CameraView.Eyes;
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Shoot("arms " + Path.GetFileNameWithoutExtension(model));
+                var photo = FindAnyObjectByType<PhotoMode>();
+                photo.Open();
+                yield return new WaitForSecondsRealtime(0.8f);
+                yield return Shoot("photo " + Path.GetFileNameWithoutExtension(model));
+                photo.OpenList();
+                yield return null;
+                yield return Shoot("textures " + Path.GetFileNameWithoutExtension(model));
+                photo.Close();
                 view.View = hadView;
             }
             foreach (string model in MyModels.Names.Except(before)) File.Delete(Path.Combine(MyModels.Folder, model));
