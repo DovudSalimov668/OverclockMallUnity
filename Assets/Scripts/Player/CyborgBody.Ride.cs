@@ -12,6 +12,15 @@ namespace OverclockMall
         Arm[] legs; // left, right. A leg bends just like an arm
         Transform hips, head;
 
+        void FindLegs()
+        {
+            if (legs != null) return;
+            Transform Bone(string name) => skin.bones.First(b => b.name == name);
+            Arm Leg(string side) => new() { upper = Bone("thigh" + side), lower = Bone("calf" + side), hand = Bone("foot" + side) };
+            legs = new[] { Leg("_l"), Leg("_r") };
+            (hips, head) = (Bone("pelvis"), Bone("Head"));
+        }
+
         /// <param name="board">Its blue arrow points to the front, its green one up</param>
         /// <param name="crouch">0 to 1</param>
         /// <param name="lean">-1 to 1: into the turn</param>
@@ -19,13 +28,7 @@ namespace OverclockMall
         public void Ride(Transform board, float crouch, float lean, float grab, bool isFlying)
         {
             arms ??= new[] { FindArm("_l"), FindArm("_r") };
-            if (legs == null)
-            {
-                Transform Bone(string name) => skin.bones.First(b => b.name == name);
-                Arm Leg(string side) => new() { upper = Bone("thigh" + side), lower = Bone("calf" + side), hand = Bone("foot" + side) };
-                legs = new[] { Leg("_l"), Leg("_r") };
-                (hips, head) = (Bone("pelvis"), Bone("Head"));
-            }
+            FindLegs();
             Vector3 up = board.up, front = board.forward, chestWay = board.right;
             float low = Mathf.Lerp(0.8f, 0.5f, Mathf.Max(crouch, grab)), sway = Mathf.Sin(Time.time * 2.1f) * 0.02f;
             hips.position = board.position + up * low - chestWay * (0.1f + crouch * 0.12f) + chestWay * (lean * 0.12f);

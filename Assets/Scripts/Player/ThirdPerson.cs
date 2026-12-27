@@ -34,7 +34,7 @@ namespace OverclockMall
         Health health;
         float distance; // 0 = in your eyes, 1 = all the way back
         bool isBehind, wasGrounded = true;
-        float fell, lastYaw, poseHeight;
+        float fell, lastYaw, poseHeight, airTime;
         Quaternion rollTurn = Quaternion.identity;
 
         public bool IsBehind
@@ -155,11 +155,21 @@ namespace OverclockMall
             float lift = 0;
             if (stance.Now != Stance.Stand && !health.IsDead && !movement.IsRolling)
             {
-                lift = cyborg.Show(stance.Now, isBackward ? -flat : flat, stance.SeatHeight);
+                bool isCrouching = stance.Now == Stance.Crouch;
+                float pace = isCrouching ? cyborg.TurnHips(transform.InverseTransformDirection(speed), transform.eulerAngles.y) : isBackward ? -flat : flat;
+                lift = cyborg.Show(stance.Now, pace, stance.SeatHeight);
                 poseHeight = Mathf.MoveTowards(poseHeight, lift, Time.deltaTime * 3);
                 body.transform.SetLocalPositionAndRotation(Vector3.up * poseHeight, HomeTurn);
                 if (Vehicle != null) body.transform.rotation = Vehicle.transform.rotation * HomeTurn;
                 cyborg.Straighten();
+                if (!isCrouching)
+                {
+                    cyborg.ForgetHips();
+                    return;
+                }
+                body.transform.localRotation = HomeTurn * Quaternion.Euler(0, cyborg.HipTurn, 0);
+                cyborg.TurnChest(transform.up, 0.55f);
+                cyborg.PlantFeet(transform.position.y - controller.skinWidth, controller.isGrounded);
                 return;
             }
             poseHeight = Mathf.MoveTowards(poseHeight, 0, Time.deltaTime * 3);
@@ -169,9 +179,12 @@ namespace OverclockMall
             if (!wasGrounded && grounded && fell > 5 && flat < 3) cyborg.Play("Jump_Land", 0.5f, 0.15f);
             else if (grounded && flat > 3 && !movement.IsRolling) cyborg.StopWhole(); // you run on, so no landing pose
             (wasGrounded, fell) = (grounded, grounded ? 0 : -speed.y);
-            bool isFlying = !controller.isGrounded && (movement.IsFlying || Mathf.Abs(speed.y) > 2.5f);
-            cyborg.Move(isBackward ? -flat : flat, isFlying, health.IsDead);
-            body.transform.localRotation = HomeTurn * Quaternion.Slerp(Quaternion.identity, rollTurn, movement.IsRolling ? 1 : 0);
+            // A step down is not a jump, but in a real jump the legs must not start to run at the highest point.
+            airTime = grounded ? 0 : airTime + Time.deltaTime * movement.Hurry;
+            bool isFlying = !grounded && (movement.IsFlying || airTime > 0.15f || speed.y > 2.5f);
+            float legs = cyborg.TurnHips(transform.InverseTransformDirection(speed), transform.eulerAngles.y);
+            cyborg.Move(legs, isFlying, health.IsDead);
+            body.transform.localRotation = HomeTurn * (movement.IsRolling ? rollTurn : Quaternion.Euler(0, cyborg.HipTurn, 0));
             if (health.IsDead || movement.IsRolling || cyborg.IsBusy && grounded)
             {
                 cyborg.Hold(null);
@@ -183,8 +196,10 @@ namespace OverclockMall
             lastYaw = yaw;
             bool isFencing = hand.sharedMesh != null && HoldsBlade;
             cyborg.Hold(hand.sharedMesh == null || isFencing ? null : true);
+            cyborg.TurnChest(transform.up, hand.sharedMesh == null ? 0.55f : 1);
             float pitch = movement.Eyes.eulerAngles.x;
             cyborg.Lean((pitch > 180 ? pitch - 360 : pitch) * 0.75f, transform.right);
+            cyborg.PlantFeet(transform.position.y - controller.skinWidth, grounded);
             if (!isFencing) return;
             cyborg.Twist(transform.up);
             cyborg.Fence(movement.Eyes, controller.isGrounded ? flat : 0, weapon.NeedsBothHands, 0.07f);

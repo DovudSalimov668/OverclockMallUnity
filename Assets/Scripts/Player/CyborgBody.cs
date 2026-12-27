@@ -11,7 +11,8 @@ namespace OverclockMall
     [RequireComponent(typeof(Animation))]
     public partial class CyborgBody : MonoBehaviour
     {
-        const float WalkPace = 1, JogPace = 5.6f, SprintPace = 8.8f, WalkUntil = 2.4f, JogUntil = 6;
+        const float WalkPace = 1, JogPace = 6.2f, SprintPace = 9.3f; // how fast the recorded person moved, in meters per second
+        const float WalkEarly = 0.08f, JogEarly = 0.06f, SprintEarly = 0.16f; // so the left foot lands at the same moment in all three
         const string Aim = "Pistol_Idle_Loop", Guard = "Sword_Idle";
 
         [SerializeField] SkinnedMeshRenderer skin, eyebrows;
@@ -82,12 +83,9 @@ namespace OverclockMall
         /// <param name="speed">In meters per second; less than 0 when you walk backward</param>
         public void Move(float speed, bool isFlying, bool isDead)
         {
-            float pace = Mathf.Abs(speed);
-            string wanted = isDead ? "Death01" : isFlying ? "Jump_Loop" : pace < 0.3f ? "Idle_Loop"
-                : pace < WalkUntil ? "Walk_Loop" : pace < JogUntil ? "Jog_Fwd_Loop" : "Sprint_Loop";
-            float natural = wanted switch { "Walk_Loop" => WalkPace, "Jog_Fwd_Loop" => JogPace, "Sprint_Loop" => SprintPace, _ => 0 };
-            moves[wanted].speed = (natural > 0 ? speed / natural : 1) * Hurry;
-            if (!moves.IsPlaying(wanted)) moves.CrossFade(wanted, 0.18f / Hurry);
+            if (isDead) Only("Death01", Hurry, 0.15f);
+            else if (isFlying) Only("Jump_Loop", Hurry, 0.2f);
+            else Walk(speed);
             if (isDead) Hold(null);
         }
 
