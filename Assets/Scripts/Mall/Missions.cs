@@ -5,16 +5,16 @@ using UnityEngine.UI;
 namespace OverclockMall
 {
     /// <summary>
-    /// The first steps in the mall: find parts, fuse them into a weapon, fight. One short task stands in the corner, and
+    /// The way into the game: find parts, fuse them into a weapon, fight, and then see more of the mall. One short task stands in the corner, and
     /// a yellow mark on the compass shows the way. Which task it is follows from what you have, so you can't get stuck.
     /// </summary>
     public class Missions : MonoBehaviour
     {
-        enum Step { Parts, Backpack, Fuse, Equip, Fight, Done }
+        enum Step { Parts, Backpack, Fuse, Equip, Fight, Eat, Floor, Janitor, Server, Backrooms, Done }
 
         const int PartsNeeded = 3;
         const float LookSeconds = 0.25f, CheerSeconds = 1.6f;
-        const string Saved = "missionsDone";
+        const string Saved = "missionStep", Switch = "missions", Card = "server_keycard";
 
         [SerializeField] PlayerPickup player;
         [SerializeField] PlayerGear gear;
@@ -32,42 +32,71 @@ namespace OverclockMall
 
         GameSettings settings;
         MallWorkbenches benches;
+        SecretDoor door;
+        BackroomsGate gate;
+        FloorMood mood;
+        Elevator[] elevators;
+        PlayerFood food;
         Step step;
         bool hasLooked, isShown;
         float next, cheerUntil, pop;
 
-        /// <summary>Saved: the first steps are only for new players.</summary>
-        public static bool AreDone
+        /// <summary>You can switch the missions off in the settings. Switching them on after the last one starts them again.</summary>
+        public static bool AreOn
         {
-            get => PlayerPrefs.GetInt(Saved, 0) == 1;
-            set => PlayerPrefs.SetInt(Saved, value ? 1 : 0);
+            get => PlayerPrefs.GetInt(Switch, 1) == 1;
+            set
+            {
+                PlayerPrefs.SetInt(Switch, value ? 1 : 0);
+                if (!value || !AreDone) return;
+                PlayerPrefs.SetInt(Saved, 0);
+                foreach (var missions in FindObjectsByType<Missions>()) missions.Enter(Step.Parts);
+            }
         }
+
+        public static bool AreDone => PlayerPrefs.GetInt(Saved, 0) >= (int)Step.Done;
 
         void Start()
         {
             settings = FindAnyObjectByType<GameSettings>();
             benches = bench.GetComponent<MallWorkbenches>();
-            step = AreDone ? Step.Done : Step.Parts;
+            door = FindAnyObjectByType<SecretDoor>();
+            gate = FindAnyObjectByType<BackroomsGate>();
+            mood = FindAnyObjectByType<FloorMood>();
+            elevators = FindObjectsByType<Elevator>();
+            food = player.GetComponent<PlayerFood>();
+            food.Finished += OnEaten;
+            // The mall begins anew each time, without your weapon. So the first five missions do too.
+            step = (Step)Mathf.Clamp(PlayerPrefs.GetInt(Saved, 0), 0, (int)Step.Done);
+            if (step <= Step.Fight) step = Step.Parts;
             robots.Broken += OnBroken;
             box.gameObject.SetActive(false);
             Write();
         }
 
-        void OnDestroy() => robots.Broken -= OnBroken;
+        void OnDestroy()
+        {
+            robots.Broken -= OnBroken;
+            food.Finished -= OnEaten;
+        }
+
+        void OnEaten(FoodItem snack)
+        {
+            if (step == Step.Eat) Enter(Step.Floor);
+        }
 
         void OnBroken(Robot robot)
         {
-            if (step != Step.Fight) return;
-            AreDone = true;
-            PlayerPrefs.Save();
-            Enter(Step.Done);
+            if (step == Step.Fight) Enter(Step.Eat);
+            else if (step == Step.Janitor && robot is Janitor) Enter(Step.Server);
         }
 
         void Update()
         {
             bool isActive = step != Step.Done || Time.time < cheerUntil;
             // Not in creative mode, and not on a trip to another world.
-            isActive &= !settings.CreativeOn && compass.Home == null;
+            if (step == Step.Backrooms && gate != null && gate.IsAway) Enter(Step.Done);
+            isActive &= AreOn && !settings.CreativeOn && (compass.Home == null || step == Step.Done);
             bench.PromisesWeapon = isActive && step <= Step.Fuse;
             bool show = isActive && !movement.MouseIsFree;
             if (show != isShown) box.gameObject.SetActive(isShown = show);
@@ -86,8 +115,15 @@ namespace OverclockMall
 
         int Parts => player.Backpack.Items.Count(i => i.CanFuse);
 
+        bool HasCard => player.Backpack.Items.Any(i => i.Id == Card);
+
         void Look()
         {
+            if (step > Step.Fight)
+            {
+                LookAround();
+                return;
+            }
             var now = gear.Worn("weapon") != null ? Step.Fight
                 : player.Backpack.Items.Any(i => gear.SlotOf(i) == "weapon") ? Step.Equip
                 : bench.IsFusing ? Step.Fuse
@@ -97,10 +133,22 @@ namespace OverclockMall
             else if (step == Step.Parts && Time.time >= cheerUntil) Write();
         }
 
+        void LookAround()
+        {
+            if (step == Step.Floor && mood.Floor != 0) Enter(Step.Janitor);
+            else if (step == Step.Janitor && (door == null || door.IsOpen || HasCard)) Enter(Step.Server);
+            else if (step == Step.Server && (door == null || door.IsOpen)) Enter(Step.Backrooms);
+            // The card is gone, for example because you started the game again: the Janitor has another one.
+            else if (step == Step.Server && !HasCard && CardOnFloor() == null && Time.time >= cheerUntil) Enter(Step.Janitor);
+        }
+
+        PartItem CardOnFloor() => parts.Items.FirstOrDefault(p => p != null && p.Item.Id == Card);
+
         void Enter(Step now)
         {
             bool isForward = now > step;
             step = now;
+            if (step == Step.Parts || step > Step.Fight) PlayerPrefs.SetInt(Saved, (int)step);
             if (isForward) (cheerUntil, pop) = (Time.time + CheerSeconds, 1);
             Write();
         }
@@ -116,6 +164,11 @@ namespace OverclockMall
                 Step.Fuse => "Go to the workbench, press [F] and fuse your parts into a weapon",
                 Step.Equip => "Open your backpack with [Tab], click your weapon and press [E]",
                 Step.Fight => "Destroy a robot. Attack with the left mouse button",
+                Step.Eat => "Eating heals you. Pick up some food with [E], then press [H]",
+                Step.Floor => "Take the elevator or the escalators to another floor",
+                Step.Janitor => "Beat the Janitor in the basement. He has a keycard",
+                Step.Server => "Pick up the keycard and open the locked door in the basement",
+                Step.Backrooms => "Take the elevator to the lowest floor and walk through a door to the Backrooms",
                 _ => "Now the whole mall is yours. Good luck!"
             };
             task.text = Keys.Tell(words);
@@ -124,7 +177,18 @@ namespace OverclockMall
 
         // --- The way ---
 
+        // On another floor? Then the star first shows the way to the elevator.
         Vector3? Goal()
+        {
+            var goal = Place();
+            Vector3 me = player.transform.position;
+            if (goal is not { } place || Mathf.Abs(place.y - me.y) < 3.5f || elevators.Length == 0) return goal;
+            return Nearest(elevators.Select(e => Level(e.Place, me.y)), me);
+        }
+
+        static Vector3 Level(Vector3 place, float height) => new(place.x, height, place.z);
+
+        Vector3? Place()
         {
             Vector3 me = player.transform.position;
             switch (step)
@@ -135,6 +199,16 @@ namespace OverclockMall
                     return Nearest(benches != null && benches.Tables.Length > 0 ? benches.Tables : new[] { bench.transform.position }, me);
                 case Step.Fight:
                     return Nearest(robots.Robots.Where(r => r != null && r is not Boss).Select(r => r.transform.position), me);
+                case Step.Eat:
+                    return Nearest(parts.Items.Where(p => p != null && p.Item is FoodItem).Select(p => p.transform.position), me);
+                case Step.Floor:
+                    return Nearest(elevators.Select(e => Level(e.Place, me.y)), me);
+                case Step.Janitor:
+                    return Nearest(robots.Robots.Where(r => r is Janitor).Select(r => r.transform.position), me);
+                case Step.Server:
+                    return !HasCard && CardOnFloor() is { } card ? card.transform.position : door != null ? door.transform.position : null;
+                case Step.Backrooms:
+                    return gate != null ? Nearest(gate.Doors.Select(d => d.position), me) : null;
                 default: return null;
             }
         }

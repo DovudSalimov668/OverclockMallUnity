@@ -46,6 +46,12 @@ namespace OverclockMall
             player.Blocked += OnBlocked;
         }
 
+        // The mall sleeps while you are in another world. There is no field there.
+        void OnDisable()
+        {
+            if (player != null) player.IsSafe = false;
+        }
+
         void OnDestroy()
         {
             if (material != null) Destroy(material);

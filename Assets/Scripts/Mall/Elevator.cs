@@ -32,6 +32,7 @@ namespace OverclockMall
         public int Floors => doors.Length / 2;
         /// <summary>The floor it is at or passing, counted from the lowest one.</summary>
         public int Here => Mathf.Clamp(Mathf.RoundToInt((cabin.position.y - LevelOf(0)) / floorHeight), 0, Floors - 1);
+        public Vector3 Place => cabin.position;
         public bool IsMoving => Mathf.Abs(cabin.position.y - LevelOf(goal)) > 0.001f;
         public bool HasPlayer { get; private set; }
 
