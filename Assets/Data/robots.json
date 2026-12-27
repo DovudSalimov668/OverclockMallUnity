@@ -906,6 +906,14 @@
     },
     "maxRobots": 60
   },
+  "firstFloor": {
+    "without": ["terminator", "runner", "eyedrone"],
+    "mostPerPlace": 2,
+    "farFromStart": 25,
+    "hp": 0.5,
+    "damage": 0.35,
+    "respawn": 3
+  },
   "ai": {
     "reactionSeconds": 0.35,
     "repathSeconds": 0.6,
