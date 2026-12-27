@@ -48,7 +48,7 @@ namespace OverclockMall
             return Lift(color, built > 0.4f && Light(back) > 0.45f ? skin.paper : back);
         }
 
-        static Color Lift(Color color, Color back)
+        internal static Color Lift(Color color, Color back)
         {
             bool isLight = Light(back) > 0.45f; // on a colored button white letters with a dark edge are best
             float alpha = color.a, enough = isLight ? 12 : EnoughContrast; // thin dark letters look paler than they are

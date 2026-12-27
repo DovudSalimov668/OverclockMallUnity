@@ -25,7 +25,8 @@ namespace OverclockMall
             }
         }
 
-        public static string Name => Chosen switch
+
+        public static string NameOf(FrameLimit limit) => limit switch
         {
             FrameLimit.Screen => $"AUTO ({Hertz})", FrameLimit.VSync => "VSYNC", FrameLimit.Sixty => "60", FrameLimit.Hundred20 => "120", _ => "NO LIMIT"
         };

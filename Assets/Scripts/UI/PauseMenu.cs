@@ -25,7 +25,7 @@ namespace OverclockMall
         {
             window.SetActive(false);
             if (GetComponentInParent<AccentPaint>() is { } paint) SkinPicker.AddTo(continueButton.transform.parent, Vector2.one, new(-210, -62), paint);
-            FramePicker.AddTo(continueButton.transform.parent, Vector2.one, new(-507, -62));
+            SettingsPage.AddTo(continueButton.transform.parent, Vector2.one, new(-507, -62));
             if (view != null) // only in the mall: in the Backrooms you could look through the walls
             {
                 var photo = PhotoMode.AddTo(movement, view);

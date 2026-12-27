@@ -4,22 +4,9 @@ using UnityEngine.UI;
 
 namespace OverclockMall
 {
-    /// <summary>The button FRAMES in the pause menu. Every click takes the next choice.</summary>
+    /// <summary>Makes the small dark buttons at the top of the menus.</summary>
     public static class FramePicker
     {
-        public static void AddTo(Transform window, Vector2 anchor, Vector2 position)
-        {
-            Text text = null;
-            void ShowName() => text.text = "FRAMES:  " + FramePace.Name;
-            text = MakeButton(window, anchor, position, 240, () =>
-            {
-                FramePace.Chosen = (FrameLimit)(((int)FramePace.Chosen + 1) % 5);
-                PlayerPrefs.Save();
-                ShowName();
-            });
-            ShowName();
-        }
-
         /// <summary>A dark button. Answers with its text.</summary>
         public static Text MakeButton(Transform window, Vector2 anchor, Vector2 position, float width, Action clicked)
         {

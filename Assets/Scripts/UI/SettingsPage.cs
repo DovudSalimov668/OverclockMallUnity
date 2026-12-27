@@ -1,0 +1,106 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace OverclockMall
+{
+    /// <summary>The page SETTINGS. Every line has a name, two arrows with the choice between them, and an explanation.</summary>
+    public class SettingsPage : MonoBehaviour
+    {
+        const float RowHeight = 54, Width = 1560;
+
+        readonly List<(SettingChoice line, Text words)> rows = new();
+        GameObject page;
+
+        public bool IsOpen => page != null;
+
+        static Color Paper => UiSkin.Now.paper;
+        static Color Ink => AccentPaint.Lift(UiSkin.Now.ink, Paper);
+
+        /// <summary>Adds the button that opens the page.</summary>
+        public static SettingsPage AddTo(Transform parent, Vector2 anchor, Vector2 position)
+        {
+            SettingsPage opener = null;
+            var words = FramePicker.MakeButton(parent, anchor, position, 240, () => opener.Open());
+            words.text = "ALL SETTINGS";
+            return opener = words.transform.parent.gameObject.AddComponent<SettingsPage>();
+        }
+
+        public void Open()
+        {
+            if (page != null) Destroy(page); // the UI style may be another one now
+            rows.Clear();
+            Build();
+            ShowValues();
+        }
+
+        void Build()
+        {
+            var root = GetComponentInParent<Canvas>().rootCanvas.transform;
+            var shade = SkinPicker.Box(root, "Settings Page", Vector2.one / 2, Vector2.zero, Vector2.zero, new Color(Paper.r, Paper.g, Paper.b, 1));
+            (shade.rectTransform.anchorMin, shade.rectTransform.anchorMax, shade.rectTransform.sizeDelta) = (Vector2.zero, Vector2.one, Vector2.zero);
+            page = shade.gameObject;
+            var skin = UiSkin.Now;
+            var font = skin.LoadFont();
+            SkinPicker.Words(page.transform, "VIDEO SETTINGS", Mathf.RoundToInt(50 * (font != null ? skin.fontScale : 1)), Ink, new(0, 460), new(1000, 80), font);
+
+            for (int i = 0; i < VideoSettings.Lines.Length; i++) AddRow(VideoSettings.Lines[i], i);
+            Button(page.transform, "RESET", new(-170, -462), new(300, 60), () => { VideoSettings.Reset(); ShowValues(); });
+            Button(page.transform, "DONE", new(170, -462), new(300, 60), Close);
+        }
+
+        void AddRow(SettingChoice line, int number)
+        {
+            var back = Color.Lerp(Paper, UiSkin.Now.ink, number % 2 == 0 ? 0.07f : 0.02f);
+            var row = SkinPicker.Box(page.transform, line.name, Vector2.one / 2, new(0, 375 - number * (RowHeight + 3)), new(Width, RowHeight), back).transform;
+            Words(row, line.name, 24, new(-545, 0), new(430, 40), TextAnchor.MiddleLeft);
+            Button(row, "<", new(-285, 0), new(60, 44), () => Step(line, -1));
+            rows.Add((line, Words(row, "", 24, new(-85, 0), new(320, 40), TextAnchor.MiddleCenter)));
+            Button(row, ">", new(115, 0), new(60, 44), () => Step(line, 1));
+            Words(row, line.hint, 20, new(465, 0), new(590, 40), TextAnchor.MiddleLeft);
+        }
+
+        void Step(SettingChoice line, int by)
+        {
+            line.Step(by);
+            ShowValues();
+        }
+
+        static Text Words(Transform parent, string words, int size, Vector2 position, Vector2 area, TextAnchor side)
+        {
+            var text = SkinPicker.Words(parent, words, size, Ink, position, area, null);
+            text.alignment = side;
+            return text;
+        }
+
+        static void Button(Transform parent, string words, Vector2 position, Vector2 size, UnityEngine.Events.UnityAction clicked)
+        {
+            var image = SkinPicker.Box(parent, words, Vector2.one / 2, position, size, Accent.Now);
+            image.gameObject.AddComponent<Button>().onClick.AddListener(clicked);
+            var text = SkinPicker.Words(image.transform, words, 28, AccentPaint.Lift(Color.white, Accent.Now), Vector2.zero, size, null);
+            text.fontStyle = FontStyle.Bold;
+        }
+
+        void ShowValues()
+        {
+            foreach (var (line, words) in rows) words.text = line.Words;
+        }
+
+        // The size of the screen only changes at the end of the frame, so look again.
+        void LateUpdate()
+        {
+            if (page != null && Time.frameCount % 20 == 0) ShowValues();
+        }
+
+        void Close()
+        {
+            PlayerPrefs.Save();
+            Destroy(page);
+        }
+
+        void OnDisable()
+        {
+            if (page != null) Close(); // the menu was closed
+        }
+    }
+}

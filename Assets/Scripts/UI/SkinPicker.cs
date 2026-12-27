@@ -108,7 +108,7 @@ namespace OverclockMall
             for (int i = 0; i < marks.Count; i++) marks[i].enabled = i == UiSkin.Chosen;
         }
 
-        static Image Box(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, Color color)
+        internal static Image Box(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, Color color)
         {
             var image = new GameObject(name, typeof(RectTransform)).AddComponent<Image>();
             var area = image.rectTransform;
@@ -119,7 +119,7 @@ namespace OverclockMall
             return image;
         }
 
-        static Text Words(Transform parent, string words, int size, Color color, Vector2 position, Vector2 area, Font font)
+        internal static Text Words(Transform parent, string words, int size, Color color, Vector2 position, Vector2 area, Font font)
         {
             var text = new GameObject("Text", typeof(RectTransform)).AddComponent<Text>();
             text.rectTransform.SetParent(parent, false);

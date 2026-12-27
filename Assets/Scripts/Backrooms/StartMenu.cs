@@ -44,6 +44,7 @@ namespace OverclockMall.Backrooms
 
         readonly Color normal = new(0.15f, 0.15f, 0.17f);
         Page page;
+        SettingsPage settings;
         int mainRow, roomRow, level;
 
         public ModeText[] Modes { get => modes; set => modes = value; }
@@ -58,6 +59,7 @@ namespace OverclockMall.Backrooms
             if (!show) return;
 
             if (window.GetComponentInParent<AccentPaint>(true) is { } paint) SkinPicker.AddTo(window.transform, Vector2.one, new(-200, -70), paint);
+            settings = SettingsPage.AddTo(window.transform, Vector2.one, new(-497, -70));
             for (int i = 0; i < mainRows.Length; i++)
             {
                 int number = i; // a new variable, so that every row remembers its own number
@@ -194,6 +196,7 @@ namespace OverclockMall.Backrooms
 
         void Update()
         {
+            if (settings != null && settings.IsOpen) return; // Enter would start the game behind the page
             var keys = Keyboard.current;
             if (!window.activeSelf || keys == null || wipe.IsBusy) return;
             // Enter would press the button that was clicked last, too.
