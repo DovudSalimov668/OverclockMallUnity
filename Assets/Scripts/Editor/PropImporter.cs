@@ -10,7 +10,7 @@ namespace OverclockMall.EditorTools
     /// </summary>
     public class PropImporter : AssetPostprocessor
     {
-        public const string Folder = "Assets/ThirdParty/PolyHaven/";
+        public const string Folder = "Assets/ThirdParty/PolyHaven/", Surfaces = Folder + "Surfaces";
 
         const string Bunker = "Assets/ThirdParty/Bunker/", Cars = "Assets/ThirdParty/Cars/";
         bool IsOurs => assetPath.StartsWith(Folder) || assetPath.StartsWith(Bunker) || assetPath.StartsWith(Cars);
@@ -32,6 +32,7 @@ namespace OverclockMall.EditorTools
             if (!IsOurs) return;
             var importer = (TextureImporter)assetImporter;
             importer.maxTextureSize = 1024;
+            if (assetPath.StartsWith(Surfaces)) (importer.maxTextureSize, importer.anisoLevel) = (2048, 8); // floors you look at from a low angle
             if (assetPath.Contains("_Normal")) importer.textureType = TextureImporterType.NormalMap;
             else if (assetPath.Contains("_Mask")) importer.sRGBTexture = false;
         }

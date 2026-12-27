@@ -76,6 +76,7 @@ All from [OpenGameArt.org](https://opengameart.org), all marked CC0 (public doma
 | Grass, forest ground, rock (made brighter), snow and lava (Grass001, Ground037, Rock035, Snow006, Lava004) | ambientCG | https://ambientcg.com |
 | Realistic props in the folder PolyHaven | Poly Haven | https://polyhaven.com |
 | 12 more surfaces (Asphalt025C, Bricks097, Concrete034, Concrete047A, CorrugatedSteel007A, PaintedPlaster017, Planks037A, Tiles107, Tiles132A, WoodFloor051, Carpet016, PaintedMetal004) | ambientCG | https://ambientcg.com |
+| 9 Backrooms surfaces (damaged_concrete_floor, metal_grate_rusty, anti_skid_tiles, dirty_carpet, cracked_concrete, rubber_tiles, worn_tile_floor, decrepit_wallpaper, quatrefoil_jacquard_fabric; five of them lightened) | Poly Haven, CC0 | https://polyhaven.com/textures |
 
 The bones of the zombie are named "mixamorig", so its movements probably come from Adobe Mixamo.
 Using them in a game is fine there, but passing on the raw files is not clearly allowed, so `Horror/Zombie` is not in this repository.

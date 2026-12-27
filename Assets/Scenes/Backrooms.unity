@@ -60861,7 +60861,7 @@ MonoBehaviour:
     depth: 13
     open: 0.4
     height: 3
-    floor: {fileID: 2100000, guid: 09ab78a9627f65f43a0e7f787423b748, type: 2}
+    floor: {fileID: 2100000, guid: c56e61c6f5273b442bce1139549634a7, type: 2}
     wall: {fileID: 2100000, guid: 447df66b4c37987479966014918acbbf, type: 2}
     ceiling: {fileID: 2100000, guid: 447df66b4c37987479966014918acbbf, type: 2}
     lampColor: {r: 0.6156863, g: 0.69803923, b: 1, a: 1}
@@ -60885,7 +60885,7 @@ MonoBehaviour:
     depth: 13
     open: 0.6
     height: 4.4
-    floor: {fileID: 2100000, guid: 4f579df1cf99b23428108ae0373d2ff5, type: 2}
+    floor: {fileID: 2100000, guid: 690ff001c5894a04fb8c5fa41c1d7d45, type: 2}
     wall: {fileID: 2100000, guid: 4f579df1cf99b23428108ae0373d2ff5, type: 2}
     ceiling: {fileID: 2100000, guid: 4f579df1cf99b23428108ae0373d2ff5, type: 2}
     lampColor: {r: 0.84705883, g: 1, b: 0.9843137, a: 1}

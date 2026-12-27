@@ -116,7 +116,9 @@ namespace OverclockMall.EditorTools
         // material keeps its own color. "tint" replaces that color when there is one.
         static bool Surface(Material material, string name, float width, float height, string tint = null)
         {
-            Texture2D Load(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{Textures}/{name}_{file}");
+            // Names with a small first letter are the surfaces from Poly Haven.
+            string folder = char.IsLower(name[0]) ? PropImporter.Surfaces : Textures;
+            Texture2D Load(string file) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/{name}_{file}");
             Texture2D color = Load("Color.jpg"), bumps = Load("Normal.jpg"), mask = Load("Mask.png");
 
             material.mainTextureScale = bumps != null ? new Vector2(1 / width, 1 / height) : Vector2.one;
