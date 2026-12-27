@@ -172,3 +172,6 @@ LightingData.asset     binary
 
 # The combined meshes of the mall are too large for plain Git
 /Assets/Scenes/MallMeshes.asset lfs
+
+# The campus: packed meshes
+*.bytes                 lfs

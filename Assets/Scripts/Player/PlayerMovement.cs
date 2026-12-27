@@ -42,6 +42,8 @@ namespace OverclockMall
         bool mouseIsFree;
 
         public Transform Eyes => eyes;
+        /// <summary>Crouching, crawling, sitting and so on.</summary>
+        public PlayerStance Stance { get; private set; }
         /// <summary>At the eyes too, but looks exactly at what the cross is on. In first person that is the same.</summary>
         public Transform Aim { get; private set; }
 
@@ -94,6 +96,8 @@ namespace OverclockMall
         {
             body = GetComponent<CharacterController>();
             eyeHeight = eyes.localPosition.y;
+            Stance = TryGetComponent<PlayerStance>(out var old) ? old : gameObject.AddComponent<PlayerStance>();
+            if (!TryGetComponent<CarDriver>(out _)) gameObject.AddComponent<CarDriver>();
             Aim = new GameObject("Aim").transform;
             Aim.SetParent(eyes, false);
             weapon = GetComponent<PlayerWeapon>();
@@ -117,6 +121,9 @@ namespace OverclockMall
             if (IsFrozen) return;
             if (Cursor.lockState == CursorLockMode.Locked) Look(look.ReadValue<Vector2>() * (mouseSensitivity * SensitivityFactor));
             UpdateFlying();
+            Stance.Think(move.ReadValue<Vector2>(), body.isGrounded, jump.WasPressedThisFrame(), sprint.IsPressed(), Time.deltaTime * Hurry);
+            if (lying == 0) eyes.localPosition = Vector3.up * (eyeHeight - Stance.EyeDrop);
+            if (Stance.Now is OverclockMall.Stance.Sit or OverclockMall.Stance.Drive) return; // the seat holds you
             if (IsFlying) Fly(Time.deltaTime * Hurry);
             else Move(Time.deltaTime * Hurry);
         }
@@ -176,7 +183,7 @@ namespace OverclockMall
         {
             if (IsFrozen == false && lying == 0) return;
             lying = Mathf.MoveTowards(lying, IsFrozen ? 1 : 0, Time.deltaTime * 2.5f);
-            eyes.localPosition = Vector3.up * Mathf.Lerp(eyeHeight, 0.35f, lying);
+            eyes.localPosition = Vector3.up * Mathf.Lerp(eyeHeight - Stance.EyeDrop, 0.35f, lying);
             eyes.localRotation = Quaternion.Euler(pitch, 0, lying * 55);
         }
 
@@ -193,17 +200,18 @@ namespace OverclockMall
             // ClampMagnitude: without it, W+D together would be 1.41 times faster than W alone.
             Vector2 input = IsTyping ? Vector2.zero : Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1);
             bool grounded = body.isGrounded;
-            float speed = (sprint.IsPressed() && input.y > 0.1f ? sprintSpeed * SprintFactor : walkSpeed) * SpeedFactor * GearFactor * BoostFactor * FoodFactor;
+            float speed = (sprint.IsPressed() && input.y > 0.1f ? sprintSpeed * SprintFactor : walkSpeed) * SpeedFactor * GearFactor * BoostFactor * FoodFactor * Stance.SpeedFactor;
             Vector3 target = (transform.right * input.x + transform.forward * input.y) * speed;
 
             Roll(ref target, input, grounded, deltaTime);
+            if (Stance.SlideVelocity is { } slide) target = slide;
             float vertical = velocity.y;
             velocity.y = 0;
-            if (IsRolling) velocity = target;
+            if (IsRolling || Stance.SlideVelocity != null) velocity = target;
             float acceleration = grounded ? groundAcceleration * Grip : airAcceleration;
             velocity = Vector3.MoveTowards(velocity, target, acceleration * deltaTime);
 
-            if (grounded && jump.IsPressed() && !IsTyping) vertical = jumpSpeed;
+            if (grounded && jump.IsPressed() && !IsTyping && Stance.Now is (OverclockMall.Stance.Stand or OverclockMall.Stance.Slide)) vertical = jumpSpeed;
             else if (grounded) vertical = -StickToGround;
             if (bounce > 0) (vertical, bounce) = (bounce, 0);
             float newVertical = Mathf.Max(vertical - gravity * GravityFactor * deltaTime, -MaxFallSpeed);
@@ -229,7 +237,7 @@ namespace OverclockMall
                 if (rolling <= 0) rollWait = RollBreak;
                 return;
             }
-            if (!grounded || rollWait > 0 || !crouch.WasPressedThisFrame() || input.sqrMagnitude < 0.05f || mouseIsFree) return;
+            if (!grounded || rollWait > 0 || Stance.Now != OverclockMall.Stance.Stand || !crouch.WasPressedThisFrame() || input.sqrMagnitude < 0.05f || mouseIsFree) return;
             rolling = RollSeconds;
             rollWay = (transform.right * input.x + transform.forward * input.y).normalized;
             Rolled?.Invoke(rollWay);

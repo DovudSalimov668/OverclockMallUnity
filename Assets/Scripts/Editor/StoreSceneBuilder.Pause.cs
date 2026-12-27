@@ -40,7 +40,7 @@ namespace OverclockMall.EditorTools
             Caption(window, "GAME", new(LeftSide, 16));
             MakeSwitch(menu, "robotsButton", window, "Robots", "Robots", "Robots attack", -40);
             MakeSwitch(menu, "creativeButton", window, "Creative", "Creative", "Creative mode", -104);
-            MakeSwitch(menu, "viewButton", window, "View Switch", "Person", "See yourself from behind", -168);
+            MakeSwitch(menu, "viewButton", window, "View Switch", "Person", "Camera", -168);
             Set(menu, "continueButton", MakeButton(window, "Continue", "CONTINUE  [Esc]", 28, "#1f86c9", new(LeftSide, -248), new(540, 64), "Play"));
             Set(menu, "menuButton", MakeButton(window, "Menu", "MAIN MENU", 22, "#46536f", new(LeftSide - 138, -316), new(264, 48), "Skull"));
             Set(menu, "quitButton", MakeButton(window, "Quit", "QUIT GAME", 22, "#46536f", new(LeftSide + 138, -316), new(264, 48), "Quit"));
@@ -52,12 +52,12 @@ namespace OverclockMall.EditorTools
             {
                 ("W A S D", "Walk"), ("Shift", "Run"), ("Space", "Jump, or fly with a hover pack"), ("Mouse", "Look, left button attacks"),
                 ("E", "Pick up"), ("F", "Use a workbench"), ("Tab", "Backpack and equipment"), ("G", "Use your gadget"), ("R", "Cool your weapon"),
-                ("H", "Eat what helps now"), ("C", "Roll while you walk"), ("X", "Sandevistan: slow time"), ("V", "Change the view"), ("B", "All items (creative mode)"), ("1 - 9", "Quick slots (creative mode)"), ("F3", "Show the FPS")
+                ("H", "Eat what helps now"), ("C", "Roll while you walk"), ("Ctrl", "Crouch, or slide while you run"), ("Z", "Crawl"), ("J   L", "Sit, lie down"), ("N   K", "Kneel, dance"), ("X", "Sandevistan: slow time"), ("V", "Next camera (10 views)"), ("B", "All items (creative mode)"), ("1 - 9", "Quick slots (creative mode)"), ("F3", "Show the FPS")
             };
             for (int i = 0; i < keys.Length; i++)
             {
-                float y = 220 - i * 36.5f;
-                if (i % 2 == 0) Picture(window, "Row", UiPictures.Round, Faded("#ffffff", 0.08f), new(RightSide, y), new(560, 38));
+                float y = 224 - i * 30.5f;
+                if (i % 2 == 0) Picture(window, "Row", UiPictures.Round, Faded("#ffffff", 0.08f), new(RightSide, y), new(560, 31));
                 KeyCap(window, keys[i].Item1, new(RightSide - 210, y), 116);
                 Label(window, "Key Text", keys[i].Item2, 21, Bright, Vector2.one / 2, new(RightSide + 70, y), new(400, 36)).alignment = TextAnchor.MiddleLeft;
             }

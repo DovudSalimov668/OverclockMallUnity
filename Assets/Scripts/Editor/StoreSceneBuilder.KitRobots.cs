@@ -16,7 +16,7 @@ namespace OverclockMall.EditorTools
             KitRobot("crawler", "Enemy_QuadShell", "MI_Enemies", runSpeed: 3, walkPace: 1.6f, runPace: 4.5f),
             KitRobot("walker", "Enemy_Trilobite", "MI_Enemies_Large", runSpeed: 2.4f, walkPace: 1.5f, runPace: 3.6f),
             WardenLook()
-        };
+        }.Concat(PeopleLooks()).ToArray();
 
         static AnimatedModel KitRobot(string kind, string file, string material, float runSpeed = 99, float walkPace = 1, float runPace = 1)
         {

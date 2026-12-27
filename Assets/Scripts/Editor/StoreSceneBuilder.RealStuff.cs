@@ -27,6 +27,7 @@ namespace OverclockMall.EditorTools
             }
             HideCuriosities();
             FurnishParking();
+            MallCars();
             FurnishWarehouse();
         }
 

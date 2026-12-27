@@ -22,7 +22,7 @@ namespace OverclockMall.Backrooms
 
         // What the camera looks at: the height, how far away, and how far right of the middle the character stands.
         static readonly (float height, float distance, float side)
-            home = (0.88f, 4.6f, 0.085f), whole = (0.88f, 4.5f, -0.1f), head = (1.66f, 1.75f, -0.1f), chest = (1.28f, 2.6f, -0.1f), legs = (0.72f, 2.7f, -0.1f), feet = (0.3f, 2.1f, -0.1f);
+            home = (0.88f, 4.6f, 0.085f), whole = (0.88f, 4.5f, 0.005f), head = (1.66f, 1.75f, 0.02f), chest = (1.28f, 2.6f, 0.01f), legs = (0.72f, 2.7f, 0.01f), feet = (0.3f, 2.1f, 0.02f);
         // The blade hangs beside the leg, the tip a little to the front.
         static readonly Vector3 Grip = new(-0.12f, 0.03f, 0), BladeWay = new(0.62f, -0.72f, 0.32f);
 

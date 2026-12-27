@@ -40,6 +40,7 @@ namespace OverclockMall
                 look = meshes[kind] = kind switch
                 {
                     "drone" or "eyedrone" => (DroneBody(), DroneEyes(), DroneRotor()),
+                    _ when Human.Is(kind) => (DecoyBody(), Beacon(), null),
                     "terminator" => (DecoyBody(), Beacon(), null), // only without the downloaded model
                     "mech" or "walker" or "warden" => (MechBody(), MechEyes(), null),
                     "janitor" => (JanitorBody(), MechEyes(), null),
@@ -85,7 +86,7 @@ namespace OverclockMall
             var model = Object.Instantiate(look.model, holder);
             model.AddComponent<RobotLook>().Setup(look, (float)def.height);
             // The Terminator has eyes of its own.
-            if (System.Array.Exists(model.GetComponentsInChildren<MeshRenderer>(), r => r.name == "Eyes")) return robot;
+            if (Human.Is(look.kind) || System.Array.Exists(model.GetComponentsInChildren<MeshRenderer>(), r => r.name == "Eyes")) return robot;
             if (look.hasLights)
             {
                 if (def.flyHeight > 0) robot.AddComponent<RobotSway>().Setup(true);

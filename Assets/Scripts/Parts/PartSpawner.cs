@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -52,6 +53,20 @@ namespace OverclockMall
                 Spawn(data.Catalog.Roll(random), free[index].position);
                 free.RemoveAt(index);
             }
+        }
+
+        /// <summary>More places for parts, for example in another scene.</summary>
+        public void AddPlaces(Transform more)
+        {
+            foreach (Transform spot in more)
+                if (random.NextDouble() < data.Loot.FillRatio) Fill(spot);
+        }
+
+        /// <summary>These places go away, and what still lies there too.</summary>
+        public void ForgetPlaces(Transform gone)
+        {
+            foreach (var item in places.Where(p => p.Value.IsChildOf(gone)).Select(p => p.Key).ToList()) Remove(item);
+            empty.RemoveAll(e => e.place.IsChildOf(gone));
         }
 
         // The name of a place says which kind of shop it belongs to.

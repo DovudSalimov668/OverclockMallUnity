@@ -95,6 +95,9 @@ namespace OverclockMall
         [Preserve] public class Drops { public int[] count, tier; public string[] zones; public double chance; public double? quantumChance; }
 
         public string name;
+        /// <summary>For humans: what they hold (a shape like "pistol"), and how much health they give back to friends.</summary>
+        public string weapon;
+        public double heal;
         public double hp, armor, radius, height, walkSpeed, chaseSpeed, sight, fov = 360, hearing, leash, patrolRadius, respawnSeconds,
             flyHeight, keepAway, alertRadius, width; // "width" for robots that are much wider than the space they need to walk
         public Attack attack;

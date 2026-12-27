@@ -61,6 +61,7 @@ namespace OverclockMall.EditorTools
             BuildMood(Camera.main);
             PaintSky();
             BuildGate();
+            BuildCampusGate();
             SetUpWorlds(Object.FindAnyObjectByType<PlayerMovement>(), Object.FindAnyObjectByType<Hud>());
             TellDoors(Camera.main.transform);
             Camera.main.gameObject.AddComponent<MallView>();
