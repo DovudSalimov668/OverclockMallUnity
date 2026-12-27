@@ -26,6 +26,7 @@ namespace OverclockMall.Backrooms
         int index, done, tries;
         float timeLeft = -1, played, looseUntil;
         int tapesFound;
+        LevelLook now;
         bool isBusy = true, isLate;
 
         public LevelLook[] Levels { get => levels; set => levels = value; }
@@ -78,16 +79,21 @@ namespace OverclockMall.Backrooms
 
         public void Begin(GameMode newMode, int level)
         {
-            (mode, index, done, tries, played) = (newMode, Mathf.Clamp(level, 0, levels.Length - 1), 0, 1, 0);
+            mode = newMode; // first: it decides how deep you can go
+            (index, done, tries, played) = (Mathf.Clamp(level, 0, Deepest), 0, 1, 0);
             isLate = false;
             player.BatteryUse = mode == GameMode.Blackout ? 2 : 1;
             StartLevel();
         }
 
+        // The story and its two harder versions end after the ten levels. All others go on into the random ones.
+        int Deepest => mode is GameMode.Escape or GameMode.Blackout or GameMode.TimeAttack ? levels.Length - 1 : RandomLevels.Last;
+
         void StartLevel()
         {
-            var look = levels[index];
             ClearMonsters();
+            RandomLevels.Forget(now);
+            var look = now = index < levels.Length ? levels[index] : RandomLevels.Make(index);
             maker.Build(look, System.Environment.TickCount);
             lights.StayOut = mode == GameMode.Blackout;
             if (lights.StayOut) RenderSettings.ambientLight *= 0.12f;
@@ -127,7 +133,7 @@ namespace OverclockMall.Backrooms
         {
             GameMode.Endless => $"ENDLESS\nDEPTH {done + 1}   BEST {GameChoice.Best(GameMode.Endless)}",
             GameMode.Blackout => $"BLACKOUT\nTAPE {tries}",
-            GameMode.Visit => "THE BACKROOMS\nLEVEL " + levels[index].number,
+            GameMode.Visit => "THE BACKROOMS\nLEVEL " + now.number,
             GameMode.TimeAttack => "TIME ATTACK",
             GameMode.Explore => "EXPLORE\nNOTHING IS HERE",
             _ => $"STORY\nCHAPTER {index + 1} OF {levels.Length}"
@@ -225,9 +231,9 @@ namespace OverclockMall.Backrooms
             if (mode == GameMode.Endless)
             {
                 GameChoice.Score(mode, done);
-                index = Random.Range(0, levels.Length);
+                index = Random.Range(0, Deepest + 1);
             }
-            else if (++index == levels.Length)
+            else if (++index > Deepest)
             {
                 if (mode == GameMode.Visit)
                 {
@@ -303,7 +309,7 @@ namespace OverclockMall.Backrooms
             sound.SetFear(0, false);
             yield return new WaitForSeconds(0.7f);
 
-            var look = levels[index];
+            var look = now;
             var here = maker.Maze.CellAt(player.transform.position);
             var bed = look.isChase ? here : maker.FreeCells[Random.Range(0, maker.FreeCells.Count)];
             var far = new List<Vector2Int>(maker.Maze.Cells());
