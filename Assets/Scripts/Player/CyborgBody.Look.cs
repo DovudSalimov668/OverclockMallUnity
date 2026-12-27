@@ -16,13 +16,14 @@ namespace OverclockMall
         static readonly float[] ClothMeters = { 0.12f, 0.2f, 0.07f, 0.3f, 0.35f, 0.3f };
 
         readonly List<Material> own = new(); // copies, so your colors don't change the files
+        readonly Dictionary<Material, float> usualShine = new();
         Material skinPaint, hairPaint;
         Quaternion[] samples;
         BodyCutter cutter;
         Mesh coat, machineMesh;
         SkinnedMeshRenderer machinePiece;
         List<Hem> hems;
-        (int metal, int glow, int gear, int jacket) built = (-1, -1, -1, -1);
+        (Color metal, Color glow, int gear, CharacterLook.Choice jacket) built;
 
         Material Copy(Material original)
         {
@@ -57,9 +58,10 @@ namespace OverclockMall
         /// <summary>Puts on what is chosen in CharacterLook. Fast enough to call at every click.</summary>
         public void ApplyLook()
         {
-            Dress(jacket, CharacterLook.Now(LookPart.Jacket));
-            Dress(trousers, CharacterLook.Now(LookPart.Trousers));
-            Dress(boots, CharacterLook.Now(LookPart.Boots));
+            ReadSizes();
+            Dress(jacket, LookPart.Jacket);
+            Dress(trousers, LookPart.Trousers);
+            Dress(boots, LookPart.Boots);
             plate.color = CharacterLook.Now(LookPart.Metal).color;
             hairPaint.color = CharacterLook.Now(LookPart.HairColor).color;
             skinPaint.color = CharacterLook.Now(LookPart.Skin).color;
@@ -67,8 +69,8 @@ namespace OverclockMall
             for (int i = 0; i < hairs.Length; i++) hairs[i].SetActive(i == CharacterLook.Chosen(LookPart.Hair));
             if (beard != null) beard.SetActive(CharacterLook.Chosen(LookPart.Beard) == 1);
 
-            var wanted = (CharacterLook.Chosen(LookPart.Metal), CharacterLook.Chosen(LookPart.Glow), CharacterLook.Chosen(LookPart.HeadGear), CharacterLook.Chosen(LookPart.Jacket));
-            if (wanted == built) return;
+            var wanted = (CharacterLook.Now(LookPart.Metal).color, CharacterLook.Now(LookPart.Glow).color, CharacterLook.Chosen(LookPart.HeadGear), CharacterLook.Now(LookPart.Jacket));
+            if (machineMesh != null && wanted.Equals(built)) return;
             built = wanted;
             var parts = new CyborgParts(cutter, coat, hems, CharacterLook.Now(LookPart.Jacket), CharacterLook.Now(LookPart.Metal).color, CharacterLook.Now(LookPart.Glow).color);
             var mesh = parts.Build(CharacterLook.Now(LookPart.HeadGear).name);
@@ -82,11 +84,15 @@ namespace OverclockMall
             machineMesh = mesh;
         }
 
-        void Dress(Material material, CharacterLook.Choice choice)
+        void Dress(Material material, LookPart part)
         {
+            var choice = CharacterLook.Now(part);
+            if (!usualShine.ContainsKey(material)) usualShine[material] = material.GetFloat("_Smoothness");
             int cloth = (int)choice.cloth;
             material.color = choice.color;
             material.SetFloat("_Metallic", choice.metal);
+            // The picture of the cloth knows where it shines. Only your own mixture makes it more or less.
+            material.SetFloat("_Smoothness", CharacterLook.IsMixed(part) ? choice.shine : usualShine[material]);
             if (cloth >= clothColors.Length || clothColors[cloth] == null) return;
             material.mainTexture = clothColors[cloth];
             material.mainTextureScale = Vector2.one / ClothMeters[cloth];

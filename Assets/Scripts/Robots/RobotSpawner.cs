@@ -28,6 +28,9 @@ namespace OverclockMall
         RobotModels models;
         Transform decoy;
         bool isOn = true;
+        WalkMap homeMap; // only while you are away on a visit
+        HashSet<Robot> stayedHome;
+        UnityEngine.SceneManagement.Scene here;
         float nextNap;
 
         public GameData Data => data;
@@ -77,6 +80,7 @@ namespace OverclockMall
         IEnumerator Start()
         {
             while (!map.IsReady) yield return null;
+            here = gameObject.scene;
             weapon.Noise += (place, range) => { if (isOn) foreach (var robot in robots) robot.Hear(place, range); };
             int group = 0;
             foreach (var post in GetComponentsInChildren<RobotPost>())
@@ -92,7 +96,7 @@ namespace OverclockMall
             for (int i = waiting.Count - 1; i >= 0; i--)
             {
                 var (post, group, at) = waiting[i];
-                if (Time.time < at || (post.transform.position - player.transform.position).magnitude < SafeDistance) continue;
+                if (post.gameObject.scene != here || Time.time < at || (post.transform.position - player.transform.position).magnitude < SafeDistance) continue;
                 waiting.RemoveAt(i);
                 Spawn(post, group);
             }
@@ -112,6 +116,36 @@ namespace OverclockMall
                 bool awake = robot.IsAngry || Mathf.Abs(way.y) < 6 && way.sqrMagnitude < AwakeDistance * AwakeDistance;
                 if (robot.gameObject.activeSelf != awake) robot.gameObject.SetActive(awake);
             }
+        }
+
+        /// <summary>You went to another place. The robots at home sleep, and the ones that live there wake up.</summary>
+        public IEnumerator Visit(WalkMap there)
+        {
+            foreach (var robot in robots) robot.CalmDown();
+            stayedHome = new HashSet<Robot>(robots);
+            (homeMap, map, here) = (map, there, there.gameObject.scene);
+            while (there != null && !there.IsReady) yield return null;
+            if (there == null) yield break; // you left again already
+            int group = 1000;
+            foreach (var post in there.GetComponentsInChildren<RobotPost>())
+            {
+                for (int i = 0; i < post.count; i++) Spawn(post, group);
+                group++;
+            }
+        }
+
+        public void EndVisit()
+        {
+            if (stayedHome == null) return;
+            foreach (var robot in robots.Where(r => !stayedHome.Contains(r)).ToList())
+            {
+                posts.Remove(robot);
+                robots.Remove(robot);
+                models.Forget(robot);
+                Destroy(robot.gameObject);
+            }
+            waiting.RemoveAll(w => w.post.gameObject.scene != gameObject.scene);
+            (map, homeMap, stayedHome, here) = (homeMap, null, null, gameObject.scene);
         }
 
         void Spawn(RobotPost post, int group)
@@ -153,6 +187,7 @@ namespace OverclockMall
                 "terminator" => typeof(Terminator),
                 "mech" => typeof(Mech),
                 "janitor" => typeof(Janitor),
+                _ when Human.Is(kind) => typeof(Human),
                 _ => typeof(Robot)
             });
             robot.Setup(this, def, group);

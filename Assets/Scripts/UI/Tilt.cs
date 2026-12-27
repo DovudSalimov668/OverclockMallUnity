@@ -52,6 +52,10 @@ namespace OverclockMall
             Show();
         }
 
-        void Show() => transform.localRotation = Quaternion.Euler(rest) * Quaternion.Euler(now.y * strength * 0.7f, -now.x * strength, roll);
+        void Show()
+        {
+            float wild = UiSkin.Now.isWild ? 1 : 0.2f; // most styles have straight windows
+            transform.localRotation = Quaternion.Euler(rest * (wild < 1 ? 0 : 1)) * Quaternion.Euler(now.y * strength * 0.7f * wild, -now.x * strength * wild, roll);
+        }
     }
 }

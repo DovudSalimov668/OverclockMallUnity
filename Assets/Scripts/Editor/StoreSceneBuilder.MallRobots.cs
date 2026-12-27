@@ -58,6 +58,8 @@ namespace OverclockMall.EditorTools
                 Post(spawner, "terminator", 1, new(-65, -plan.floorHeight, -24), 90);
             }
 
+            PeoplePosts(spawner);
+
             // The boss waits behind the lockers of "Maintenance".
             var lair = plan.areas.First(a => a.kind == "lair");
             Post(spawner, "janitor", 1, lair.Center(-plan.floorHeight), 0);

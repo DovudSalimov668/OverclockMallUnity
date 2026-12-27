@@ -13,11 +13,13 @@ namespace OverclockMall
         [SerializeField] GameObject cross, backpackChip;
 
         CharacterController body;
+        ThirdPerson third;
         float jump, shown = -1;
 
         void Start()
         {
             body = movement.GetComponent<CharacterController>();
+            third = movement.GetComponent<ThirdPerson>();
             weapon.Fired += _ => jump = Mathf.Min(MostSpread, jump + ShotJump);
         }
 
@@ -29,7 +31,9 @@ namespace OverclockMall
 
         void Update()
         {
-            if (cross.activeSelf == movement.MouseIsFree) SetVisible(!movement.MouseIsFree);
+            if (backpackChip.activeSelf == movement.MouseIsFree) SetVisible(!movement.MouseIsFree);
+            bool isUseful = !movement.MouseIsFree && (third == null || third.HasCross);
+            if (cross.activeSelf != isUseful) cross.SetActive(isUseful);
             jump = Mathf.MoveTowards(jump, 0, Time.deltaTime * (20 + jump * 6));
             float spread = Calm + jump + Mathf.Min(8, body.velocity.magnitude * 0.9f);
             if (Mathf.Abs(spread - shown) < 0.2f) return;

@@ -78,7 +78,7 @@ namespace OverclockMall
             if (third.IsBehind)
             {
                 // From behind the place belongs to ThirdPerson; only the shaking is added.
-                view.transform.localRotation = Quaternion.Euler(turn.now * 0.5f);
+                view.transform.localRotation = third.BaseTurn * Quaternion.Euler(turn.now * 0.5f);
                 return;
             }
             float flat = new Vector2(speed.x, speed.z).magnitude;

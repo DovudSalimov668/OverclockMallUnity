@@ -11,7 +11,8 @@ namespace OverclockMall.EditorTools
         {
             "Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Jump_Loop", "Death01",
             "Pistol_Idle_Loop", "Pistol_Shoot", "Sword_Idle", "Sword_Attack", "Punch_Cross",
-            "Jump_Start", "Jump_Land", "Roll", "Hit_Chest", "Hit_Head", "PickUp_Table", "Pistol_Reload", "Spell_Simple_Shoot", "Interact", "Punch_Jab"
+            "Jump_Start", "Jump_Land", "Roll", "Hit_Chest", "Hit_Head", "PickUp_Table", "Pistol_Reload", "Spell_Simple_Shoot", "Interact", "Punch_Jab",
+            "Crouch_Idle_Loop", "Crouch_Fwd_Loop", "Swim_Fwd_Loop", "Sitting_Idle_Loop", "Driving_Loop", "Fixing_Kneeling", "Dance_Loop"
         };
 
         static GameObject BuildCyborg(Transform player)

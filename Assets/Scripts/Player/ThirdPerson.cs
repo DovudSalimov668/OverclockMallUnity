@@ -34,33 +34,36 @@ namespace OverclockMall
         Health health;
         float distance; // 0 = in your eyes, 1 = all the way back
         bool isBehind, wasGrounded = true;
-        float fell, lastYaw;
+        float fell, lastYaw, poseHeight;
         Quaternion rollTurn = Quaternion.identity;
 
         public bool IsBehind
         {
             get => isBehind;
-            set
+            set => View = value ? LastView : CameraView.Eyes;
+        }
+
+        void Switch(bool value)
+        {
+            isBehind = value;
+            BaseTurn = Quaternion.identity;
+            PlayerPrefs.SetInt("thirdPerson", value ? 1 : 0);
+            if (body != null)
             {
-                isBehind = value;
-                PlayerPrefs.SetInt("thirdPerson", value ? 1 : 0);
-                if (body != null)
-                {
-                    body.SetActive(value || cyborg != null);
-                    body.transform.SetLocalPositionAndRotation(Vector3.zero, HomeTurn);
-                }
-                if (cyborg != null)
-                {
-                    cyborg.ShowOnlyArms(!value);
-                    cyborg.Straighten();
-                }
-                bodyWeapon.gameObject.SetActive(value);
-                hand.GetComponent<MeshRenderer>().enabled = !value;
-                if (value) return;
-                camera.transform.localPosition = Vector3.zero;
-                movement.Aim.localRotation = Quaternion.identity;
-                distance = 0;
+                body.SetActive(value || cyborg != null);
+                body.transform.SetLocalPositionAndRotation(Vector3.zero, HomeTurn);
             }
+            if (cyborg != null)
+            {
+                cyborg.ShowOnlyArms(!value);
+                cyborg.Straighten();
+            }
+            bodyWeapon.gameObject.SetActive(value);
+            hand.GetComponent<MeshRenderer>().enabled = !value;
+            if (value) return;
+            camera.transform.localPosition = Vector3.zero;
+            movement.Aim.localRotation = Quaternion.identity;
+            distance = 0;
         }
 
         void Start()
@@ -110,13 +113,14 @@ namespace OverclockMall
         {
             if (Time.timeScale == 0) return;
             if (cyborg != null) cyborg.Hurry = movement.Hurry;
-            if (switchKey.WasPressedThisFrame() && !movement.MouseIsFree) IsBehind = !isBehind;
+            if (switchKey.WasPressedThisFrame() && !movement.MouseIsFree) NextView(Keyboard.current?.shiftKey.isPressed == true ? -1 : 1);
             if (!isBehind)
             {
                 ShowArms();
                 return;
             }
-            MoveCamera();
+            if (HasCross) MoveCamera();
+            else MoveFreeCamera();
             Animate();
             HoldWeapon();
         }
@@ -124,21 +128,21 @@ namespace OverclockMall
         void MoveCamera()
         {
             Transform eyes = movement.Eyes;
-            Vector3 way = eyes.TransformVector(Shoulder);
+            Vector3 shoulder = ShoulderOf, way = eyes.TransformVector(shoulder);
             float free = 1;
             if (Physics.SphereCast(eyes.position, CameraRadius, way, out var wall, way.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 && wall.collider != controller) free = wall.distance / way.magnitude;
             // Back at once when a wall comes, but slowly away again.
             distance = Mathf.Min(free, Mathf.MoveTowards(distance, 1, Time.deltaTime * 3));
-            camera.transform.localPosition = Shoulder * distance;
+            camera.transform.localPosition = shoulder * distance;
 
             // The cross belongs to the camera. So first find what it points at, then let the eyes look there.
-            Vector3 from = camera.transform.position + eyes.forward * (-Shoulder.z * distance + 0.4f);
+            Vector3 from = camera.transform.position + eyes.forward * (-shoulder.z * distance + 0.4f);
             Vector3 goal = Physics.Raycast(from, eyes.forward, out var seen, FarAway, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 ? seen.point : from + eyes.forward * FarAway;
             movement.Aim.rotation = Quaternion.LookRotation(goal - eyes.position);
             // Pressed against a wall, the camera is inside your head: then you'd only see the inside of it.
-            if (body != null && body.activeSelf != distance > 0.25f) body.SetActive(distance > 0.25f);
+            if (body != null && body.activeSelf != ShowsBody(0.25f)) body.SetActive(ShowsBody(0.25f));
         }
 
         void Animate()
@@ -147,6 +151,19 @@ namespace OverclockMall
             Vector3 speed = controller.velocity / movement.Hurry;
             float flat = new Vector2(speed.x, speed.z).magnitude;
             bool isBackward = Vector3.Dot(speed, transform.forward) < -0.1f;
+            var stance = movement.Stance;
+            float lift = 0;
+            if (stance.Now != Stance.Stand && !health.IsDead && !movement.IsRolling)
+            {
+                lift = cyborg.Show(stance.Now, isBackward ? -flat : flat, stance.SeatHeight);
+                poseHeight = Mathf.MoveTowards(poseHeight, lift, Time.deltaTime * 3);
+                body.transform.SetLocalPositionAndRotation(Vector3.up * poseHeight, HomeTurn);
+                if (Vehicle != null) body.transform.rotation = Vehicle.transform.rotation * HomeTurn;
+                cyborg.Straighten();
+                return;
+            }
+            poseHeight = Mathf.MoveTowards(poseHeight, 0, Time.deltaTime * 3);
+            body.transform.localPosition = Vector3.up * poseHeight;
             bool grounded = controller.isGrounded;
             if (wasGrounded && !grounded && speed.y > 2) cyborg.Play("Jump_Start", 0.4f, 0.3f);
             if (!wasGrounded && grounded && fell > 5 && flat < 3) cyborg.Play("Jump_Land", 0.5f, 0.15f);

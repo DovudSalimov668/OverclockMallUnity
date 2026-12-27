@@ -21,6 +21,7 @@ namespace OverclockMall
         void Awake()
         {
             window.SetActive(false);
+            if (GetComponentInParent<AccentPaint>() is { } paint) SkinPicker.AddTo(continueButton.transform.parent, Vector2.one, new(-210, -62), paint);
             continueButton.onClick.AddListener(() => SetOpen(false));
             quitButton.onClick.AddListener(Quit);
             menuButton.onClick.AddListener(ToMenu);
@@ -38,7 +39,7 @@ namespace OverclockMall
             });
             viewButton.onClick.AddListener(() =>
             {
-                view.IsBehind = !view.IsBehind;
+                view.View = (CameraView)(((int)view.View + 1) % 10);
                 ShowNumbers();
             });
         }
@@ -83,6 +84,7 @@ namespace OverclockMall
             ShowSwitch(robotsButton, settings.RobotsOn);
             ShowSwitch(creativeButton, settings.CreativeOn);
             ShowSwitch(viewButton, view.IsBehind);
+            viewButton.GetComponentInChildren<Text>().text = view.View.ToString().ToUpper();
         }
 
         static void ShowSwitch(Button button, bool on)

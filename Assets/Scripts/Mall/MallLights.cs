@@ -31,6 +31,8 @@ namespace OverclockMall
         int[] order;
 
         public Lamp[] Lamps { get => lamps; set => lamps = value; }
+        /// <summary>The lights follow these eyes.</summary>
+        public Transform Eyes { set => eyes = value; }
 
         void Awake()
         {

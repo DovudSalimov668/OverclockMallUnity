@@ -45,6 +45,16 @@ namespace OverclockMall
                 shapes[shape.name] = shape;
         }
 
+        /// <summary>A weapon that is no item, for people who only carry it.</summary>
+        public Mesh GetWeapon(string shape)
+        {
+            string key = "carried " + shape;
+            if (meshes.TryGetValue(key, out var mesh)) return mesh;
+            var sketch = new MeshSketch();
+            DetailedModels.Find(shape)?.Invoke(new ModelKit(sketch, new Color(0.13f, 0.14f, 0.16f), new Color(1, 0.55f, 0.15f)));
+            return meshes[key] = sketch.Build(key);
+        }
+
         public Mesh GetMesh(Item item)
         {
             var model = item.Model;

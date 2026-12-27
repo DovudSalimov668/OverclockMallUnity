@@ -178,7 +178,7 @@ namespace OverclockMall.EditorTools
         static void AddToBuild()
         {
             // The game starts with the first scene: the start menu. The small store is only for quick tests in the Editor.
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(BackroomsScenePath, true), new EditorBuildSettingsScene(MallScenePath, true), new EditorBuildSettingsScene(ScenePath, false) };
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(BackroomsScenePath, true), new EditorBuildSettingsScene(MallScenePath, true), new EditorBuildSettingsScene(CampusScenePath, true), new EditorBuildSettingsScene(ScenePath, false) };
         }
     }
 }

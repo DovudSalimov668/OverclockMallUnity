@@ -1,7 +1,8 @@
 # Credits
 
-All files in `Assets/ThirdParty`, except the font Rajdhani, are CC0 (public domain): free to use, change and share, also in
-games that are sold. Naming the authors is not required. We do it anyway: thank you!
+Most files in `Assets/ThirdParty` are CC0 (public domain): free to use, change and share, also in
+games that are sold. Three groups have other licenses, which ask to name the authors: the fonts (SIL Open Font License),
+the people (MIT) and the concept car (CC BY 4.0). They have their own sections below. For the CC0 files, naming the authors is not required. We do it anyway: thank you!
 
 License text: https://creativecommons.org/publicdomain/zero/1.0/
 
@@ -128,3 +129,41 @@ All marked CC0 (public domain) on their pages.
 | `Cars/Uaz*` | UAZ-452 Utility Van Lowpoly | see the page | https://opengameart.org/content/uaz-452-utility-van-lowpoly |
 | `ShockBot/*` | Shock Bot (the Rune Warden; its movements come from the Universal Animation Library) | tehbucket | https://opengameart.org/content/shock-bot |
 | `Quaternius/SciFi/*` | Sci-Fi Essentials Kit [Standard] (watcher eye, crawler, walker, crates) | Quaternius | https://opengameart.org/content/sci-fi-essentials-kit |
+
+## Cars you can drive
+
+| Files in `Assets/ThirdParty/Cars/Real` | What | License | Page |
+| --- | --- | --- | --- |
+| `Concept/*` | "Car Concept", (c) 2024 Darmstadt Graphics Group GmbH, model and textures by Eric Chadwick, based on a public domain model by Unity Fan | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept |
+| `Police/*` | Black and white police car | CC0 | https://mint.gg/free-3d-models/black-and-white-police-car |
+| `Taxi/*` | Yellow taxi cab | CC0 | https://mint.gg/free-3d-models/yellow-taxi-cab |
+| `Suv/*` | Black SUV | CC0 | https://mint.gg/free-3d-models/black-suv |
+| `Sports/*` | Red sports car | CC0 | https://mint.gg/free-3d-models/red-sports-car |
+| `Racing/*` | GT race car | CC0 | https://mint.gg/free-3d-models/gt-race-car |
+| `Hatchback/*` | Blue hatchback | CC0 | https://mint.gg/free-3d-models/blue-hatchback-car |
+| `Electric/*` | Electric hypercar | CC0 | https://mint.gg/free-3d-models/electric-hypercar |
+| `Ambulance/*` | White ambulance | CC0 | https://mint.gg/free-3d-models/white-ambulance |
+| `FireTruck/*` | Red fire truck | CC0 | https://mint.gg/free-3d-models/red-fire-truck |
+| `Van/*` | White delivery van | CC0 | https://mint.gg/free-3d-models/white-delivery-van |
+| `Pickup/*` | Blue pickup truck | CC0 | https://mint.gg/free-3d-models/blue-pickup-truck |
+| `Dashboard/*` | Car interior with dashboard | CC0 | https://mint.gg/free-3d-models/car-interior-dashboard |
+
+Changes: all cars were converted from GLB to OBJ. The front wheels of the concept car were turned straight, and its materials were
+rebuilt in Unity. In the other cars the wheels were made separate parts, the sizes were changed, and some badges were painted over.
+The Khronos logos on the concept car belong to the Khronos Group.
+
+## People
+
+The twelve people in `Assets/ThirdParty/People` (guards, police, soldiers, fireman, builder, medic, director and hooligan) are from the
+[Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), Copyright (c) 2020 Microsoft, MIT License
+(the full text is in `People/LICENSE.md`). Their pictures were made smaller. Their movements come from Quaternius' Universal Animation Library.
+
+## Fonts of the UI styles
+
+From [Google Fonts](https://github.com/google/fonts), all with the SIL Open Font License. The license texts with the authors' names are
+in `Assets/ThirdParty/Fonts/*-OFL.txt`: Bangers, Cinzel, Orbitron, Pixelify Sans, Press Start 2P, Russo One and VT323.
+The UI styles only remind of other games. No pictures, logos or fonts were taken from those games.
+
+## University campus
+
+The shapes, furniture layout and signs of the campus come from the web page "MDIS Dushanbe walk-through" (a claude.ai artifact). The sky, robots, arch and code were made for this game.

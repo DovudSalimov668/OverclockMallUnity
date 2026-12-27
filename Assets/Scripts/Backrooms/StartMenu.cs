@@ -57,6 +57,7 @@ namespace OverclockMall.Backrooms
             vhs.gameObject.SetActive(!show); // no old tape in front of the menu
             if (!show) return;
 
+            if (window.GetComponentInParent<AccentPaint>(true) is { } paint) SkinPicker.AddTo(window.transform, Vector2.one, new(-200, -70), paint);
             for (int i = 0; i < mainRows.Length; i++)
             {
                 int number = i; // a new variable, so that every row remembers its own number

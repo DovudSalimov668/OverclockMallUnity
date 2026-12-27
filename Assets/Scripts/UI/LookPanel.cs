@@ -34,6 +34,7 @@ namespace OverclockMall
         [SerializeField] Material itemMaterial;
         LookPhotos photos;
         int group; // 0 = outfits
+        TunePanel tune;
 
         void OnDestroy() => photos?.Dispose();
 
@@ -61,7 +62,13 @@ namespace OverclockMall
                 cards[i].button.onClick.AddListener(() => Pick(number));
             }
             shuffle.onClick.AddListener(() => { CharacterLook.Shuffle(); Finish(null); });
-            reset.onClick.AddListener(() => { CharacterLook.Wear(0); Finish(null); });
+            reset.onClick.AddListener(() => { CharacterLook.Wear(0); CharacterLook.NormalBody(); Finish(null); });
+            tune = TunePanel.AddTo(transform, heading.font, () =>
+            {
+                if (Part == LookPart.Menu) paint.Paint();
+                Changed?.Invoke(Part);
+                foreach (var card in cards) card.frame.SetActive(group == 0 && card.frame.activeSelf); // it is none of the cards any more
+            });
         }
 
         public void Open() => Choose(group);
@@ -77,7 +84,8 @@ namespace OverclockMall
 
         void Show()
         {
-            int now = group == 0 ? CharacterLook.Outfit() : CharacterLook.Chosen(Part.Value);
+            tune.Show(Part);
+            int now = group == 0 ? CharacterLook.Outfit() : CharacterLook.IsMixed(Part.Value) ? -1 : CharacterLook.Chosen(Part.Value);
             for (int i = 0; i < cards.Length; i++)
             {
                 var card = cards[i];

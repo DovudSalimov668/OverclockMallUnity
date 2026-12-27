@@ -22,7 +22,8 @@ namespace OverclockMall.EditorTools
             public System.Func<string, string> bone = name => name;
             public string ModelPath => folder + name + ".fbx";
             public string PrefabPath => folder + name + ".prefab";
-            public string MovesPath => folder + "Moves.asset";
+            public string movesFile;
+            public string MovesPath => movesFile ?? folder + "Moves.asset";
         }
 
         const float FramesPerSecond = 30;
@@ -76,6 +77,55 @@ namespace OverclockMall.EditorTools
             AddEyes(robot, eyes);
             Dress(robot, _ => skin);
         });
+
+        /// <summary>One of the people. They all have the same skeleton, so men share their movements, and women too.</summary>
+        public static GameObject BuildPerson(string file, System.Func<string, Material> look)
+        {
+            string folder = PeopleImporter.Folder + file + "/", moves = PeopleImporter.Folder + (file.Contains("Female") && !file.StartsWith("Police") ? "Women" : "Men") + ".asset";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(folder + file + ".fbx");
+            var body = AssetDatabase.LoadAssetAtPath<GameObject>(CyborgImporter.Folder + "Body.fbx");
+            if (model == null || body == null) return null;
+
+            GameObject person = Object.Instantiate(model), actor = Object.Instantiate(body);
+            try
+            {
+                person.name = file;
+                var clips = AssetDatabase.LoadAllAssetsAtPath(moves).OfType<AnimationClip>().ToArray();
+                if (clips.Length < personMoves.Length)
+                    clips = CopyMoves(new Pupil { name = file, folder = folder, movesFile = moves, moves = personMoves, bone = PersonBone }, person, actor).ToArray();
+                foreach (var skin in person.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    skin.sharedMaterials = skin.sharedMaterials.Select(m => look(m.name)).ToArray();
+                // Hands that are not flat like a board.
+                foreach (var bone in person.GetComponentsInChildren<Transform>())
+                    if (bone.name.Contains("Finger") && !bone.name.Contains("Finger0") && !bone.name.EndsWith("Nub")) bone.localRotation *= Quaternion.Euler(0, 0, -32);
+                var player = person.TryGetComponent<Animation>(out var found) ? found : person.AddComponent<Animation>();
+                player.playAutomatically = false;
+                foreach (var clip in clips) player.AddClip(clip, clip.name);
+                return PrefabUtility.SaveAsPrefabAsset(person, folder + file + ".prefab");
+            }
+            finally
+            {
+                Object.DestroyImmediate(person);
+                Object.DestroyImmediate(actor);
+            }
+        }
+
+        static readonly (string, string)[] personMoves =
+        {
+            ("Idle", "Idle_Loop"), ("Walk", "Walk_Loop"), ("Run", "Jog_Fwd_Loop"), ("Punch", "Punch_Cross"), ("Swing", "Sword_Attack"),
+            ("Aim", "Pistol_Idle_Loop"), ("Shoot", "Pistol_Shoot"), ("Hit", "Hit_Chest"), ("Death", "Death01")
+        };
+
+        static string PersonBone(string name)
+        {
+            if (name == "Hips") return "Bip01 Pelvis";
+            string side = name.StartsWith("Left") ? "L " : name.StartsWith("Right") ? "R " : "";
+            string part = name.Replace("Left", "").Replace("Right", "") switch
+            {
+                "Shoulder" => "Clavicle", "Arm" => "UpperArm", "ForeArm" => "Forearm", "Leg" => "Thigh", "Leg2" => "Calf", var other => other
+            };
+            return "Bip01 " + side + part;
+        }
 
         /// <summary>The armored boss. "look" tells which material a piece gets.</summary>
         public static GameObject BuildWarden(System.Func<Renderer, Material> look)
@@ -156,7 +206,7 @@ namespace OverclockMall.EditorTools
                 to[b.to].rotation = Quaternion.FromToRotation(now, goal) * to[b.to].rotation;
             }
             var restTo = pairs.Select(b => to[b.to].rotation).ToArray();
-            Transform hips = to["Hips"], pelvis = from["pelvis"];
+            Transform hips = to[pupil.bone("Hips")], pelvis = from["pelvis"];
             Vector3 hipsRest = hips.position, pelvisRest = pelvis.position;
             float size = Leg(to, pupil.bone("LeftLeg"), pupil.bone("LeftFoot")) / Leg(from, "thigh_l", "foot_l");
 
