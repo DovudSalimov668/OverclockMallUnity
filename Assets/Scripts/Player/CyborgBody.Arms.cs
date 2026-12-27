@@ -43,6 +43,8 @@ namespace OverclockMall
         /// <summary>True: only the arms, for the view through your own eyes.</summary>
         public void ShowOnlyArms(bool only)
         {
+            onlyArms = only;
+            ShowGuest();
             foreach (var (part, (whole, arms)) in pieces)
             {
                 part.enabled = !only || arms != null;

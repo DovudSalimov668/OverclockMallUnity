@@ -25,13 +25,14 @@ namespace OverclockMall
         string held; // the pose of the arms, or null
 
         /// <summary>The middle of the right palm.</summary>
-        public Vector3 Palm => Vector3.Lerp(hand.position, middle.position, 0.75f);
+        public Vector3 Palm => GuestPalm() ?? Vector3.Lerp(hand.position, middle.position, 0.75f);
         /// <summary>Where a blade in the fist points.</summary>
         public Vector3 FistUp => (index.position - pinky.position).normalized;
         public Vector3 FistForward => (middle.position - hand.position).normalized;
 
         void Awake()
         {
+            RememberRest();
             TakeCopies();
             BuildBody();
             ApplyLook();

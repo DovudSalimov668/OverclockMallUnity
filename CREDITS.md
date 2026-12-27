@@ -167,3 +167,7 @@ The UI styles only remind of other games. No pictures, logos or fonts were taken
 ## University campus
 
 The shapes, furniture layout and signs of the campus come from the web page "MDIS Dushanbe walk-through" (a claude.ai artifact). The sky, robots, arch and code were made for this game.
+
+## Packages
+
+- **Unity glTFast 6.22.0** by Unity Technologies and the glTFast authors, Apache License 2.0. It opens the GLB and VRM files that players import. https://github.com/Unity-Technologies/com.unity.cloud.gltfast

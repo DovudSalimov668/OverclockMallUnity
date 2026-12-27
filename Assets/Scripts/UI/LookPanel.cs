@@ -35,6 +35,7 @@ namespace OverclockMall
         LookPhotos photos;
         int group; // 0 = outfits
         TunePanel tune;
+        ModelPicker ownModel;
 
         void OnDestroy() => photos?.Dispose();
 
@@ -69,6 +70,7 @@ namespace OverclockMall
                 Changed?.Invoke(Part);
                 foreach (var card in cards) card.frame.SetActive(group == 0 && card.frame.activeSelf); // it is none of the cards any more
             });
+            ownModel = ModelPicker.AddTo(tune.transform, heading.font, model, () => Changed?.Invoke(null));
         }
 
         public void Open() => Choose(group);
@@ -85,6 +87,7 @@ namespace OverclockMall
         void Show()
         {
             tune.Show(Part);
+            ownModel.gameObject.SetActive(group == 0); // there the colors leave room for it
             int now = group == 0 ? CharacterLook.Outfit() : CharacterLook.IsMixed(Part.Value) ? -1 : CharacterLook.Chosen(Part.Value);
             for (int i = 0; i < cards.Length; i++)
             {
