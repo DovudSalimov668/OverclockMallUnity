@@ -85,7 +85,7 @@ namespace OverclockMall.Backrooms
             if (flashlight != null) Destroy(flashlight.gameObject);
         }
 
-        void OnEnable() => lightKey.Enable();
+        void OnEnable() => Keys.Follow(lightKey).Enable();
         void OnDisable() => lightKey.Disable();
 
         public void Begin(Vector3 place, float turn, float safeSeconds)

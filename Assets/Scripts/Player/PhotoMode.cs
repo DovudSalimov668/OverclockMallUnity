@@ -99,7 +99,7 @@ namespace OverclockMall
             }
             if (!isOpen)
             {
-                if (keys.pKey.wasPressedThisFrame && !movement.MouseIsFree && !movement.IsTyping && !movement.IsFrozen && Time.timeScale > 0) Open();
+                if (Keys.Pressed("p") && !movement.MouseIsFree && !movement.IsTyping && !movement.IsFrozen && Time.timeScale > 0) Open();
                 return;
             }
             if (keys.tKey.wasPressedThisFrame || IsListing && keys.escapeKey.wasPressedThisFrame)
@@ -109,7 +109,7 @@ namespace OverclockMall
                 ShowHelp();
                 return;
             }
-            if (keys.escapeKey.wasPressedThisFrame || keys.pKey.wasPressedThisFrame)
+            if (keys.escapeKey.wasPressedThisFrame || Keys.Pressed("p"))
             {
                 Close();
                 return;

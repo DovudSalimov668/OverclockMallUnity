@@ -40,8 +40,8 @@ namespace OverclockMall
             Vector2 mouse = Mouse.current?.delta.ReadValue() ?? Vector2.zero;
             float wheel = Mathf.Clamp(Mouse.current?.scroll.ReadValue().y ?? 0, -1, 1);
             static float Pair(bool plus, bool minus) => (plus ? 1 : 0) - (minus ? 1 : 0);
-            float side = Pair(keys.dKey.isPressed, keys.aKey.isPressed), ahead = Pair(keys.wKey.isPressed, keys.sKey.isPressed);
-            float up = Pair(keys.spaceKey.isPressed || keys.eKey.isPressed, keys.ctrlKey.isPressed || keys.qKey.isPressed);
+            float side = Pair(Keys.Held("d"), Keys.Held("a")), ahead = Pair(Keys.Held("w"), Keys.Held("s"));
+            float up = Pair(Keys.Held("space") || keys.eKey.isPressed, Keys.Held("leftCtrl") || keys.qKey.isPressed);
             // Zoomed in, the same movement of the mouse must turn less.
             float turn = TurnSpeed * (isOnBody ? 1.6f : eyes.fieldOfView / 60);
             yaw += mouse.x * turn;

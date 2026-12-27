@@ -53,9 +53,9 @@ namespace OverclockMall
 
         void OnEnable()
         {
-            openKey.Enable();
-            dropKey.Enable();
-            wearKey.Enable();
+            Keys.Follow(openKey).Enable();
+            Keys.Follow(dropKey).Enable();
+            Keys.Follow(wearKey).Enable();
         }
 
         void OnDisable()
@@ -128,7 +128,7 @@ namespace OverclockMall
             else details.Show(items.Count == 0 ? "" : "Point at an item to see what it is.");
             dropButton.interactable = current != null;
             wearButton.interactable = current is FoodItem || gear.SlotOf(current) != null;
-            wearText.text = current is FoodItem ? "EAT  [E]" : "EQUIP  [E]";
+            wearText.text = Keys.Tell(current is FoodItem ? "EAT  [E]" : "EQUIP  [E]");
 
             float filled = Mathf.Clamp01((float)(backpack.WeightKg / backpack.MaxKg));
             weight.text = $"{backpack.WeightKg:0.0} / {backpack.MaxKg:0} kg";

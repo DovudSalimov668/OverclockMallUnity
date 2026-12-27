@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace OverclockMall
 {
     /// <summary>The page SETTINGS. Every line has a name, two arrows with the choice between them, and an explanation.</summary>
-    public class SettingsPage : MonoBehaviour
+    public partial class SettingsPage : MonoBehaviour
     {
         const float RowHeight = 54, Width = 1560;
 
@@ -13,10 +13,13 @@ namespace OverclockMall
         GameObject page;
         int tab;
 
-        static readonly SettingsTab[] Tabs = { new() { name = "VIDEO", lines = VideoSettings.Lines, reset = VideoSettings.Reset }, PlayOptions.Sound, PlayOptions.Game };
+        static readonly SettingsTab[] Tabs = { new() { name = "VIDEO", lines = VideoSettings.Lines, reset = VideoSettings.Reset }, PlayOptions.Sound, PlayOptions.Game, new() { name = "KEYS", reset = Keys.Reset } };
 
         /// <summary>The page was closed. The sliders of the pause menu show other values now.</summary>
         public event System.Action Closed;
+
+        /// <summary>The page waits for the key you want. Esc then only stops the waiting.</summary>
+        public static bool IsListening { get; private set; }
 
         public bool IsOpen => page != null;
 
@@ -35,7 +38,7 @@ namespace OverclockMall
         public void Open()
         {
             if (page != null) Destroy(page); // the UI style may be another one now
-            rows.Clear();
+            Forget();
             Build();
             ShowValues();
         }
@@ -53,16 +56,21 @@ namespace OverclockMall
             for (int i = 0; i < Tabs.Length; i++)
             {
                 int number = i;
-                Button(page.transform, Tabs[i].name, new(-150 + i * 290, 456), new(270, 56), () =>
+                Button(page.transform, Tabs[i].name, new(-200 + i * 260, 456), new(240, 56), () =>
                 {
                     tab = number;
                     Open();
                 }, i == tab ? Accent.Now : Color.Lerp(Paper, UiSkin.Now.ink, 0.15f));
             }
-            var lines = System.Array.FindAll(Tabs[tab].lines, l => l.isShown == null || l.isShown());
-            for (int i = 0; i < lines.Length; i++) AddRow(lines[i], i);
             Button(page.transform, "RESET", new(-170, -462), new(300, 60), () => { Tabs[tab].reset(); ShowValues(); });
             Button(page.transform, "DONE", new(170, -462), new(300, 60), Close);
+            if (Tabs[tab].lines == null)
+            {
+                AddKeys();
+                return;
+            }
+            var lines = System.Array.FindAll(Tabs[tab].lines, l => l.isShown == null || l.isShown());
+            for (int i = 0; i < lines.Length; i++) AddRow(lines[i], i);
         }
 
         void AddRow(SettingChoice line, int number)
@@ -89,28 +97,32 @@ namespace OverclockMall
             return text;
         }
 
-        static void Button(Transform parent, string words, Vector2 position, Vector2 size, UnityEngine.Events.UnityAction clicked, Color? color = null)
+        static Text Button(Transform parent, string words, Vector2 position, Vector2 size, UnityEngine.Events.UnityAction clicked, Color? color = null)
         {
             var image = SkinPicker.Box(parent, words, Vector2.one / 2, position, size, color ?? Accent.Now);
             image.gameObject.AddComponent<Button>().onClick.AddListener(clicked);
             var text = SkinPicker.Words(image.transform, words, 28, AccentPaint.Lift(Color.white, color ?? Accent.Now), Vector2.zero, size, null);
             text.fontStyle = FontStyle.Bold;
+            return text;
         }
 
         void ShowValues()
         {
             foreach (var (line, words) in rows) words.text = line.Words;
+            ShowKeys();
         }
 
         // The size of the screen only changes at the end of the frame, so look again.
         void LateUpdate()
         {
+            if (waiting != null) Catch();
             if (page != null && Time.frameCount % 20 == 0) ShowValues();
         }
 
         void Close()
         {
             PlayerPrefs.Save();
+            Forget();
             Destroy(page);
             Closed?.Invoke();
         }

@@ -46,7 +46,7 @@ namespace OverclockMall
             down = new InputAction(binding: "<Keyboard>/q");
         }
 
-        void OnEnable() => down.Enable();
+        void OnEnable() => Keys.Follow(down).Enable();
         void OnDisable() => down.Disable();
         void OnDestroy() => down.Dispose();
 
@@ -73,7 +73,7 @@ namespace OverclockMall
             else if (Time.time >= nextHint)
             {
                 nextHint = Time.time + 0.4f;
-                hud.ShowMessage($"{(IsMoving ? "▶ " : "")}{NameOf(goal)}   ·   {(goal < Floors - 1 ? "<b>[E]</b> up   " : "")}{(goal > 0 ? "<b>[Q]</b> down" : "")}");
+                hud.ShowMessage(Keys.Tell($"{(IsMoving ? "▶ " : "")}{NameOf(goal)}   ·   {(goal < Floors - 1 ? "<b>[E]</b> up   " : "")}{(goal > 0 ? "<b>[Q]</b> down" : "")}"));
             }
         }
 

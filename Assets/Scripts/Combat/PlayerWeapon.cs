@@ -79,7 +79,7 @@ namespace OverclockMall
             hand.sharedMesh = null;
         }
 
-        void OnEnable() => coolKey.Enable();
+        void OnEnable() => Keys.Follow(coolKey).Enable();
         void OnDisable() => coolKey.Disable();
 
         /// <summary>Null means your bare hands.</summary>

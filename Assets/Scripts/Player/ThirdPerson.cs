@@ -106,7 +106,7 @@ namespace OverclockMall
             IsBehind = PlayerPrefs.GetInt("thirdPerson", 0) == 1;
         }
 
-        void OnEnable() => switchKey.Enable();
+        void OnEnable() => Keys.Follow(switchKey).Enable();
         void OnDisable() => switchKey.Disable();
 
         // After every Update, so the player has already moved and turned.

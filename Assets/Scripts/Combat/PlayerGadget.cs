@@ -52,7 +52,7 @@ namespace OverclockMall
             health.AddLastChance(SaveMe);
         }
 
-        void OnEnable() => useKey.Enable();
+        void OnEnable() => Keys.Follow(useKey).Enable();
         void OnDisable() => useKey.Disable();
 
         void Update()

@@ -37,7 +37,7 @@ namespace OverclockMall
 
         void OnEnable()
         {
-            foreach (var key in new[] { enter, brake, pedals }) key.Enable();
+            foreach (var key in new[] { enter, brake, pedals }) Keys.Follow(key).Enable();
         }
 
         void OnDisable()
@@ -69,7 +69,7 @@ namespace OverclockMall
             if (Time.frameCount % 8 == 0 || cars.Length == 0 || cars.Any(c => c == null)) cars = FindObjectsByType<Car>();
             var closest = cars.Where(c => c != null && c.isActiveAndEnabled && (c.Box.ClosestPoint(transform.position + Vector3.up) - transform.position - Vector3.up).magnitude < Reach)
                 .OrderBy(c => (c.transform.position - transform.position).sqrMagnitude).FirstOrDefault();
-            if (closest != null && closest != near && hud != null) hud.ShowMessage($"[T] Drive the {closest.Title}");
+            if (closest != null && closest != near && hud != null) hud.ShowMessage(Keys.Tell($"[T] Drive the {closest.Title}"));
             near = closest;
         }
 
@@ -82,7 +82,7 @@ namespace OverclockMall
             transform.rotation = Quaternion.Euler(0, turn, 0);
             view.Vehicle = car;
             Sit();
-            if (hud != null) hud.ShowMessage("W A S D: drive   Space: hand brake   V: camera   T: get out");
+            if (hud != null) hud.ShowMessage(Keys.Tell("[W] [A] [S] [D] drive   [Space] hand brake   [V] camera   [T] get out"));
         }
 
         void Ride(bool canPress)

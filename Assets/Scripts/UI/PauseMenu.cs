@@ -80,7 +80,7 @@ namespace OverclockMall
         // Esc closes one of them, this menu still sees it open and stays away.
         void Update()
         {
-            if (Keyboard.current?.escapeKey.wasPressedThisFrame != true) return;
+            if (Keyboard.current?.escapeKey.wasPressedThisFrame != true || SettingsPage.IsListening) return;
             if (window.activeSelf) SetOpen(false);
             else if (!movement.MouseIsFree) SetOpen(true);
         }

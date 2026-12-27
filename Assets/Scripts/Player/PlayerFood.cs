@@ -74,7 +74,7 @@ namespace OverclockMall
             });
         }
 
-        void OnEnable() => eatKey.Enable();
+        void OnEnable() => Keys.Follow(eatKey).Enable();
         void OnDisable() => eatKey.Disable();
 
         void Update()
