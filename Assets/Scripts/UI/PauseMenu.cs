@@ -38,6 +38,7 @@ namespace OverclockMall
             continueButton.onClick.AddListener(() => SetOpen(false));
             quitButton.onClick.AddListener(Quit);
             menuButton.onClick.AddListener(ToMenu);
+            foreach (var line in window.GetComponentsInChildren<Text>(true)) if (line.text.StartsWith("OVERCLOCK MALL")) line.enabled = false; // it ran under the keys
             menuText = menuButton.GetComponentInChildren<Text>();
             menuName = menuText.text;
             if (robotsButton == null) return;

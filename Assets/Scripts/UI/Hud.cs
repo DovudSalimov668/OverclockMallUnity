@@ -24,11 +24,15 @@ namespace OverclockMall
         const float MessageSeconds = 2.5f, FadeSeconds = 0.3f, ComeSeconds = 0.22f;
         float hideMessageAt, shownAt, messageY;
 
+        CanvasGroup messageGroup; // fades the strip together with the frame that some styles put on it
+
         void Awake()
         {
+            messageGroup = messageBack.gameObject.AddComponent<CanvasGroup>();
+            messageGroup.blocksRaycasts = false;
             promptBox.SetActive(false);
             message.enabled = false;
-            messageBack.SetAlpha(0);
+            messageGroup.alpha = 0;
         }
 
         public void ShowTarget(PartItem item)
@@ -72,7 +76,7 @@ namespace OverclockMall
             strip.anchoredPosition = place + Vector2.down * 2;
             strip.localScale = message.rectTransform.localScale = new Vector3(1 + (1 - come) * 0.5f, Mathf.Lerp(0.35f, 1, come), 1);
             message.canvasRenderer.SetAlpha(alpha);
-            messageBack.SetAlpha(alpha);
+            messageGroup.alpha = alpha;
             if (alpha == 0) message.enabled = false;
         }
     }

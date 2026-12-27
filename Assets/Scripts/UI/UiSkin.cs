@@ -41,7 +41,7 @@ namespace OverclockMall
             Make("COMIC", "like Borderlands", SkinShape.Comic, "Bangers", 1.02f, "#f08a00", "#1d2a3a", "#fff6d8", "#000000", true, true),
             Make("FARM", "like Stardew Valley", SkinShape.Wood, "PixelifySans", 0.95f, "#c8641e", "#5a3216", "#ffeec2", "#e0a35a"),
             Make("TEST LAB", "like Portal", SkinShape.Soft, null, 1, "#1a86d8", "#2b3440", "#f4f8fc", "#ff9a2e"),
-            Make("ARCADE", "like old arcade games", SkinShape.Block, "PressStart2P", 0.56f, "#d61f9c", "#120a2e", "#fff45c", "#35e0ff"),
+            Make("ARCADE", "like old arcade games", SkinShape.Block, "PressStart2P", 0.48f, "#d61f9c", "#120a2e", "#fff45c", "#35e0ff"),
             Make("SQUAD", "like Counter-Strike", SkinShape.Flat, null, 1, "#6f8a3c", "#1b1f1c", "#e6eadf", "#6b7566")
         };
 

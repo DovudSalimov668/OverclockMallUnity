@@ -16,7 +16,7 @@ namespace OverclockMall
     /// The menus are built red, black and white; those three are exchanged.
     /// </summary>
     [DefaultExecutionOrder(-100)] // before other scripts copy a color
-    public class AccentPaint : MonoBehaviour
+    public partial class AccentPaint : MonoBehaviour
     {
         class Piece
         {
@@ -44,7 +44,7 @@ namespace OverclockMall
 
         void Awake()
         {
-            if (CharacterLook.Chosen(LookPart.Menu) > 0 || UiSkin.Chosen > 0) Paint(); // it is built in the first style
+            Paint();
         }
 
         void Collect()
@@ -94,7 +94,11 @@ namespace OverclockMall
             {
                 if (piece.graphic == null) continue;
                 // A script may have given it another color since, for example a chosen tab. Then only the accent changes.
-                if (Same(piece.graphic.color, piece.painted)) piece.graphic.color = piece.painted = Change(piece.color, skin, accent);
+                if (Same(piece.graphic.color, piece.painted))
+                {
+                    var color = Change(piece.color, skin, accent);
+                    piece.graphic.color = piece.painted = piece.graphic is Text ? Lift(piece, color, skin) : color;
+                }
                 else if (Same(piece.graphic.color, lastAccent)) piece.graphic.color = accent;
                 if (piece.isWild) piece.graphic.enabled = skin.isWild;
                 if (piece.thick != null)
@@ -141,13 +145,16 @@ namespace OverclockMall
         static void Write(Piece piece, Text text, UiSkin skin, Font font, Color accent)
         {
             // Words that a script has changed in the meantime belong to that script.
-            if (piece.words.Contains(Accent.Red)) text.text = piece.words.Replace(Accent.Red, "#" + ColorUtility.ToHtmlStringRGB(accent));
+            if (piece.words.Contains(Accent.Red)) text.text = piece.words.Replace(Accent.Red, "#" + ColorUtility.ToHtmlStringRGB(Lift(accent, skin.paper)));
+            if (!IsTitle(piece)) font = null; // special letters are only good to read when they are big
             float scale = font != null ? skin.fontScale : 1;
             text.font = font != null ? font : piece.font;
-            text.fontStyle = skin.isWild ? piece.style : piece.style is FontStyle.BoldAndItalic or FontStyle.Italic ? FontStyle.Normal : piece.style;
+            text.fontStyle = skin.isWild && IsTitle(piece) && font == null ? piece.style : piece.style is FontStyle.BoldAndItalic or FontStyle.Italic ? FontStyle.Normal : piece.style;
             text.fontSize = Mathf.Max(8, Mathf.RoundToInt(piece.size * scale));
             text.resizeTextMaxSize = Mathf.Max(8, Mathf.RoundToInt(piece.most * scale));
             if (text.resizeTextMinSize > text.resizeTextMaxSize) text.resizeTextMinSize = text.resizeTextMaxSize;
+            Enlarge(piece, text);
+            Edge(text);
         }
 
         // Pictures from code stay in memory until you throw them away.

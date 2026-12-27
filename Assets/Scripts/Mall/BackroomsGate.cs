@@ -68,6 +68,7 @@ namespace OverclockMall
             SceneManager.SetActiveScene(scene);
             // It has its own display, pause menu and mouse for those who start in the main menu.
             foreach (var menu in Find<PauseMenu>(scene)) menu.enabled = false;
+            foreach (var counter in Find<FpsCounter>(scene)) counter.gameObject.SetActive(false);
             foreach (var mouse in Find<UnityEngine.EventSystems.EventSystem>(scene)) mouse.gameObject.SetActive(false);
             foreach (var settings in Find<GameSettings>(scene)) settings.gameObject.SetActive(false);
             foreach (var canvas in Find<Canvas>(scene)) if (canvas.isRootCanvas) canvas.sortingOrder = -1; // the old tape lies behind your own display

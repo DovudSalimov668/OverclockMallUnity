@@ -31,9 +31,6 @@ namespace OverclockMall
         void ShowName()
         {
             opener.text = "UI STYLE:  " + UiSkin.Now.name;
-            var skin = UiSkin.Now;
-            opener.font = skin.LoadFont() is { } font ? font : UsualFont;
-            opener.fontSize = Mathf.RoundToInt(20 * (skin.font == null ? 1 : skin.fontScale));
             GetComponent<Image>().color = Accent.Now;
         }
 

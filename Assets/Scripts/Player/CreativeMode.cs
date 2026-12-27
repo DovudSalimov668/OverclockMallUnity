@@ -34,7 +34,7 @@ namespace OverclockMall
         {
             if (!isOn) return;
             // By then you know the keys. They are in the pause menu too.
-            if (sign.activeSelf && Time.time > hideSignAt) sign.SetActive(false);
+            if (sign.activeSelf && (Time.time > hideSignAt || GetComponent<PlayerMovement>().MouseIsFree)) sign.SetActive(false); // not across an open window
             var weapon = GetComponent<PlayerWeapon>();
             weapon.AddEnergy(weapon.MaxEnergy);
             weapon.ClearHeat();

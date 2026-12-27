@@ -26,7 +26,7 @@ namespace OverclockMall.EditorTools
             var window = Glass(shade, "Window", Vector2.zero, new(1240, 780), Blue);
             Backdrop(window);
             window.gameObject.AddComponent<PopIn>();
-            Heading(window, "Clock", "PAUSE", "OVERCLOCK MALL   ·   the settings are saved by themselves", Blue);
+            Heading(window, "Clock", "PAUSE", "", Blue);
 
             var menu = hud.gameObject.AddComponent<PauseMenu>();
             Set(menu, "movement", movement);
