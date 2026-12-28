@@ -32,14 +32,20 @@ namespace OverclockMall
         float gestureAge, stainedFor;
         bool isSamurai;
 
+        /// <summary>The sword has just been drawn.</summary>
+        public event System.Action Drawn;
+
         /// <summary>True for a katana. Other blades keep their own cuts.</summary>
         public bool IsSamurai
         {
             get => isSamurai;
             set
             {
-                if (value && !isSamurai) (gesture, gestureAge, cut, stainedFor) = (DrawForm, 0, -1, 0);
+                if (value == isSamurai) return;
                 isSamurai = value;
+                if (!value) return;
+                (gesture, gestureAge, cut, stainedFor) = (DrawForm, 0, -1, 0);
+                Drawn?.Invoke();
             }
         }
 

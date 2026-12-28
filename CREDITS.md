@@ -133,6 +133,7 @@ The files in `Assets/Sounds` are mixed for this game from these packs. All of th
 | `saber_*` | [Light sabre sounds](https://opengameart.org/content/light-sabre-sounds), Swishes Sound Pack |
 | `time_slow`, `time_back` | Wind, hit, time morph |
 | `time_loop` | the heartbeat and the air from `Recorded`, played slower |
+| `Resources/Sounds/katana_draw` | [Katana unsheathing](https://freesound.org/s/593484/) by Scottrex05 |
 | `jingle` | [Children's Xylophone](https://opengameart.org/content/childrens-xylophone) |
 
 ## Cars and robots
