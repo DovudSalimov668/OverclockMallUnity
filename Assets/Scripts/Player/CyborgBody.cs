@@ -60,7 +60,8 @@ namespace OverclockMall
         void BuildBody()
         {
             firstJacketBone = skin.bones.Length;
-            cutter = new BodyCutter(transform, skin, jacketBones ??= JacketBones()) { Usual = Usual };
+            var reshape = MoveJoints();
+            cutter = new BodyCutter(transform, skin, reshape, jacketBones ??= JacketBones()) { Usual = Usual };
             // "m" makes the piece smaller: skin under the clothes is only left at their edges.
             bool Jacket(Vector3 p, string bone, float m) => p.y > 0.915f + m && p.x > -0.235f + m && p.x < 0.665f - m
                 && (bone == "pelvis" || bone.StartsWith("spine") || bone.StartsWith("clavicle") || bone.StartsWith("upperarm") || bone == "lowerarm_l" || bone == "neck_01" && p.y < 1.535f - m || bone.StartsWith("thigh") && p.y > 0.93f + m);
@@ -80,7 +81,7 @@ namespace OverclockMall
             Add(cutter.Cut("Face Plate", (p, b) => b == "Head" && p.x < -0.01f && p.y is > 1.655f and < 1.79f && p.z < 0.03f, 0.0035f, 1), plate);
             var rest = cutter.Cut("Skin", (p, b) => !Metal(p, b) && (!Jacket(p, b, 0.035f) || b == "lowerarm_l" && p.x > 0.5f) && !Trousers(p, b, 0.035f) && !Boot(p, b, 0.035f));
             Add(rest, skinPaint);
-            Add(new BodyCutter(transform, eyebrows).Cut("Eyebrow", (p, _) => p.x > 0), hairPaint); // the other one was on the metal side
+            Add(new BodyCutter(transform, eyebrows, null).Cut("Eyebrow", (p, _) => p.x > 0), hairPaint); // the other one was on the metal side
             skin.enabled = eyebrows.enabled = false;
 
             void Add(Mesh mesh, Material material)

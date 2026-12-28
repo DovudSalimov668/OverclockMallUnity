@@ -50,8 +50,9 @@ namespace OverclockMall
             Words("YOUR BODY", 24, new(0, y), TextAnchor.MiddleLeft);
             foreach (BodySize what in Enum.GetValues(typeof(BodySize)))
             {
+                if (what > BodySize.Hands) break; // the others get their own pages
                 var size = what;
-                bodyRows.Add(MakeRow(what.ToString(), y -= Step, CharacterLook.SmallestSize, CharacterLook.LargestSize, v => $"{v * 100:0} %", () =>
+                bodyRows.Add(MakeRow(what.ToString(), y -= Step, CharacterLook.Limits(what).least, CharacterLook.Limits(what).most, v => $"{v * 100:0} %", () =>
                 {
                     CharacterLook.Resize(size, bodyRows[(int)size].slider.value);
                     changed();

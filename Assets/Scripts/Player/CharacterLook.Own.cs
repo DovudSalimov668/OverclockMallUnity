@@ -2,12 +2,27 @@ using UnityEngine;
 
 namespace OverclockMall
 {
-    public enum BodySize { Height, Build, Head, Shoulders, Arms, Chest, Legs, Hands }
+    // The names are saved, so new ones may be added but old ones keep their name. Arms and Legs are lengths.
+    public enum BodySize
+    {
+        Height, Build, Head, Shoulders, Arms, Chest, Legs, Hands,
+        Fat, Muscle, Neck, Belly, Waist, Hips, Bottom, UpperArms, Forearms, Thighs, Calves, Feet
+    }
 
     // Your own mixed colors, and the sizes of your body.
     public static partial class CharacterLook
     {
-        public const float SmallestSize = 0.8f, LargestSize = 1.25f;
+        /// <summary>The usual share of fat.</summary>
+        public const float UsualFat = 0.18f;
+
+        /// <summary>How far a slider goes, and where it usually stands. 1 = as large as in the model; fat is a share of the body.</summary>
+        public static (float least, float usual, float most) Limits(BodySize what) => what switch
+        {
+            BodySize.Fat => (0.05f, UsualFat, 0.6f),
+            BodySize.Arms or BodySize.Legs => (0.7f, 1, 1.4f),
+            BodySize.Height or BodySize.Build or BodySize.Head or BodySize.Hands or BodySize.Feet => (0.8f, 1, 1.25f),
+            _ => (0.7f, 1, 1.5f)
+        };
 
         public static bool HasOwnColor(LookPart part) => part is not (LookPart.Hair or LookPart.Beard or LookPart.HeadGear);
         public static bool IsCloth(LookPart part) => part is LookPart.Jacket or LookPart.Trousers or LookPart.Boots;
@@ -39,9 +54,13 @@ namespace OverclockMall
             PlayerPrefs.DeleteKey(OwnKey(part) + "Metal");
         }
 
-        /// <summary>1 is normal.</summary>
-        public static float SizeOf(BodySize what) => Mathf.Clamp(PlayerPrefs.GetFloat("body" + what, 1), SmallestSize, LargestSize);
-        public static void Resize(BodySize what, float size) => PlayerPrefs.SetFloat("body" + what, Mathf.Clamp(size, SmallestSize, LargestSize));
+        public static float SizeOf(BodySize what)
+        {
+            var (least, usual, most) = Limits(what);
+            return Mathf.Clamp(PlayerPrefs.GetFloat("body" + what, usual), least, most);
+        }
+
+        public static void Resize(BodySize what, float size) => PlayerPrefs.SetFloat("body" + what, Mathf.Clamp(size, Limits(what).least, Limits(what).most));
 
         /// <summary>The shape of the body: a man or a woman.</summary>
         public static bool IsWoman

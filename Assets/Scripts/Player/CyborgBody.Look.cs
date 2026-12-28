@@ -58,7 +58,7 @@ namespace OverclockMall
         /// <summary>Puts on what is chosen in CharacterLook. Fast enough to call at every click.</summary>
         public void ApplyLook()
         {
-            bool isNew = isWoman != CharacterLook.IsWoman, only = onlyArms;
+            bool isNew = isWoman != CharacterLook.IsWoman || HasOldForm, only = onlyArms;
             if (isNew)
             {
                 ShowOnlyArms(false);

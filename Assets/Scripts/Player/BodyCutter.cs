@@ -11,7 +11,7 @@ namespace OverclockMall
     public class BodyCutter
     {
         readonly Transform root;
-        readonly Vector3[] points;
+        readonly Vector3[] points, original;
         readonly Vector2[] uvs;
         readonly BoneWeight[] weights;
         readonly int[] triangles, places;
@@ -26,7 +26,8 @@ namespace OverclockMall
         public Func<Vector3, string, Vector3> Usual { get; set; }
 
         /// <param name="more">Bones the skin doesn't have, for cloth that swings</param>
-        public BodyCutter(Transform root, SkinnedMeshRenderer skin, params Transform[] more)
+        /// <param name="reshape">Where a point goes if you changed the form of the body. The cuts stay at the old places</param>
+        public BodyCutter(Transform root, SkinnedMeshRenderer skin, Func<Vector3, BoneWeight, Vector3> reshape, params Transform[] more)
         {
             this.root = root;
             var mesh = skin.sharedMesh;
@@ -38,6 +39,8 @@ namespace OverclockMall
             for (int i = 0; i < points.Length; i++) points[i] = place.MultiplyPoint3x4(points[i]);
             (uvs, weights, triangles) = (mesh.uv, mesh.boneWeights, mesh.triangles);
             Rest = Array.ConvertAll(Bones, b => b.worldToLocalMatrix * root.localToWorldMatrix);
+            original = (Vector3[])points.Clone();
+            if (reshape != null) for (int i = 0; i < points.Length; i++) points[i] = reshape(points[i], weights[i]);
             boneOf = Array.ConvertAll(weights, w => Bones[w.boneIndex0].name);
 
             // Where two pictures meet, a mesh has several points at the same place. They must move together.
@@ -60,7 +63,7 @@ namespace OverclockMall
             for (int i = 0; i < triangles.Length; i += 3)
                 if (Has(triangles[i]) && Has(triangles[i + 1]) && Has(triangles[i + 2]))
                     for (int k = 0; k < 3; k++) kept.Add(triangles[i + k]);
-            bool Has(int i) => belongs(Usual == null ? points[i] : Usual(points[i], boneOf[i]), boneOf[i]);
+            bool Has(int i) => belongs(Usual == null ? original[i] : Usual(original[i], boneOf[i]), boneOf[i]);
 
             var spots = new Vector3[placeCount];
             for (int i = 0; i < points.Length; i++) spots[places[i]] = points[i];

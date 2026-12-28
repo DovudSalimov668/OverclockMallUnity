@@ -9,6 +9,7 @@ namespace OverclockMall
             Vector3 knee = At("calf_l"), ankle = At("foot_l"), ball = At("ball_l");
             Vector3 On1(float t) => Vector3.Lerp(knee, ankle, t);
             Vector3 side = Vector3.right, back = Vector3.forward;
+            float floor = ball.y - 0.015f; // lower than 0 with longer legs
             On("calf_l", () =>
             {
                 k.Pipe(knee - side * 0.066f, knee + side * 0.066f, 0.05f, ModelKit.Dark, Surface.Metal, -1, 20);
@@ -27,15 +28,15 @@ namespace OverclockMall
             On("foot_l", () =>
             {
                 k.Pipe(ankle - side * 0.045f, ankle + side * 0.045f, 0.03f, ModelKit.Dark, Surface.Metal);
-                k.Box(ankle.x, 0.055f, ankle.z - 0.045f, 0.07f, 0.045f, 0.13f, k.Base, Surface.Plate);
-                k.Box(ankle.x, 0.02f, ankle.z - 0.03f, 0.085f, 0.036f, 0.19f, ModelKit.Black, Surface.Rubber);
-                k.Box(ankle.x, 0.052f, ankle.z + 0.055f, 0.06f, 0.045f, 0.04f, ModelKit.Dark, Surface.Metal);
+                k.Box(ankle.x, floor + 0.055f, ankle.z - 0.045f, 0.07f, 0.045f, 0.13f, k.Base, Surface.Plate);
+                k.Box(ankle.x, floor + 0.02f, ankle.z - 0.03f, 0.085f, 0.036f, 0.19f, ModelKit.Black, Surface.Rubber);
+                k.Box(ankle.x, floor + 0.052f, ankle.z + 0.055f, 0.06f, 0.045f, 0.04f, ModelKit.Dark, Surface.Metal);
             });
             On("ball_l", () =>
             {
-                k.Box(ball.x, 0.018f, ball.z - 0.04f, 0.088f, 0.032f, 0.095f, ModelKit.Black, Surface.Rubber);
-                k.Box(ball.x, 0.04f, ball.z - 0.028f, 0.07f, 0.022f, 0.075f, k.Base, Surface.Plate);
-                k.Box(ball.x, 0.038f, ball.z - 0.068f, 0.05f, 0.008f, 0.006f, Glow, Surface.Plastic, 0, 1);
+                k.Box(ball.x, floor + 0.018f, ball.z - 0.04f, 0.088f, 0.032f, 0.095f, ModelKit.Black, Surface.Rubber);
+                k.Box(ball.x, floor + 0.04f, ball.z - 0.028f, 0.07f, 0.022f, 0.075f, k.Base, Surface.Plate);
+                k.Box(ball.x, floor + 0.038f, ball.z - 0.068f, 0.05f, 0.008f, 0.006f, Glow, Surface.Plastic, 0, 1);
             });
         }
 

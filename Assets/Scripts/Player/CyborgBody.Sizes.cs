@@ -8,7 +8,6 @@ namespace OverclockMall
     public partial class CyborgBody
     {
         readonly List<(Transform bone, Vector3 size)> sizes = new();
-        const float LegLength = 0.86f;
         Vector3 usualSize = Vector3.zero, usualPlace;
 
         /// <summary>1 = usual height.</summary>
@@ -22,22 +21,21 @@ namespace OverclockMall
             transform.localScale = Vector3.Scale(usualSize, new Vector3(height * build, height, height * build));
 
             // Longer legs lift the body, so the feet stay on the floor.
-            transform.localPosition = usualPlace + Vector3.up * ((LegLength * (Of(BodySize.Legs) - 1) - (shape != null ? shape.lower : 0)) * transform.localScale.y);
+            transform.localPosition = usualPlace + Vector3.up * ((longerLegs - (shape != null ? shape.lower : 0)) * transform.localScale.y);
 
             foreach (var (bone, _) in sizes) bone.localScale = Vector3.one;
             sizes.Clear();
             // A bone hands its size on to the next one. So the next one takes it back, where only this one should change.
-            float head = Of(BodySize.Head), arms = Of(BodySize.Arms), hands = Of(BodySize.Hands), chestSize = Of(BodySize.Chest), shoulders = Of(BodySize.Shoulders), legs = Of(BodySize.Legs);
+            float head = Of(BodySize.Head), hands = Of(BodySize.Hands), chestSize = Of(BodySize.Chest), shoulders = Of(BodySize.Shoulders);
             Add("spine_03", chestSize);
             Add("neck_01", 1 / chestSize);
             Add("Head", head);
             foreach (string side in new[] { "_l", "_r" })
             {
                 Add("clavicle" + side, shoulders / chestSize);
-                Add("upperarm" + side, arms / shoulders);
-                Add("hand" + side, hands / arms);
-                Add("thigh" + side, legs);
-                Add("foot" + side, 1 / legs);
+                Add("upperarm" + side, 1 / shoulders);
+                Add("hand" + side, hands);
+                Add("foot" + side, Of(BodySize.Feet));
             }
 
             void Add(string name, float size)
