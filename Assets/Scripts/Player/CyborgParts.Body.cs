@@ -54,9 +54,10 @@ namespace OverclockMall
         void Zipper()
         {
             float Front(float y) => -Edge(jacket, y, Vector3.back) - 0.002f;
+            float tall = At("neck_01").y / 1.521f; // of the usual body
             for (int i = 0; i < 24; i++)
             {
-                float y = 0.94f + i * 0.023f, z = Front(y), next = Front(y + 0.023f);
+                float y = (0.94f + i * 0.023f) * tall, z = Front(y), next = Front(y + 0.023f);
                 OnJacket(new(0, y, z), () =>
                 {
                     k.Pipe(new(0, y, z), new(0, y + 0.024f, next), 0.006f, ModelKit.Black, Surface.Rubber, -1, 8);
@@ -120,7 +121,8 @@ namespace OverclockMall
 
         void Head()
         {
-            float temple = -Edge(cutter.Points, 1.71f, Vector3.left);
+            var points = System.Array.ConvertAll(cutter.Points, p => p + toUsualHead);
+            float temple = -Edge(points, 1.71f, Vector3.left);
             On("Head", () =>
             {
                 // The eye
@@ -130,7 +132,7 @@ namespace OverclockMall
                 k.Pipe(new(temple + 0.012f, 1.71f, 0), new(temple - 0.012f, 1.71f, 0), 0.026f, ModelKit.Dark, Surface.Metal, 0.022f, 20);
                 k.Pipe(new(temple - 0.01f, 1.71f, 0), new(temple - 0.014f, 1.71f, 0), 0.012f, Glow, Surface.Plastic, -1, 16, 1);
                 k.Pipe(new(temple - 0.006f, 1.72f, 0.018f), new(temple - 0.008f, 1.8f, 0.035f), 0.0035f, ModelKit.Steel, Surface.Steel, 0.0015f, 8);
-                k.Cable(new(temple - 0.004f, 1.69f, 0.012f), new(-0.03f, 1.56f, Edge(cutter.Points, 1.56f, Vector3.forward)), 0.01f, 0.005f, ModelKit.Black);
+                k.Cable(new(temple - 0.004f, 1.69f, 0.012f), new(-0.03f, 1.56f, Edge(points, 1.56f, Vector3.forward)), 0.01f, 0.005f, ModelKit.Black);
             });
         }
     }

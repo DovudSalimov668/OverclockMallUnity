@@ -35,6 +35,9 @@ namespace OverclockMall
             RememberRest();
             soft = gameObject.AddComponent<SoftBones>();
             SoftenHair();
+            RememberShape();
+            TakeShape();
+            RememberRest();
             TakeCopies();
             BuildBody();
             ApplyLook();
@@ -57,11 +60,12 @@ namespace OverclockMall
         void BuildBody()
         {
             firstJacketBone = skin.bones.Length;
-            cutter = new BodyCutter(transform, skin, JacketBones());
+            cutter = new BodyCutter(transform, skin, jacketBones ??= JacketBones()) { Usual = Usual };
             // "m" makes the piece smaller: skin under the clothes is only left at their edges.
             bool Jacket(Vector3 p, string bone, float m) => p.y > 0.915f + m && p.x > -0.235f + m && p.x < 0.665f - m
                 && (bone == "pelvis" || bone.StartsWith("spine") || bone.StartsWith("clavicle") || bone.StartsWith("upperarm") || bone == "lowerarm_l" || bone == "neck_01" && p.y < 1.535f - m || bone.StartsWith("thigh") && p.y > 0.93f + m);
-            bool Trousers(Vector3 p, string bone, float m) => p.y < 1.03f - m && p.y > (p.x > 0 ? 0.5f : 0.2f) + m
+            float longer = shape != null ? 0.045f : 0; // her points are farther apart here, so skin would show above the boot
+            bool Trousers(Vector3 p, string bone, float m) => p.y < 1.03f - m && p.y > (p.x > 0 ? 0.5f : 0.2f) - longer + m
                 && (bone is "pelvis" or "spine_01" || bone.StartsWith("thigh") || bone.StartsWith("calf"));
             bool Boot(Vector3 p, string bone, float m) => p.x < 0 && p.y < 0.3f - m && (bone.StartsWith("calf") || bone.StartsWith("foot") || bone.StartsWith("ball"));
             bool Metal(Vector3 p, string bone) => p.x < -0.2f && p.y > 1.2f && bone.EndsWith("_r") && bone != "clavicle_r"
@@ -82,7 +86,7 @@ namespace OverclockMall
             void Add(Mesh mesh, Material material)
             {
                 meshes.Add(mesh);
-                cutter.Wear(mesh, material);
+                worn.Add(cutter.Wear(mesh, material));
             }
         }
 

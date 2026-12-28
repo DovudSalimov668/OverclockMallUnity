@@ -22,6 +22,8 @@ namespace OverclockMall
         /// <summary>How the bones stand before the character moves.</summary>
         public Matrix4x4[] Rest { get; }
         public Vector3[] Points => points;
+        /// <summary>For a body of another shape: where a point (on this bone) would be on the usual one.</summary>
+        public Func<Vector3, string, Vector3> Usual { get; set; }
 
         /// <param name="more">Bones the skin doesn't have, for cloth that swings</param>
         public BodyCutter(Transform root, SkinnedMeshRenderer skin, params Transform[] more)
@@ -58,7 +60,7 @@ namespace OverclockMall
             for (int i = 0; i < triangles.Length; i += 3)
                 if (Has(triangles[i]) && Has(triangles[i + 1]) && Has(triangles[i + 2]))
                     for (int k = 0; k < 3; k++) kept.Add(triangles[i + k]);
-            bool Has(int i) => belongs(points[i], boneOf[i]);
+            bool Has(int i) => belongs(Usual == null ? points[i] : Usual(points[i], boneOf[i]), boneOf[i]);
 
             var spots = new Vector3[placeCount];
             for (int i = 0; i < points.Length; i++) spots[places[i]] = points[i];

@@ -22,7 +22,7 @@ namespace OverclockMall
             transform.localScale = Vector3.Scale(usualSize, new Vector3(height * build, height, height * build));
 
             // Longer legs lift the body, so the feet stay on the floor.
-            transform.localPosition = usualPlace + Vector3.up * (LegLength * (Of(BodySize.Legs) - 1) * transform.localScale.y);
+            transform.localPosition = usualPlace + Vector3.up * ((LegLength * (Of(BodySize.Legs) - 1) - (shape != null ? shape.lower : 0)) * transform.localScale.y);
 
             foreach (var (bone, _) in sizes) bone.localScale = Vector3.one;
             sizes.Clear();

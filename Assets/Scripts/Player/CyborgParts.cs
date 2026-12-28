@@ -17,6 +17,7 @@ namespace OverclockMall
         readonly CharacterLook.Choice cloth;
 
         readonly BodyCutter cutter;
+        readonly Vector3 toUsualHead; // the head is drawn for the usual body and then moved
         readonly Vector3[] jacket;
         readonly BoneWeight[] jacketWeights;
         readonly MeshSketch sketch = new();
@@ -26,8 +27,9 @@ namespace OverclockMall
 
         /// <param name="jacket">The spine lies on top of it</param>
         /// <param name="hems">The openings of the jacket. They get a seam in the color of the cloth</param>
-        public CyborgParts(BodyCutter cutter, Mesh jacket, List<Hem> hems, CharacterLook.Choice cloth, Color shell, Color glow)
+        public CyborgParts(BodyCutter cutter, Mesh jacket, List<Hem> hems, CharacterLook.Choice cloth, Color shell, Color glow, Vector3 toUsualHead)
         {
+            this.toUsualHead = toUsualHead;
             Glow = glow;
             (this.hems, this.cloth) = (hems, cloth);
             this.cutter = cutter;
@@ -55,8 +57,10 @@ namespace OverclockMall
             Spine();
             Zipper();
             Seams();
+            int first = sketch.Count;
             Head();
             On("Head", () => HeadGear(gear));
+            sketch.Shift(first, -toUsualHead);
             var mesh = sketch.Build("Machine", true);
             mesh.boneWeights = weights.ToArray();
             mesh.bindposes = cutter.Rest;

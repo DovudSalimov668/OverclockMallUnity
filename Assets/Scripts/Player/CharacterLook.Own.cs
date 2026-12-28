@@ -43,6 +43,13 @@ namespace OverclockMall
         public static float SizeOf(BodySize what) => Mathf.Clamp(PlayerPrefs.GetFloat("body" + what, 1), SmallestSize, LargestSize);
         public static void Resize(BodySize what, float size) => PlayerPrefs.SetFloat("body" + what, Mathf.Clamp(size, SmallestSize, LargestSize));
 
+        /// <summary>The shape of the body: a man or a woman.</summary>
+        public static bool IsWoman
+        {
+            get => PlayerPrefs.GetInt("lookWoman", 0) == 1;
+            set => PlayerPrefs.SetInt("lookWoman", value ? 1 : 0);
+        }
+
         public static void NormalBody()
         {
             foreach (BodySize what in System.Enum.GetValues(typeof(BodySize))) PlayerPrefs.DeleteKey("body" + what);

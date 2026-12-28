@@ -41,7 +41,7 @@ License text: https://creativecommons.org/publicdomain/zero/1.0/
 | `Kenney/Food/*` | [Food Kit](https://opengameart.org/content/food-kit) | Kenney (kenney.nl) |
 | `Kenney/Sounds/jingles_*` | [85 Short Music Jingles](https://opengameart.org/content/85-short-music-jingles) | Kenney (kenney.nl) |
 | `Quaternius/George, Stan` | [Animated Mech Pack](https://opengameart.org/content/animated-mech-pack) | Quaternius |
-| `Cyborg/Body.fbx`, `Hair*.fbx` and pictures | [Universal Base Characters](https://quaternius.itch.io/universal-base-characters) (Standard) | Quaternius |
+| `Cyborg/Body.fbx`, `BodyWoman.fbx`, `Hair*.fbx` and pictures | [Universal Base Characters](https://quaternius.itch.io/universal-base-characters) (Standard) | Quaternius |
 | `Cyborg/Moves.fbx` | [Universal Animation Library](https://quaternius.itch.io/universal-animation-library) (Standard) | Quaternius |
 | `Cyborg/Moves2.fbx` | [Universal Animation Library 2](https://opengameart.org/content/universal-animation-library-2) (Standard) | Quaternius |
 | `Quaternius/Robot.fbx` | [Animated Lowpoly Robot](https://opengameart.org/content/animated-lowpoly-robot) | Quaternius |

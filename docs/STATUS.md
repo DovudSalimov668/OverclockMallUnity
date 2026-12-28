@@ -11,7 +11,7 @@
 - An easier ground floor, and energy fields that protect you at the workbenches
 - 16 close-range weapons with realistic models, recorded sword cuts and punches
 - The Backrooms: ten hand-made levels with a story, five modes, and random levels up to 21, the last one
-- First and third person, photo mode, customizing, own 3D characters
+- First and third person, photo mode, customizing, a man or a woman, own 3D characters
 - Creative mode, thirteen screen styles, changeable keys, sound and video settings
 
 ## Tested
@@ -36,7 +36,7 @@ weaker PCs, and a 15-minute run. The speed was not measured again after the last
 | Chests with loot | Built, 22 in the mall; not played yet |
 | Clearer backpack: type of each item and its slot | Built; not played yet |
 | New weapons in the shop displays and as loot in the mall | Built: 22 wall racks in the shops, you can take the weapons |
-| Moving hair and clothes, body reactions to hits | Built: long hair, buns, jacket, hits and landings |
+| Moving hair and clothes, body reactions to hits | Built: long hair, buns, jacket, hits, and landings where the knees catch the fall |
 | Saving the backpack between two starts | Built; saving and reading 583 items checked, not played yet |
 | The snowboard mountain | Paused |
 | A version for phones | Not started: it needs touch controls and lighter graphics |
