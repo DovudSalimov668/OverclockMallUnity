@@ -17,7 +17,9 @@ namespace OverclockMall
         {
             var distances = new float[32]; // one per layer; 0 means: as far as the camera sees
             distances[LayerMask.NameToLayer(NearLayer)] = VideoSettings.IsWeak ? nearDistance * 0.45f : nearDistance;
-            GetComponent<Camera>().layerCullDistances = distances;
+            var view = GetComponent<Camera>();
+            view.layerCullDistances = distances;
+            if (VideoSettings.IsLeast) view.farClipPlane = Mathf.Min(view.farClipPlane, 90);
         }
     }
 }

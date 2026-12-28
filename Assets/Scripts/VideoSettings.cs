@@ -44,23 +44,24 @@ namespace OverclockMall
         static readonly int[] Scales = { 50, 60, 70, 80, 90, 100, 125, 150 };
 
         // The phone version is built with small textures already, so there they stay FULL.
-        static bool IsPhone => Application.isMobilePlatform;
+        static bool IsPhone => Application.isMobilePlatform || isPretending;
+        static bool isPretending; // for tests on a PC
 
         /// <summary>A phone with 4 GB of memory or less, like the Honor 9 Lite. It starts even lighter.</summary>
-        public static bool IsWeak => IsPhone && SystemInfo.systemMemorySize < 4500;
+        public static bool IsWeak => IsPhone && (SystemInfo.systemMemorySize < 4500 || isPretending);
 
         // What PHONE, LOW, MEDIUM, HIGH and ULTRA stand for
         static readonly (string key, int[] values)[] Presets =
         {
-            ("scale", new[] { IsPhone ? 2 : 0, 2, 3, 5, 5 }), ("shadows", new[] { 0, 1, 2, 3, 4 }), ("textures", IsPhone ? new[] { 2, 2, 2, 2, 2 } : new[] { 0, 1, 2, 2, 2 }),
-            ("detail", new[] { 0, 0, 1, 2, 3 }), ("corners", new[] { 0, 0, 1, 1, 1 }), ("lamps", new[] { 0, 2, 2, 2, 2 })
+            ("scale", new[] { IsPhone && !IsWeak ? 2 : 0, 2, 3, 5, 5 }), ("shadows", new[] { 0, 1, 2, 3, 4 }), ("textures", IsPhone ? new[] { 2, 2, 2, 2, 2 } : new[] { 0, 1, 2, 2, 2 }),
+            ("detail", new[] { 0, 0, 1, 2, 3 }), ("corners", new[] { 0, 0, 1, 1, 1 }), ("lamps", new[] { 0, 2, 2, 2, 2 }), ("light", new[] { 0, 1, 1, 1, 1 })
         };
 
         // The first start on a phone begins with PHONE.
         static int Usual(string key) => IsPhone && (key is "bloom" or "lens") ? 0 : IsPhone && key == "smooth" ? 1
             : IsPhone && Array.Find(Presets, p => p.key == key).values is { } values ? values[0] : key switch
         {
-            "lamps" => 2, "scale" => 5, "shadows" => 3, "textures" or "detail" => 2, "corners" or "bloom" or "lens" => 1, "brightness" => 5, _ => 0
+            "light" => 1, "lamps" => 2, "scale" => 5, "shadows" => 3, "textures" or "detail" => 2, "corners" or "bloom" or "lens" => 1, "brightness" => 5, _ => 0
         };
 
         static int Get(string key) => PlayerPrefs.GetInt(Before + key, Usual(key));
@@ -103,7 +104,7 @@ namespace OverclockMall
             },
             new()
             {
-                name = "QUALITY", hint = "Sets the next six lines together. PHONE is the fastest",
+                name = "QUALITY", hint = "Sets many of the lines below together. PHONE is the fastest",
                 choices = () => Quality < Steps.Length ? Steps : Steps.Append("CUSTOM").ToArray(), get = () => Quality,
                 set = value => Quality = Quality == Steps.Length && value == 4 ? 3 : value // from CUSTOM, one step left is HIGH
             },
@@ -113,6 +114,7 @@ namespace OverclockMall
             Line("detail", "MODEL DETAIL", "How far away models stay fully detailed", "LOW", "MEDIUM", "HIGH", "ULTRA"),
             Line("corners", "DARK CORNERS (SSAO)", "Soft shade where things touch", OffOn),
             Line("lamps", "LAMPS", "FEW: only the closest lamps shine", "FEW", "SOME", "ALL"),
+            new() { name = "LIGHT", hint = "SIMPLE: without shine and bumps, much faster", isShown = () => IsPhone, choices = () => new[] { "SIMPLE", "FULL" }, get = () => Get("light"), set = value => Save("light", value) },
             Line("smooth", "SMOOTH EDGES", "AUTO is best for most. TAA is smoothest, but softer", "AUTO", "OFF", "FXAA", "SMAA", "TAA"),
             Line("bloom", "GLOW", "Light around lamps and signs", OffOn),
             Line("lens", "TAPE AND LENS EFFECTS", "Film grain, bent edges and color fringes", OffOn),
@@ -123,7 +125,7 @@ namespace OverclockMall
         /// <summary>Back to the first start. Resolution and window stay.</summary>
         public static void Reset()
         {
-            foreach (string key in new[] { "scale", "shadows", "textures", "detail", "corners", "lamps", "smooth", "bloom", "lens", "brightness" }) PlayerPrefs.DeleteKey(Before + key);
+            foreach (string key in new[] { "scale", "shadows", "textures", "detail", "corners", "lamps", "light", "smooth", "bloom", "lens", "brightness" }) PlayerPrefs.DeleteKey(Before + key);
             FramePace.Chosen = FrameLimit.Screen;
             FpsCounter.IsShown = true;
             Apply();

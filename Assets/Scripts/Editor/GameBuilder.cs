@@ -31,6 +31,7 @@ namespace OverclockMall.EditorTools
         static void Android(bool onlyPrepare)
         {
             PhoneTextures.SetOthers();
+            PhoneShaders.Make();
             var phone = UnityEditor.Build.NamedBuildTarget.Android;
             PlayerSettings.SetApplicationIdentifier(phone, "com.overclockmall.game"); // the name Android knows the game by: never change it, or saved games are lost
             PlayerSettings.SetScriptingBackend(phone, ScriptingImplementation.IL2CPP); // turns the C# into C++. 64 bit phones need that

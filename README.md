@@ -1,6 +1,6 @@
 # Overclock Mall
 
-A first- and third-person 3D game for Windows, made with Unity. You are a cyborg in an abandoned electronics mall.
+A first- and third-person 3D game for Windows and Android, made with Unity. You are a cyborg in an abandoned electronics mall.
 Collect computer parts, fuse them into mad weapons, and fight the machines that run the place. Behind the mall wait the Backrooms.
 
 It is the Unity version of the browser game [Game](https://github.com/DovudSalimov668/Game).
@@ -102,6 +102,29 @@ git clone https://github.com/DovudSalimov668/OverclockMallUnity.git
 1. Open the folder in Unity Hub. The first start takes a while, because Unity imports all files.
 2. In Unity: **Overclock Mall → Build for Windows**.
 3. The game is in `Builds/Windows`. To share it, send the whole folder, but leave out folders with `DoNotShip` or `BackUpThisFolder` in their name.
+
+## Build the Android app
+
+You also need **Android Build Support** with SDK, NDK and OpenJDK: Unity Hub → Installs → the gear at 6000.7.1f1 → Add modules.
+
+1. In Unity: **Overclock Mall → Build for Android (APK)**. Unity then works for Android, so the Editor shows the lighter phone graphics.
+2. The app is `Builds/Android/Overclock Mall.apk`. Copy it to the phone, open it there and allow the installation.
+3. Back to the PC version: **Overclock Mall → Build for Windows** switches Unity back.
+
+It needs Android 8 or newer and a 64-bit phone. Phones with 4 GB of memory or less start with fewer pixels, 30 frames per second and only the closest lamps.
+A new version installs over the old one and keeps the saved game, as long as it was built on the same computer.
+
+### Play by touch
+
+| Where | What it does |
+|---|---|
+| Left side | Put a finger down and push: walk, or run when you push all the way |
+| Right side | Swipe to look around |
+| Buttons | The same keys as on the PC. MORE shows the rare ones |
+| Quick slots | Tap them (creative mode) |
+
+**All settings → Video → Quality → PHONE** is the fastest. **All settings → Game** makes the buttons and displays see-through.
+On a PC you can try the touch buttons on a touch screen: start `Overclock Mall.exe` with `-touch`.
 
 To test inside Unity, press Play. The game starts with its menu, whichever scene is open.
 

@@ -53,6 +53,7 @@ namespace OverclockMall
                 sunMap = urp.mainLightShadowmapResolution, lampMap = urp.additionalLightsShadowmapResolution,
                 detail = QualitySettings.lodBias, textures = QualitySettings.globalTextureMipmapLimit
             };
+            wasHdr = urp.supportsHDR;
             corners = null;
             foreach (var data in urp.rendererDataList)
                 if (data != null) corners ??= data.rendererFeatures.FirstOrDefault(f => f is ScreenSpaceAmbientOcclusion);
@@ -71,6 +72,8 @@ namespace OverclockMall
             Application.quitting -= End;
             SceneManager.sceneLoaded -= OnScene;
             isRunning = false;
+            urp.supportsHDR = wasHdr;
+            SimpleMaterials.IsOn = false;
             (urp.renderScale, urp.upscalingFilter, urp.shadowDistance, urp.shadowCascadeCount) = (original.scale, original.filter, original.shadows, original.cascades);
             (urp.mainLightShadowmapResolution, urp.additionalLightsShadowmapResolution) = (original.sunMap, original.lampMap);
             (QualitySettings.lodBias, QualitySettings.globalTextureMipmapLimit) = (original.detail, original.textures);
@@ -85,7 +88,11 @@ namespace OverclockMall
             if (height > Lines) Screen.SetResolution(width * Lines / height, Lines, FullScreenMode.FullScreenWindow);
         }
 
-        static void OnScene(Scene scene, LoadSceneMode mode) => ApplyEdges();
+        static void OnScene(Scene scene, LoadSceneMode mode)
+        {
+            ApplyEdges();
+            ApplyPhone();
+        }
 
         // One volume over all others. It only holds what is switched off, and the brightness.
         static void BuildLook()
@@ -105,7 +112,7 @@ namespace OverclockMall
             if (!isRunning) return;
             int scale = Scales[Get("scale")];
             urp.renderScale = original.scale * scale / 100f;
-            urp.upscalingFilter = scale < 100 && !IsWeak ? UpscalingFilterSelection.FSR : original.filter; // a weak phone has no time for it. FSR sharpens the smaller picture
+            urp.upscalingFilter = scale >= 100 ? original.filter : IsWeak ? UpscalingFilterSelection.Linear : UpscalingFilterSelection.FSR; // a weak phone has no time for FSR. FSR sharpens the smaller picture
             ApplyShadows();
             ApplyLamps();
             QualitySettings.globalTextureMipmapLimit = 2 - Get("textures") + original.textures;
@@ -115,6 +122,7 @@ namespace OverclockMall
                 part.active = part == light ? Get("brightness") != 5 : Get(part is Bloom ? "bloom" : "lens") == 0;
             light.gamma.Override(new Vector4(1, 1, 1, (Get("brightness") - 5) * 0.08f));
             ApplyEdges();
+            ApplyPhone();
         }
 
         static void ApplyShadows()

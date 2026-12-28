@@ -71,7 +71,7 @@ namespace OverclockMall
             (gravityBefore, gripBefore) = (player.GravityFactor, player.Grip);
             mall.SetActive(false);
             SceneManager.SetActiveScene(scene); // now its sky and its haze count
-            (view.clearFlags, view.farClipPlane) = (CameraClearFlags.Skybox, FarthestView);
+            (view.clearFlags, view.farClipPlane) = (CameraClearFlags.Skybox, VideoSettings.IsLeast ? 200 : FarthestView);
             VideoSettings.PlaceShadows = ShadowDistance;
             view.useOcclusionCulling = false; // what is visible was only calculated for the mall
             (player.GravityFactor, player.Grip) = (1, 1);

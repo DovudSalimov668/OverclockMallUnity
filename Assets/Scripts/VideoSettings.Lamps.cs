@@ -11,7 +11,7 @@ namespace OverclockMall
 
         static void ApplyLamps()
         {
-            int most = Get("lamps") switch { 0 => 4, 1 => 10, _ => int.MaxValue };
+            int most = Get("lamps") switch { 0 => IsWeak ? 2 : 4, 1 => 10, _ => int.MaxValue };
             if (lamps == null && most == int.MaxValue) return; // as built: nothing to do
             if (lamps == null) lamps = look.gameObject.AddComponent<LampLimit>();
             lamps.Most = most;
