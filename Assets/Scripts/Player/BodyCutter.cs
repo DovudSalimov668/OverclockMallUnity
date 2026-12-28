@@ -54,6 +54,12 @@ namespace OverclockMall
             placeCount = known.Count;
         }
 
+        /// <summary>Hangs the points on other bones. The pieces are still cut by the old ones.</summary>
+        public void Hang(Func<Vector3, string, BoneWeight, BoneWeight> change)
+        {
+            for (int i = 0; i < weights.Length; i++) weights[i] = change(original[i], boneOf[i], weights[i]);
+        }
+
         /// <param name="belongs">Tells for a place and its bone if it is part of the piece</param>
         /// <param name="thick">How far the piece stands off the skin, in meters</param>
         /// <param name="smooth">How often it is smoothed. Cloth doesn't show every muscle.</param>

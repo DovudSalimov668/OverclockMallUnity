@@ -61,7 +61,8 @@ namespace OverclockMall
         {
             firstJacketBone = skin.bones.Length;
             var reshape = MoveJoints();
-            cutter = new BodyCutter(transform, skin, reshape, jacketBones ??= JacketBones()) { Usual = Usual };
+            cutter = new BodyCutter(transform, skin, reshape, (jacketBones ??= JacketBones()).Concat(PlaceFat(reshape)).ToArray()) { Usual = Usual };
+            cutter.Hang((p, bone, old) => HangOnFat(p, bone, old, firstJacketBone + jacketBones.Length));
             // "m" makes the piece smaller: skin under the clothes is only left at their edges.
             bool Jacket(Vector3 p, string bone, float m) => p.y > 0.915f + m && p.x > -0.235f + m && p.x < 0.665f - m
                 && (bone == "pelvis" || bone.StartsWith("spine") || bone.StartsWith("clavicle") || bone.StartsWith("upperarm") || bone == "lowerarm_l" || bone == "neck_01" && p.y < 1.535f - m || bone.StartsWith("thigh") && p.y > 0.93f + m);
