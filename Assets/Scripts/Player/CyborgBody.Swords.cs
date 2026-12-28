@@ -16,7 +16,7 @@ namespace OverclockMall
             /// <param name="point">Where the blade points</param>
             /// <param name="edge">Where its sharp side looks: the way it cuts</param>
             public Pose(float at, Vector3 fist, Vector3 point, Vector3 edge) => (this.at, this.fist, blade) = (at, fist, Quaternion.LookRotation(point, edge));
-            Pose(float at, Vector3 fist, Quaternion blade) => (this.at, this.fist, this.blade) = (at, fist, blade);
+            public Pose(float at, Vector3 fist, Quaternion blade) => (this.at, this.fist, this.blade) = (at, fist, blade);
 
             public static Pose Mix(Pose a, Pose b, float t) => new(0, Vector3.LerpUnclamped(a.fist, b.fist, t), Quaternion.Slerp(a.blade, b.blade, t));
         }
@@ -49,6 +49,7 @@ namespace OverclockMall
             if (IsSamurai)
             {
                 cut = cutAge > cutSeconds + 0.35f ? 0 : (cut + 1) % Forms.Length;
+                gesture = null;
                 (from, cutAge, cutSeconds, blow) = (now, 0, Mathf.Clamp(seconds * 1.15f, 0.42f, 0.85f), null);
                 return;
             }
@@ -61,7 +62,7 @@ namespace OverclockMall
         }
 
         /// <summary>You hit something: the blade gets stuck for a blink, so you feel it.</summary>
-        public void StopBlade(float seconds) => frozen = seconds;
+        public void StopBlade(float seconds) => (frozen, stainedFor) = (seconds, CalmSeconds);
 
         /// <summary>Holds the sword with both hands. Call it after the animation.</summary>
         /// <param name="stretch">How far a shoulder may come forward to reach the handle, in meters</param>
@@ -71,7 +72,7 @@ namespace OverclockMall
             float time = Time.deltaTime * Hurry;
             if (frozen > 0) (frozen, time) = (frozen - time, 0);
             cutAge += time;
-            now = At(cutAge / cutSeconds);
+            now = At(cutAge / cutSeconds, time);
             float part = cutAge / cutSeconds;
             CutForce = Mathf.Clamp01(1 - Mathf.Abs(part - (IsSamurai ? 0.33f : HardMoment)) / 0.16f);
 
@@ -89,7 +90,15 @@ namespace OverclockMall
             if (bothHands)
             {
                 // The sword lies in the right hand as that hand really is, so the left one takes that line.
-                Grip(0, Vector3.Lerp(hand.position, middle.position, 0.75f) - FistUp * (IsSamurai ? HandsApart : 0.1f), Quaternion.LookRotation(FistUp, FistForward), eyes, stretch);
+                Vector3 handle = Vector3.Lerp(hand.position, middle.position, 0.75f) - FistUp * (IsSamurai ? HandsApart : 0.1f);
+                var turn = Quaternion.LookRotation(FistUp, FistForward);
+                float share = IsSamurai ? LeftOnHandle() : 1;
+                if (share < 1)
+                {
+                    handle = Vector3.Lerp(eyeShift + eyes.TransformPoint(AtTheHip), handle, share);
+                    turn = Quaternion.Slerp(eyes.rotation * Quaternion.LookRotation(new Vector3(0.35f, 0.3f, 0.9f), new Vector3(0.5f, -0.6f, 0.4f)), turn, share);
+                }
+                Grip(0, handle, turn, eyes, stretch);
                 return;
             }
             // The free hand keeps the balance.
@@ -97,9 +106,9 @@ namespace OverclockMall
             Bend(arms[0], eyeShift + eyes.TransformPoint(free), eyes.TransformDirection(new Vector3(-0.75f, -1, -0.2f)));
         }
 
-        Pose At(float part)
+        Pose At(float part, float time)
         {
-            if (IsSamurai) return Samurai(part);
+            if (IsSamurai) return Samurai(part, time);
             var b = cut < 0 || cut >= SwordCuts ? null : blows[FirstSword + cut];
             if (b?.places == null || part >= 1) return Ready;
             // The hard part is over in a blink. Here it takes longer than in the recording, so your eyes can follow.

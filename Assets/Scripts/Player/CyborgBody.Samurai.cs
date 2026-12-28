@@ -10,11 +10,8 @@ namespace OverclockMall
         const float HandsApart = 0.14f;
         const float DrawnBack = 0.2f, Through = 0.42f, Stopped = 0.68f; // parts of the whole cut
 
-        /// <summary>True for a katana. Other blades keep their own cuts.</summary>
-        public bool IsSamurai { get; set; }
-
         // Chudan no kamae, the middle guard: the point looks at the throat of the enemy, the edge down.
-        static readonly Pose Chudan = new(1, new(0.09f, -0.33f, 0.47f), new(-0.2f, 0.95f, 0.85f), new(0, -0.85f, 0.95f));
+        static Pose Chudan => new(1, new(0.09f, -0.33f, 0.47f), new(-0.2f, 0.95f, 0.85f), new(0, -0.85f, 0.95f));
 
         static readonly Pose[][] Forms =
         {
@@ -61,9 +58,9 @@ namespace OverclockMall
         };
 
         // In a flowing order: each cut starts about where the last one ended.
-        Pose Samurai(float part)
+        Pose Samurai(float part, float time)
         {
-            if (cut < 0 || part >= 1) return Chudan;
+            if (cut < 0 || part >= 1) return Calm(time);
             var form = Forms[cut % Forms.Length];
             if (part < DrawnBack) return Pose.Mix(from, form[0], Mathf.SmoothStep(0, 1, part / DrawnBack));
             for (int i = 1; i < form.Length; i++)
