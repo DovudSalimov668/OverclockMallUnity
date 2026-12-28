@@ -58,6 +58,12 @@ namespace OverclockMall.EditorTools
 
         static void Make(string file, BuildTarget target, BuildTargetGroup group, BuildOptions options)
         {
+            // Unity can also switch in the middle of a build, but then it throws away the light of all materials.
+            if (EditorUserBuildSettings.activeBuildTarget != target && !EditorUserBuildSettings.SwitchActiveBuildTarget(group, target))
+            {
+                Debug.LogError($"Unity could not switch to {target}. Are its parts installed? See Unity Hub, Installs.");
+                return;
+            }
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(), // the start menu first, then the mall
