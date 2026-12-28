@@ -41,11 +41,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 5ef6841ed6c6377428ec2c8636ba4d6e, type: 3}
-        m_Scale: {x: 0.41666666, y: 0.41666666}
+        m_Texture: {fileID: 2800000, guid: a61f25a4929b5474ca2036341bc9e228, type: 3}
+        m_Scale: {x: 0.33333334, y: 0.33333334}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: f00f3628e66c4d540b006eb2548be1d9, type: 3}
+        m_Texture: {fileID: 2800000, guid: c4599d657658bd54cb9c75d82418d0dd, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DetailAlbedoMap:
@@ -65,11 +65,11 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 5ef6841ed6c6377428ec2c8636ba4d6e, type: 3}
-        m_Scale: {x: 0.41666666, y: 0.41666666}
+        m_Texture: {fileID: 2800000, guid: a61f25a4929b5474ca2036341bc9e228, type: 3}
+        m_Scale: {x: 0.33333334, y: 0.33333334}
         m_Offset: {x: 0, y: 0}
     - _MetallicGlossMap:
-        m_Texture: {fileID: 2800000, guid: 8881418b96ba2564aba55b65a7155822, type: 3}
+        m_Texture: {fileID: 2800000, guid: 6ee357b352c31bd4394b381ed3517189, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
@@ -134,8 +134,8 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.41568628, g: 0.42352942, b: 0.4392157, a: 1}
-    - _Color: {r: 0.41568625, g: 0.4235294, b: 0.43921566, a: 1}
+    - _BaseColor: {r: 0.8392157, g: 0.85490197, b: 0.8784314, a: 1}
+    - _Color: {r: 0.8392157, g: 0.85490197, b: 0.8784314, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []

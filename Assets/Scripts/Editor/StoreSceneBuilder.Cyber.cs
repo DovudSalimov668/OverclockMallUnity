@@ -9,6 +9,7 @@ namespace OverclockMall.EditorTools
     // The implant that slows down time, and the light around swords.
     public static partial class StoreSceneBuilder
     {
+        // Swords, throwing stars and slow time, cut from recordings (see CREDITS.md).
         const string OwnSounds = "Assets/Sounds/";
 
         static AudioClip Own(string name) => Load<AudioClip>($"{OwnSounds}{name}.ogg");

@@ -135,11 +135,11 @@ namespace OverclockMall.EditorTools
             Set(menu, "text", text);
             Set(menu, "record", record);
             Set(menu, "sounds", sounds);
-            Set(menu, "hover", Clip("click_001"));
+            Set(menu, "hover", Real("ui_click", Clip("click_001")));
             Set(menu, "click", click);
             Set(looks, "sounds", sounds);
             Set(looks, "model", stage.GetComponentInChildren<CyborgBody>());
-            Set(looks, "pick", Clip("click_001"));
+            Set(looks, "pick", Real("ui_click", Clip("click_001")));
         }
 
         // One large row. It is wider than its letters, so the mouse finds it easily.

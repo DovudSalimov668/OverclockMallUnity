@@ -115,9 +115,6 @@ namespace OverclockMall.EditorTools
             var gate = new GameObject("Backrooms Gate").AddComponent<BackroomsGate>(); // not in the mall: it stays awake while the mall sleeps
             Set(gate, "player", Object.FindAnyObjectByType<PlayerMovement>());
             Set(gate, "hud", Object.FindAnyObjectByType<Hud>());
-            var fall = Loudspeaker("Fall", gate.transform);
-            fall.clip = Real("vhs_boom", Clip("click_001"));
-            Set(gate, "fall", fall);
 
             var holder = new GameObject("Level Doors").transform;
             holder.SetParent(store);

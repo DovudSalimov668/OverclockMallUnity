@@ -40,6 +40,12 @@ namespace OverclockMall
             Arrive(mood.Floor);
         }
 
+        // The mall falls asleep while you are in another world: no half faded title may stay.
+        void OnDisable()
+        {
+            if (banner != null) banner.alpha = 0; // it is already gone when the game ends
+        }
+
         void OnDestroy() => mood.Changed -= Arrive;
 
         void Arrive(int floor)

@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace OverclockMall
 {
-    // Fencing. Every cut is a row of poses: swing back, cut, follow through, back to rest. The next cut starts
-    // where the last one ended, so quick clicks make one flowing combo out of four different cuts.
+    // Fencing. The cuts are recorded, see CyborgBody.Punches.cs. The next cut starts where the last one ended,
+    // so quick clicks make one flowing combo out of three different cuts.
     public partial class CyborgBody
     {
         /// <summary>One moment of a cut, seen from the eyes.</summary>
@@ -22,41 +22,13 @@ namespace OverclockMall
         }
 
         static readonly Pose Ready = new(1, new(0.17f, -0.3f, 0.45f), new(-0.3f, 0.9f, 0.5f), new(-0.35f, -0.45f, 1));
-        static readonly Pose[][] Cuts =
-        {
-            new Pose[] // from the right shoulder down to the left
-            {
-                new(0.2f, new(0.31f, -0.05f, 0.4f), new(0.6f, 0.85f, -0.1f), new(-0.5f, 0.3f, 1)),
-                new(0.32f, new(0.08f, -0.14f, 0.6f), new(0, 0.45f, 1), new(-0.8f, -0.8f, 0.2f)),
-                new(0.44f, new(-0.17f, -0.25f, 0.54f), new(-0.95f, -0.12f, 0.6f), new(-0.4f, -0.9f, -0.4f)),
-                new(0.6f, new(-0.19f, -0.27f, 0.5f), new(-1, -0.1f, 0.42f), new(-0.3f, -0.9f, -0.4f))
-            },
-            new Pose[] // back from the left, level
-            {
-                new(0.16f, new(-0.24f, -0.2f, 0.42f), new(-1, 0.15f, 0.15f), new(0.1f, 0.1f, 1)),
-                new(0.3f, new(0.05f, -0.17f, 0.62f), new(-0.1f, 0.1f, 1), new(1, 0.1f, 0.1f)),
-                new(0.42f, new(0.28f, -0.2f, 0.52f), new(0.9f, 0.16f, 0.6f), new(0.3f, -0.1f, -1)),
-                new(0.6f, new(0.3f, -0.22f, 0.48f), new(1, 0.25f, 0.4f), new(0.1f, -0.1f, -1))
-            },
-            new Pose[] // up from below
-            {
-                new(0.18f, new(0.27f, -0.4f, 0.4f), new(0.55f, -0.65f, 0.3f), new(-0.2f, 0.2f, 1)),
-                new(0.31f, new(0.08f, -0.22f, 0.62f), new(0.1f, 0, 1), new(-0.4f, 1, 0.1f)),
-                new(0.43f, new(-0.12f, 0, 0.5f), new(-0.45f, 1, 0.2f), new(-0.4f, 0.4f, -1)),
-                new(0.6f, new(-0.12f, 0.03f, 0.44f), new(-0.4f, 1, -0.1f), new(-0.4f, 0.2f, -1))
-            },
-            new Pose[] // with all your strength from above
-            {
-                new(0.26f, new(0.03f, 0.06f, 0.38f), new(0.05f, 0.75f, -0.75f), new(0, 0.8f, 0.7f)),
-                new(0.38f, new(0.02f, -0.06f, 0.62f), new(0, 0.6f, 1), new(0, -1, 0.5f)),
-                new(0.48f, new(0, -0.27f, 0.62f), new(-0.05f, -0.12f, 1), new(0, -1, -0.4f)),
-                new(0.66f, new(0, -0.29f, 0.58f), new(-0.06f, -0.16f, 1), new(0, -1, -0.5f))
-            }
-        };
+        const float HardMoment = 0.16f; // when the recorded cuts are fastest
+        const int FirstSword = 3, SwordCuts = 3, FromAbove = 2; // in the list of blows
 
         Pose now = Ready, from = Ready;
         float cutAge = 9, cutSeconds = 0.5f, frozen, bladeWalk;
         int cut = -1;
+        readonly Quaternion[] armTurns = new Quaternion[6];
         Vector3[] homes; // where the shoulders belong
         Quaternion lag = Quaternion.identity;
         Quaternion lastLook = Quaternion.identity;
@@ -64,21 +36,22 @@ namespace OverclockMall
         /// <summary>1 is normal. With the Sandevistan you move faster than the world around you.</summary>
         public float Hurry { get; set; } = 1;
         /// <summary>True while the blade is fast: then it leaves a trail.</summary>
-        public bool IsCutting => cutAge < cutSeconds * 0.56f && cutAge > cutSeconds * 0.12f;
+        public bool IsCutting => cutAge < cutSeconds * 0.4f && cutAge > cutSeconds * 0.07f;
         /// <summary>0 to 1: how far into the hard part of the cut you are. The camera and the body go along.</summary>
         public float CutForce { get; private set; }
         /// <summary>Where the last cut goes to: -1 left, 1 right.</summary>
-        public float CutSide => cut switch { 0 => -1, 1 => 1, 2 => -0.5f, _ => 0 };
+        public float CutSide => cut switch { 0 => -1, 1 => 1, _ => -0.5f };
 
-        /// <summary>The next cut of the combo. After a break it starts again with the first.</summary>
-        public void Slice(float seconds)
+        /// <summary>The next cut of the combo. After a break it starts again with the first. Heavy weapons only strike down from above.</summary>
+        public void Slice(float seconds, bool isBehind, bool isHeavy = false)
         {
-            cut = cutAge > cutSeconds + 0.35f ? 0 : (cut + 1) % Cuts.Length;
-            (from, cutAge, cutSeconds) = (now, 0, Mathf.Clamp(seconds * 1.15f, 0.3f, 0.75f));
+            cut = isHeavy ? FromAbove : cutAge > cutSeconds + 0.35f ? 0 : (cut + 1) % SwordCuts;
+            (from, cutAge, cutSeconds) = (now, 0, Mathf.Clamp(seconds * 1.15f, 0.35f, isHeavy ? 1.2f : 0.8f));
+            var next = blows[FirstSword + cut];
+            if (next.places == null) return; // a scene without the new movements
+            next.seconds = cutSeconds;
+            Strike(next, isBehind);
         }
-
-        /// <summary>The shoulders turn into the cut. For the view from behind, before the arms.</summary>
-        public void Twist(Vector3 up) => chest.Rotate(up, 14 + CutForce * CutSide * 34, Space.World);
 
         /// <summary>You hit something: the blade gets stuck for a blink, so you feel it.</summary>
         public void StopBlade(float seconds) => frozen = seconds;
@@ -93,7 +66,7 @@ namespace OverclockMall
             cutAge += time;
             now = At(cutAge / cutSeconds);
             float part = cutAge / cutSeconds;
-            CutForce = Mathf.Clamp01(1 - Mathf.Abs(part - 0.36f) / 0.2f);
+            CutForce = Mathf.Clamp01(1 - Mathf.Abs(part - HardMoment) / 0.16f);
 
             // The sword is heavy: when you look around it comes a little later. And it sways when you walk.
             lag = Quaternion.Slerp(lag * (Quaternion.Inverse(eyes.rotation) * lastLook), Quaternion.identity, 1 - Mathf.Exp(-13 * Time.deltaTime));
@@ -118,21 +91,35 @@ namespace OverclockMall
 
         Pose At(float part)
         {
-            if (cut < 0 || part >= 1) return Ready;
-            var last = from;
-            float start = 0;
-            foreach (var next in Cuts[cut])
+            var b = cut < 0 ? null : blows[FirstSword + cut];
+            if (b?.places == null || part >= 1) return Ready;
+            // The hard part is over in a blink. Here it takes longer than in the recording, so your eyes can follow.
+            float moment = part < 0.36f ? Mathf.Lerp(0.05f, 0.27f, part / 0.36f) : Mathf.Lerp(0.27f, 1, (part - 0.36f) / 0.64f);
+            float at = Mathf.Lerp(b.start, 1, moment) * Moments;
+            int i = Mathf.Min(Moments - 1, (int)at);
+            Vector3 place = Vector3.Lerp(b.places[i, 1], b.places[i + 1, 1], at - i);
+            var turn = Quaternion.Slerp(b.turns[i, 1], b.turns[i + 1, 1], at - i);
+            // The recorded arm swings far around the body. This keeps the fist where you can see it.
+            Vector3 fist = new(place.x * 0.55f, Mathf.Clamp(place.y - 0.1f, -0.4f, 0.06f), Mathf.Clamp(place.z + 0.3f, 0.36f, 0.66f));
+            Pose recorded = new(part, fist, turn * Vector3.up, turn * Vector3.forward);
+            return part < 0.06f ? Pose.Mix(from, recorded, part / 0.06f) : Pose.Mix(recorded, Ready, Mathf.SmoothStep(0, 1, (part - 0.4f) / 0.5f));
+        }
+
+        /// <summary>The same, seen from behind: during a cut the arms do exactly what was recorded.</summary>
+        public void FenceBehind(Transform eyes, float speed, bool bothHands, Vector3 up)
+        {
+            arms ??= new[] { FindArm("_l"), FindArm("_r") };
+            float recorded = blow is { isSword: true, places: not null } ? Mathf.Clamp01(Mathf.Min(blowAge / 0.05f, (blow.seconds - blowAge) / 0.2f)) : 0;
+            chest.Rotate(up, (14 + CutForce * CutSide * 34) * (1 - recorded), Space.World);
+            for (int i = 0; i < 2; i++) (armTurns[i * 3], armTurns[i * 3 + 1], armTurns[i * 3 + 2]) = (arms[i].upper.rotation, arms[i].lower.rotation, arms[i].hand.rotation);
+            Fence(eyes, speed, bothHands, 0.07f);
+            if (recorded <= 0) return;
+            for (int i = 0; i < 2; i++)
             {
-                if (part < next.at)
-                {
-                    float t = (part - start) / (next.at - start);
-                    // The way back is soft, the cut itself is straight and fast.
-                    if (start == 0) t = Mathf.Sin(t * Mathf.PI / 2);
-                    return Pose.Mix(last, next, t);
-                }
-                (last, start) = (next, next.at);
+                arms[i].upper.rotation = Quaternion.Slerp(arms[i].upper.rotation, armTurns[i * 3], recorded);
+                arms[i].lower.rotation = Quaternion.Slerp(arms[i].lower.rotation, armTurns[i * 3 + 1], recorded);
+                arms[i].hand.rotation = Quaternion.Slerp(arms[i].hand.rotation, armTurns[i * 3 + 2], recorded);
             }
-            return Pose.Mix(last, Ready, Mathf.SmoothStep(0, 1, (part - start) / (1 - start)));
         }
 
         // One hand around the handle: the thumb toward the blade, the knuckles toward the edge.

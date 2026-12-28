@@ -11,7 +11,8 @@ namespace OverclockMall
     [RequireComponent(typeof(Animation))]
     public partial class CyborgBody : MonoBehaviour
     {
-        const float WalkPace = 1, JogPace = 5.6f, SprintPace = 8.8f, WalkUntil = 2.4f, JogUntil = 6;
+        const float WalkPace = 1, JogPace = 6.2f, SprintPace = 9.3f; // how fast the recorded person moved, in meters per second
+        const float WalkEarly = 0.08f, JogEarly = 0.06f, SprintEarly = 0.16f; // so the left foot lands at the same moment in all three
         const string Aim = "Pistol_Idle_Loop", Guard = "Sword_Idle";
 
         [SerializeField] SkinnedMeshRenderer skin, eyebrows;
@@ -19,31 +20,35 @@ namespace OverclockMall
 
         readonly List<Mesh> meshes = new();
         Animation moves;
-        Transform chest, hand, index, pinky, middle;
+        Transform chest, skull, hand, index, pinky, middle;
         float busyUntil;
         string held; // the pose of the arms, or null
 
         /// <summary>The middle of the right palm.</summary>
-        public Vector3 Palm => Vector3.Lerp(hand.position, middle.position, 0.75f);
+        public Vector3 Palm => GuestPalm() ?? Vector3.Lerp(hand.position, middle.position, 0.75f);
         /// <summary>Where a blade in the fist points.</summary>
         public Vector3 FistUp => (index.position - pinky.position).normalized;
         public Vector3 FistForward => (middle.position - hand.position).normalized;
 
         void Awake()
         {
+            RememberRest();
+            soft = gameObject.AddComponent<SoftBones>();
+            SoftenHair();
             TakeCopies();
             BuildBody();
             ApplyLook();
             CutArms();
             Transform Bone(string name) => skin.bones.First(b => b.name == name);
-            (chest, hand, index, pinky, middle) = (Bone("spine_02"), Bone("hand_r"), Bone("index_01_r"), Bone("pinky_01_r"), Bone("middle_01_r"));
+            (chest, skull, hand, index, pinky, middle) = (Bone("spine_02"), Bone("Head"), Bone("hand_r"), Bone("index_01_r"), Bone("pinky_01_r"), Bone("middle_01_r"));
             moves = GetComponent<Animation>();
             PrepareMoments(Bone("spine_01"));
-            foreach (string name in new[] { Aim, Guard, "Pistol_Shoot", "Sword_Attack", "Punch_Cross" })
+            foreach (string name in new[] { Aim, Guard, "Pistol_Shoot", "Sword_Attack" })
             {
                 moves[name].layer = name is Aim or Guard ? 1 : 2;
                 moves[name].AddMixingTransform(Bone("spine_01"), true);
             }
+            LearnPunches();
             // Without this, the first moment shows the pose of the file: arms stretched out.
             moves.Play("Idle_Loop");
             moves.Sample();
@@ -51,7 +56,8 @@ namespace OverclockMall
 
         void BuildBody()
         {
-            cutter = new BodyCutter(transform, skin);
+            firstJacketBone = skin.bones.Length;
+            cutter = new BodyCutter(transform, skin, JacketBones());
             // "m" makes the piece smaller: skin under the clothes is only left at their edges.
             bool Jacket(Vector3 p, string bone, float m) => p.y > 0.915f + m && p.x > -0.235f + m && p.x < 0.665f - m
                 && (bone == "pelvis" || bone.StartsWith("spine") || bone.StartsWith("clavicle") || bone.StartsWith("upperarm") || bone == "lowerarm_l" || bone == "neck_01" && p.y < 1.535f - m || bone.StartsWith("thigh") && p.y > 0.93f + m);
@@ -62,6 +68,7 @@ namespace OverclockMall
                 || p.x > 0 && p.y < 0.5f && (bone.StartsWith("calf") || bone.StartsWith("foot") || bone.StartsWith("ball"));
 
             coat = cutter.Cut("Jacket", (p, b) => Jacket(p, b, 0), 0.021f, 5);
+            SoftenJacket(coat); // before the seams, they take over its bones
             hems = Hem.Straighten(coat);
             Add(coat, jacket);
             Add(cutter.Cut("Trousers", (p, b) => Trousers(p, b, 0), 0.013f, 5), trousers);
@@ -82,12 +89,10 @@ namespace OverclockMall
         /// <param name="speed">In meters per second; less than 0 when you walk backward</param>
         public void Move(float speed, bool isFlying, bool isDead)
         {
-            float pace = Mathf.Abs(speed);
-            string wanted = isDead ? "Death01" : isFlying ? "Jump_Loop" : pace < 0.3f ? "Idle_Loop"
-                : pace < WalkUntil ? "Walk_Loop" : pace < JogUntil ? "Jog_Fwd_Loop" : "Sprint_Loop";
-            float natural = wanted switch { "Walk_Loop" => WalkPace, "Jog_Fwd_Loop" => JogPace, "Sprint_Loop" => SprintPace, _ => 0 };
-            moves[wanted].speed = (natural > 0 ? speed / natural : 1) * Hurry;
-            if (!moves.IsPlaying(wanted)) moves.CrossFade(wanted, 0.18f / Hurry);
+            MoveBlow();
+            if (isDead) Only("Death01", Hurry, 0.15f);
+            else if (isFlying) Only("Jump_Loop", Hurry, 0.2f);
+            else Walk(speed);
             if (isDead) Hold(null);
         }
 
@@ -101,9 +106,9 @@ namespace OverclockMall
             held = pose;
         }
 
-        public void Attack(bool isGun, bool isEmpty = false)
+        public void Attack(bool isGun)
         {
-            string move = isGun ? "Pistol_Shoot" : isEmpty ? "Punch_Cross" : "Sword_Attack";
+            string move = isGun ? "Pistol_Shoot" : "Sword_Attack";
             float speed = (isGun ? 1.6f : 2.4f) * Hurry;
             if (Time.time < busyUntil && isGun) return; // fast guns would shake the arms
             (moves[move].time, moves[move].speed) = (0, speed);

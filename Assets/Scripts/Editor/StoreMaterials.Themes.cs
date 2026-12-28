@@ -9,7 +9,7 @@ namespace OverclockMall.EditorTools
         static (float width, float height) SizeOf(string picture) => picture switch
         {
             "Plaster" => (4, 2), "Bricks" => (2.4f, 1.2f), "ConcreteSmooth" => (6, 3), "ConcreteOld" => (3.2f, 3.2f),
-            "TilesBlue" => (1.2f, 1.2f), "TilesWhite" => (1.6f, 1.6f), "Tech" => (2, 2), "Plate" => (2, 2), "Marble" => (2.8f, 2.8f),
+            "TilesBlue" => (1.2f, 1.2f), "TilesWhite" => (1.6f, 1.6f), "Tech" => (2, 2), "Plate" => (2, 2), "Marble" => (2.8f, 2.8f), "MallTiles" => (5, 5),
             "Ceiling" => (2.4f, 2.4f), "Powder" => (1.5f, 1.5f), "Rock" => (4, 4), "Snow" => (3, 3), _ => (2.4f, 2.4f)
         };
 

@@ -22,7 +22,7 @@ namespace OverclockMall
         public override bool IsOpen => isOpen;
         public override bool CanOpen(Backpack backpack) => backpack.Items.Any(i => i.Id == Card);
         public override string Prompt(Backpack backpack) => CanOpen(backpack)
-            ? "Hold <b>E</b> to use the keycard"
+            ? Keys.Tell("Hold <b>E</b> to use the keycard")
             : "<color=#ff6b6b>Locked.</color> A small light blinks red: it wants a keycard.";
 
         void Start() => robots.Broken += DropCard;

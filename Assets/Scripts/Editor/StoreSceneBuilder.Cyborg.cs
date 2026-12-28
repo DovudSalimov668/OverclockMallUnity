@@ -11,7 +11,8 @@ namespace OverclockMall.EditorTools
         {
             "Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Jump_Loop", "Death01",
             "Pistol_Idle_Loop", "Pistol_Shoot", "Sword_Idle", "Sword_Attack", "Punch_Cross",
-            "Jump_Start", "Jump_Land", "Roll", "Hit_Chest", "Hit_Head", "PickUp_Table", "Pistol_Reload", "Spell_Simple_Shoot", "Interact", "Punch_Jab",
+            "Jump_Start", "Jump_Land", "Roll", "Hit_Chest", "Hit_Head", "PickUp_Table", "Pistol_Reload", "Spell_Simple_Shoot", "Interact", "Punch_Jab", "Melee_Hook", "Melee_Hook_Rec",
+            "Sword_Regular_A", "Sword_Regular_A_Rec", "Sword_Regular_B", "Sword_Regular_B_Rec", "Sword_Regular_C",
             "Crouch_Idle_Loop", "Crouch_Fwd_Loop", "Swim_Fwd_Loop", "Sitting_Idle_Loop", "Driving_Loop", "Fixing_Kneeling", "Dance_Loop"
         };
 
@@ -46,7 +47,7 @@ namespace OverclockMall.EditorTools
 
             var moves = model.TryGetComponent<Animation>(out var old) ? old : model.AddComponent<Animation>();
             moves.playAutomatically = false;
-            var clips = AssetDatabase.LoadAllAssetsAtPath(CyborgImporter.Folder + "Moves.fbx").OfType<AnimationClip>().ToList();
+            var clips = new[] { "Moves.fbx", "Moves2.fbx" }.SelectMany(f => AssetDatabase.LoadAllAssetsAtPath(CyborgImporter.Folder + f)).OfType<AnimationClip>().ToList();
             foreach (string name in CyborgMoves) moves.AddClip(clips.First(c => c.name == name), name);
 
             var cyborg = model.AddComponent<CyborgBody>();

@@ -18,14 +18,29 @@ namespace OverclockMall
         [SerializeField] Button continueButton, quitButton, menuButton;
         [SerializeField, Tooltip("These three are only in the mall")] Button robotsButton, creativeButton, viewButton;
 
+        Text menuText;
+        string menuName;
+
         void Awake()
         {
             window.SetActive(false);
             if (GetComponentInParent<AccentPaint>() is { } paint) SkinPicker.AddTo(continueButton.transform.parent, Vector2.one, new(-210, -62), paint);
+            SettingsPage.AddTo(continueButton.transform.parent, Vector2.one, new(-507, -62)).Closed += ShowSliders;
+            if (view != null) // only in the mall: in the Backrooms you could look through the walls
+            {
+                var photo = PhotoMode.AddTo(movement, view);
+                FramePicker.MakeButton(continueButton.transform.parent, Vector2.one, new(-745, -62), 210, () =>
+                {
+                    SetOpen(false);
+                    photo.Open();
+                }).text = "PHOTO MODE [P]";
+            }
             continueButton.onClick.AddListener(() => SetOpen(false));
             quitButton.onClick.AddListener(Quit);
             menuButton.onClick.AddListener(ToMenu);
-            if (BackroomsGate.IsVisit) menuButton.GetComponentInChildren<Text>().text = "BACK TO THE MALL";
+            foreach (var line in window.GetComponentsInChildren<Text>(true)) if (line.text.StartsWith("OVERCLOCK MALL")) line.enabled = false; // it ran under the keys
+            menuText = menuButton.GetComponentInChildren<Text>();
+            menuName = menuText.text;
             if (robotsButton == null) return;
             robotsButton.onClick.AddListener(() =>
             {
@@ -47,26 +62,32 @@ namespace OverclockMall
         void Start()
         {
             // First show the saved values, and only then listen for changes.
-            volume.value = settings.Volume;
-            sensitivity.value = settings.Sensitivity;
-            viewAngle.value = settings.ViewAngle;
-            ShowNumbers();
+            ShowSliders();
             volume.onValueChanged.AddListener(value => { settings.Volume = value; ShowNumbers(); });
             sensitivity.onValueChanged.AddListener(value => { settings.Sensitivity = value; ShowNumbers(); });
             viewAngle.onValueChanged.AddListener(value => { settings.ViewAngle = value; ShowNumbers(); });
+        }
+
+        void ShowSliders()
+        {
+            volume.SetValueWithoutNotify(settings.Volume);
+            sensitivity.SetValueWithoutNotify(settings.Sensitivity);
+            viewAngle.SetValueWithoutNotify(settings.ViewAngle);
+            ShowNumbers();
         }
 
         // Update runs before every LateUpdate, and the other windows close in LateUpdate. So when
         // Esc closes one of them, this menu still sees it open and stays away.
         void Update()
         {
-            if (Keyboard.current?.escapeKey.wasPressedThisFrame != true) return;
+            if (Keyboard.current?.escapeKey.wasPressedThisFrame != true || SettingsPage.IsListening) return;
             if (window.activeSelf) SetOpen(false);
             else if (!movement.MouseIsFree) SetOpen(true);
         }
 
         void SetOpen(bool open)
         {
+            if (open) menuText.text = BackroomsGate.IsVisit ? "TO THE MALL" : menuName;
             if (open) ShowNumbers(); // the view can also be changed with a key
             window.SetActive(open);
             movement.MouseIsFree = open;

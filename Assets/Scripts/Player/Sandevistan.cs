@@ -33,7 +33,7 @@ namespace OverclockMall
         public event Action<bool> Switched;
 
         void Awake() => (movement, weapon, health) = (GetComponent<PlayerMovement>(), GetComponent<PlayerWeapon>(), GetComponent<Health>());
-        void OnEnable() => key.Enable();
+        void OnEnable() => Keys.Follow(key).Enable();
 
         void OnDisable()
         {

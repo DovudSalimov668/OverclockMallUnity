@@ -26,7 +26,7 @@ namespace OverclockMall
                 all.position += hand.transform.TransformPoint(GunGrip) - cyborg.Palm; // the arms follow the gun
                 return;
             }
-            all.position = eyes.TransformPoint(EmptyPlace);
+            all.position = eyes.TransformPoint(EmptyPlace * cyborg.Tallness); // small or tall, the shoulders are always just below the eyes
             Vector3 speed = controller.velocity / movement.Hurry;
             float pace = controller.isGrounded ? new Vector2(speed.x, speed.z).magnitude : 0;
             if (!hasWeapon)

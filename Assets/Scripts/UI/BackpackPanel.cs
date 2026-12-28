@@ -25,7 +25,7 @@ namespace OverclockMall
         [Header("Parts of the window")]
         [SerializeField] GameObject window;
         [SerializeField] ItemList list;
-        [SerializeField, Tooltip("Newest, type, rarity")] TabRow sorting;
+        [SerializeField, Tooltip("All, weapons, wear, parts, food")] TabRow sorting;
         [SerializeField] Button dropButton, wearButton;
         [SerializeField] ItemDetails details;
         [SerializeField] Text weight, wearText;
@@ -34,6 +34,7 @@ namespace OverclockMall
         readonly Color light = new(1, 1, 1);
         static Color heavy => Accent.Now;
 
+        GearRow worn;
         List<Item> items = new();
         int row = -1; // the row the mouse was on last, or -1
 
@@ -41,6 +42,7 @@ namespace OverclockMall
 
         void Awake()
         {
+            worn = window.GetComponentInChildren<GearRow>(true);
             window.SetActive(false);
             dropButton.onClick.AddListener(DropCurrent);
             wearButton.onClick.AddListener(WearCurrent);
@@ -53,10 +55,12 @@ namespace OverclockMall
 
         void OnEnable()
         {
-            openKey.Enable();
-            dropKey.Enable();
-            wearKey.Enable();
+            Keys.Follow(openKey).Enable();
+            Keys.Follow(dropKey).Enable();
+            Keys.Follow(wearKey).Enable();
         }
+
+        public bool IsOpen => window.activeSelf;
 
         void OnDisable()
         {
@@ -123,12 +127,13 @@ namespace OverclockMall
                 string slot = gear.SlotOf(current);
                 string next = current is FusedItem maker && makers.SecondsLeft(maker) is var left and >= 0
                     ? $"<color=#ff4a5c>Next food in {Mathf.CeilToInt(left)} s</color>" : null;
-                details.Show(current, slot == null ? null : gear.Worn(slot), next);
+                details.Show(current, slot == null ? null : gear.Worn(slot), next, Where(current, slot));
             }
-            else details.Show(items.Count == 0 ? "" : "Point at an item to see what it is.");
+            else details.Show(items.Count == 0 ? "" : "Point at an item to see what it is and where it goes.");
+            worn.Mark(current == null ? null : gear.SlotOf(current));
             dropButton.interactable = current != null;
             wearButton.interactable = current is FoodItem || gear.SlotOf(current) != null;
-            wearText.text = current is FoodItem ? "EAT  [E]" : "EQUIP  [E]";
+            wearText.text = Keys.Tell(current is FoodItem ? "EAT  [E]" : "EQUIP  [E]");
 
             float filled = Mathf.Clamp01((float)(backpack.WeightKg / backpack.MaxKg));
             weight.text = $"{backpack.WeightKg:0.0} / {backpack.MaxKg:0} kg";
@@ -136,13 +141,15 @@ namespace OverclockMall
             weightBar.color = filled > 0.85f ? heavy : light;
         }
 
-        // The same rules as applySort() in the browser game, but the newest item is on top.
-        IEnumerable<Item> Sorted(IReadOnlyList<Item> all) => sorting.Chosen switch
+        string Where(Item item, string slot)
         {
-            1 => all.OrderBy(i => i is FusedItem ? 0 : 1).ThenBy(i => i.Category, StringComparer.Ordinal)
-                .ThenByDescending(i => i.Tier).ThenBy(i => i.Id, StringComparer.Ordinal),
-            2 => all.OrderByDescending(i => i.Tier).ThenBy(i => i.Name),
-            _ => all.Reverse()
-        };
+            var kind = ItemKind.Of(item);
+            string now = slot == null ? "" : $"\nThere now: {(gear.Worn(slot) is { } old ? old.Name : "nothing")}";
+            return $"<b><color={kind.Color}>{kind.Name}</color></b>   {kind.Use}{now}";
+        }
+
+        // Everything: the newest on top. Under the other tabs: the best on top.
+        IEnumerable<Item> Sorted(IReadOnlyList<Item> all) => sorting.Chosen == 0 ? all.Reverse()
+            : all.Where(i => ItemKind.IsUnder(sorting.Chosen, i)).OrderByDescending(i => i.Tier).ThenBy(i => i.Name, StringComparer.Ordinal);
     }
 }

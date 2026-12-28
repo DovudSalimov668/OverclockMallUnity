@@ -17,7 +17,11 @@ namespace OverclockMall
 
         public Vector3[] Tables { get => tables; set => tables = value; }
 
-        void Awake() => bench = GetComponent<Workbench>();
+        void Awake()
+        {
+            bench = GetComponent<Workbench>();
+            gameObject.AddComponent<SafeField>(); // it moves along to the table where you are
+        }
 
         void Update()
         {

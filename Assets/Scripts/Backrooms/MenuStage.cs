@@ -85,6 +85,15 @@ namespace OverclockMall.Backrooms
             TakeWeapon();
         }
 
+        // The lamps of the stage are so strong that polished steel would only be a white line.
+        static MaterialPropertyBlock Duller()
+        {
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", new Color(0.5f, 0.51f, 0.55f));
+            block.SetFloat("_Smoothness", 0.45f);
+            return block;
+        }
+
         void TakeWeapon()
         {
             Destroy(blade);
@@ -95,7 +104,12 @@ namespace OverclockMall.Backrooms
                 weapon.transform.SetParent(table, false);
                 weapon.GetComponent<MeshRenderer>().sharedMaterial = itemMaterial;
             }
-            if (!string.IsNullOrEmpty(scenery.weapon) && DetailedModels.Find(scenery.weapon) is { } draw)
+            var real = RealWeapons.Mesh(scenery.weapon); // a scanned one if there is one
+            var paint = weapon.GetComponent<MeshRenderer>();
+            paint.sharedMaterial = real != null ? RealWeapons.Material(scenery.weapon) : itemMaterial;
+            paint.SetPropertyBlock(real != null ? Duller() : null);
+            if (real != null) blade = Instantiate(real); // a copy, because it is thrown away later
+            else if (!string.IsNullOrEmpty(scenery.weapon) && DetailedModels.Find(scenery.weapon) is { } draw)
             {
                 var sketch = new MeshSketch();
                 draw(new ModelKit(sketch, CharacterLook.Now(LookPart.Metal).color, CharacterLook.Now(LookPart.Glow).color));
@@ -140,12 +154,16 @@ namespace OverclockMall.Backrooms
             touched = Time.unscaledTime;
         }
 
-        void Start() => PaintRings();
+        void Start()
+        {
+            PlayOptions.Prepare(music);
+            PaintRings();
+        }
 
         void LateUpdate()
         {
             cyborg.Move(0, false, false);
-            music.volume = Mathf.MoveTowards(music.volume, scenery != null && scenery.name != "Backrooms" ? 0.4f : 0, Time.unscaledDeltaTime * 0.6f);
+            music.volume = Mathf.MoveTowards(music.volume, scenery != null && scenery.name != "Backrooms" ? 0.4f * PlayOptions.Music : 0, Time.unscaledDeltaTime * 0.6f);
             float ease = 1 - Mathf.Exp(-4.5f * Time.unscaledDeltaTime);
             now = (Mathf.Lerp(now.height, goal.height, ease), Mathf.Lerp(now.distance, goal.distance, ease), Mathf.Lerp(now.side, goal.side, ease));
 

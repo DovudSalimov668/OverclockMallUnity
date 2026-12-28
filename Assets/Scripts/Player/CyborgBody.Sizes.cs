@@ -11,6 +11,9 @@ namespace OverclockMall
         const float LegLength = 0.86f;
         Vector3 usualSize = Vector3.zero, usualPlace;
 
+        /// <summary>1 = usual height.</summary>
+        public float Tallness => usualSize.y > 0 ? transform.localScale.y / usualSize.y : 1;
+
         void ReadSizes()
         {
             if (usualSize == Vector3.zero) (usualSize, usualPlace) = (transform.localScale, transform.localPosition);

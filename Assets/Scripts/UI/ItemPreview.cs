@@ -19,6 +19,8 @@ namespace OverclockMall
         Mesh mesh;
         float turn = 30, tilt = -14, reach, waitUntil;
 
+        Material material;
+
         public float Depth { set => depth = value; }
 
         void Awake()
@@ -34,6 +36,7 @@ namespace OverclockMall
             screen.enabled = now != null;
             if (now == mesh) return;
             mesh = now;
+            if (item != null) material = data.Models.MaterialOf(item);
             if (mesh == null) return;
             studio ??= new PhotoStudio(null, Vector3.down * depth, Size * 2, Size, data.Models.Material);
             screen.texture = studio.Picture;
@@ -49,7 +52,7 @@ namespace OverclockMall
         {
             if (mesh == null) return;
             if (Time.unscaledTime > waitUntil) turn += TurnSpeed * Time.unscaledDeltaTime;
-            studio.Take(mesh, Turned(turn), reach);
+            studio.Take(mesh, Turned(turn), reach, material);
         }
 
         public void OnDrag(PointerEventData mouse)

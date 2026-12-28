@@ -78,8 +78,8 @@ namespace OverclockMall
                     robots.Player.Hit(damage * StepSeconds, transform.position, new HitEffect { type = "slow", amount = slowness, seconds = StepSeconds * 1.5 });
                 return;
             }
-            foreach (var robot in robots.InBlast(transform.position, Radius))
-                robot.GetComponent<Health>().Hit(damage * StepSeconds, transform.position, slow);
+            foreach (var enemy in robots.EnemiesInBlast(transform.position, Radius))
+                enemy.Hit(damage * StepSeconds, transform.position, slow);
         }
 
         /// <summary>True if the line from a to b goes through this cloud.</summary>

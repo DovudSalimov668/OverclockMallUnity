@@ -21,6 +21,7 @@ License text: https://creativecommons.org/publicdomain/zero/1.0/
 | `ambientCG/WoodLight_*` | [Wood090A](https://ambientcg.com/view?id=Wood090A) | ambientCG.com |
 | `ambientCG/WoodDark_*` | [Wood027](https://ambientcg.com/view?id=Wood027) | ambientCG.com |
 | `ambientCG/Marble_*` | [Tiles074](https://ambientcg.com/view?id=Tiles074) | ambientCG.com |
+| `ambientCG/MallTiles_*` | [Tiles078](https://ambientcg.com/view?id=Tiles078) | ambientCG.com |
 | `ambientCG/Circuit_*` | [Chip001](https://ambientcg.com/view?id=Chip001) | ambientCG.com |
 | `ambientCG/Steel_*` | [Metal038](https://ambientcg.com/view?id=Metal038) | ambientCG.com |
 | `ambientCG/Copper_*` | [Metal035](https://ambientcg.com/view?id=Metal035) | ambientCG.com |
@@ -42,6 +43,7 @@ License text: https://creativecommons.org/publicdomain/zero/1.0/
 | `Quaternius/George, Stan` | [Animated Mech Pack](https://opengameart.org/content/animated-mech-pack) | Quaternius |
 | `Cyborg/Body.fbx`, `Hair*.fbx` and pictures | [Universal Base Characters](https://quaternius.itch.io/universal-base-characters) (Standard) | Quaternius |
 | `Cyborg/Moves.fbx` | [Universal Animation Library](https://quaternius.itch.io/universal-animation-library) (Standard) | Quaternius |
+| `Cyborg/Moves2.fbx` | [Universal Animation Library 2](https://opengameart.org/content/universal-animation-library-2) (Standard) | Quaternius |
 | `Quaternius/Robot.fbx` | [Animated Lowpoly Robot](https://opengameart.org/content/animated-lowpoly-robot) | Quaternius |
 | `Arcade/*` | [Arcade Machine Pack](https://opengameart.org/content/arcade-machine-pack) | see the page |
 | `Vending/*` | [Vending Machines, low poly style](https://opengameart.org/content/vending-machines-low-poly-style) | see the page |
@@ -76,6 +78,7 @@ All from [OpenGameArt.org](https://opengameart.org), all marked CC0 (public doma
 | Grass, forest ground, rock (made brighter), snow and lava (Grass001, Ground037, Rock035, Snow006, Lava004) | ambientCG | https://ambientcg.com |
 | Realistic props in the folder PolyHaven | Poly Haven | https://polyhaven.com |
 | 12 more surfaces (Asphalt025C, Bricks097, Concrete034, Concrete047A, CorrugatedSteel007A, PaintedPlaster017, Planks037A, Tiles107, Tiles132A, WoodFloor051, Carpet016, PaintedMetal004) | ambientCG | https://ambientcg.com |
+| 9 Backrooms surfaces (damaged_concrete_floor, metal_grate_rusty, anti_skid_tiles, dirty_carpet, cracked_concrete, rubber_tiles, worn_tile_floor, decrepit_wallpaper, quatrefoil_jacquard_fabric; five of them lightened) | Poly Haven, CC0 | https://polyhaven.com/textures |
 
 The bones of the zombie are named "mixamorig", so its movements probably come from Adobe Mixamo.
 Using them in a game is fine there, but passing on the raw files is not clearly allowed, so `Horror/Zombie` is not in this repository.
@@ -118,6 +121,19 @@ Every file in `Recorded` is a mix of cut and pitched recordings from these packs
 - [Ghost Moaning](https://opengameart.org/content/ghost-monster-voice-moaning-growling) by qubodup
 - [Heartbeat Sounds](https://opengameart.org/content/heartbeat-sounds) by estevinho
 - [Horror Scream](https://opengameart.org/content/horror-scream1) by asepafandi89
+
+## Swords, throwing stars, slow time and the item tune
+
+The files in `Assets/Sounds` are mixed for this game from these packs. All of them are CC0.
+
+| Files | Made from |
+| --- | --- |
+| `slash_*` | [20 Sword Sound Effects](https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes) by StarNinjas, [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) |
+| `star_*` | [Fantasy Weapons and Apparel SFX Library](https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library) by Jan Schupke, [Wind, hit, time morph](https://opengameart.org/content/wind-hit-time-morph) by qubodup |
+| `saber_*` | [Light sabre sounds](https://opengameart.org/content/light-sabre-sounds), Swishes Sound Pack |
+| `time_slow`, `time_back` | Wind, hit, time morph |
+| `time_loop` | the heartbeat and the air from `Recorded`, played slower |
+| `jingle` | [Children's Xylophone](https://opengameart.org/content/childrens-xylophone) |
 
 ## Cars and robots
 
@@ -167,3 +183,32 @@ The UI styles only remind of other games. No pictures, logos or fonts were taken
 ## University campus
 
 The shapes, furniture layout and signs of the campus come from the web page "MDIS Dushanbe walk-through" (a claude.ai artifact). The sky, robots, arch and code were made for this game.
+
+## Packages
+
+- **Unity glTFast 6.22.0** by Unity Technologies and the glTFast authors, Apache License 2.0. It opens the GLB and VRM files that players import. https://github.com/Unity-Technologies/com.unity.cloud.gltfast
+
+## Weapons
+
+In `PolyHaven/Weapons`, all CC0, from [Poly Haven](https://polyhaven.com/models). The pictures were converted and made smaller.
+
+| Weapon | Author |
+|---|---|
+| [Antique Estoc](https://polyhaven.com/a/antique_estoc) | James Ray Cock, Ulan Cabanilla |
+| [Antique Katana 01](https://polyhaven.com/a/antique_katana_01) | Tal Swicegood |
+| [Baseball Bat](https://polyhaven.com/a/baseball_bat) | Enrique Martín |
+| [Brass Pan 01](https://polyhaven.com/a/brass_pan_01) | Rico Cilliers |
+| [Cross Pein Hammer](https://polyhaven.com/a/cross_pein_hammer) | Tics |
+| [Crowbar 01](https://polyhaven.com/a/crowbar_01) | Alexander Otterbeck |
+| [Fish Knife](https://polyhaven.com/a/fish_knife) | Mateusz Sadek |
+| [Hatchet](https://polyhaven.com/a/hatchet) | James Ray Cock, Ulan Cabanilla |
+| [Machete](https://polyhaven.com/a/machete) | Ulan Cabanilla |
+| [Ornate Medieval Dagger](https://polyhaven.com/a/ornate_medieval_dagger) | Sofia Pahaoja |
+| [Ornate Medieval Mace](https://polyhaven.com/a/ornate_medieval_mace) | Ulan Cabanilla |
+| [Ornate War Hammer](https://polyhaven.com/a/ornate_war_hammer) | James Ray Cock, Ulan Cabanilla |
+| [Pipe Wrench](https://polyhaven.com/a/pipe_wrench) | Will Evarts |
+| [Service Pistol](https://polyhaven.com/a/service_pistol) | Mateusz Sadek |
+| [Sledgehammer 01](https://polyhaven.com/a/sledgehammer_01) | Dylan Guzman |
+| [Stick Grenade](https://polyhaven.com/a/stick_grenade) | singaii |
+| [Wooden Axe](https://polyhaven.com/a/wooden_axe) | Ulan Cabanilla |
+| [Wooden Handle Saber](https://polyhaven.com/a/wooden_handle_saber) | Ulan Cabanilla |

@@ -65,9 +65,12 @@ namespace OverclockMall.EditorTools
             SetUpWorlds(Object.FindAnyObjectByType<PlayerMovement>(), Object.FindAnyObjectByType<Hud>());
             TellDoors(Camera.main.transform);
             Camera.main.gameObject.AddComponent<MallView>();
+            BuildChests(); // needs the walls and the places for parts
+            BuildWeaponRacks();
 
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, MallScenePath);
+            CalculateVisibility();
             AddToBuild();
             Debug.Log($"Mall built: {plan.Boxes.Count} boxes in {pieces} meshes, {plan.stores.Count} shops.");
         }

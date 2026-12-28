@@ -20,7 +20,7 @@ namespace OverclockMall
         readonly Dictionary<string, double> best = new(); // the highest value any item has
 
         /// <summary>"worn" is what you use now, to compare with. It can be null.</summary>
-        public void Show(Item item, FusedItem worn = null, string extra = null)
+        public void Show(Item item, FusedItem worn = null, string extra = null, string first = null)
         {
             var rarity = data.Catalog.Rarity(item.Tier);
             var color = PartCatalog.ParseColor(rarity.color);
@@ -44,7 +44,7 @@ namespace OverclockMall
             ShowRows(used);
 
             float top = title.rectTransform.anchoredPosition.y - title.rectTransform.sizeDelta.y - used * RowHeight - Gap;
-            Write(FusionTexts.Story(item) + (extra == null ? "" : "\n\n" + extra), top);
+            Write((first == null ? "" : first + "\n\n") + FusionTexts.Story(item) + (extra == null ? "" : "\n\n" + extra), top);
         }
 
         /// <summary>Only a text, for example when nothing is chosen.</summary>

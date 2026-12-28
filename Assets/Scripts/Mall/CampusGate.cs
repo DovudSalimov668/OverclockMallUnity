@@ -1,8 +1,7 @@
+#pragma warning disable CS0618 // useOcclusionCulling: a later Unity will only have the GPU way, but that is slower here (see PERFORMANCE_PLAN.md)
 using System.Collections;
 using OverclockMall.Campus;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace OverclockMall
@@ -28,13 +27,11 @@ namespace OverclockMall
         bool isBusy;
         Camera view;
         CameraClearFlags clearBefore;
-        float viewBefore, shadowsBefore, gravityBefore, gripBefore;
+        float viewBefore, gravityBefore, gripBefore;
 
         public bool IsAway { get; private set; }
         public Transform Arch => arch;
         public CampusArea Campus => campus;
-
-        static UniversalRenderPipelineAsset Settings => (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
 
         void Update()
         {
@@ -70,11 +67,13 @@ namespace OverclockMall
             campus = FindAnyObjectByType<CampusArea>();
 
             view = Camera.main;
-            (clearBefore, viewBefore, shadowsBefore) = (view.clearFlags, view.farClipPlane, Settings.shadowDistance);
+            (clearBefore, viewBefore) = (view.clearFlags, view.farClipPlane);
             (gravityBefore, gripBefore) = (player.GravityFactor, player.Grip);
             mall.SetActive(false);
             SceneManager.SetActiveScene(scene); // now its sky and its haze count
-            (view.clearFlags, view.farClipPlane, Settings.shadowDistance) = (CameraClearFlags.Skybox, FarthestView, ShadowDistance);
+            (view.clearFlags, view.farClipPlane) = (CameraClearFlags.Skybox, FarthestView);
+            VideoSettings.PlaceShadows = ShadowDistance;
+            view.useOcclusionCulling = false; // what is visible was only calculated for the mall
             (player.GravityFactor, player.Grip) = (1, 1);
             Arrive(campus.Arrival);
             IsAway = true;
@@ -109,13 +108,18 @@ namespace OverclockMall
             isBusy = false;
         }
 
-        void Restore() => (view.clearFlags, view.farClipPlane, Settings.shadowDistance) = (clearBefore, viewBefore, shadowsBefore);
+        void Restore()
+        {
+            (view.clearFlags, view.farClipPlane) = (clearBefore, viewBefore);
+            VideoSettings.PlaceShadows = 0;
+            view.useOcclusionCulling = true;
+        }
 
         // The shadow distance belongs to the whole project, so it must not stay changed when you stop the game here.
         void OnDestroy()
         {
             if (IsAway && view != null) Restore();
-            else if (IsAway) Settings.shadowDistance = shadowsBefore;
+            else if (IsAway) VideoSettings.PlaceShadows = 0;
         }
     }
 }

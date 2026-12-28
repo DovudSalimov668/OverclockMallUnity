@@ -18,7 +18,7 @@ namespace OverclockMall
         float refillAt, angle;
 
         public override bool IsOpen => isOpen;
-        public override string Prompt(Backpack _) => "Hold <b>E</b> to rip the box open  <color=#ff8c42>(loud!)</color>";
+        public override string Prompt(Backpack _) => Keys.Tell("Hold <b>E</b> to rip the box open  <color=#ff8c42>(loud!)</color>");
 
         void Awake() => random = new System.Random(GetHashCode());
 

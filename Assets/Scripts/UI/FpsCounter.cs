@@ -11,6 +11,13 @@ namespace OverclockMall
         const float Every = 0.5f;
         static readonly Color Good = new(0.36f, 0.95f, 0.55f), Okay = new(1, 0.82f, 0.3f), Bad = new(1, 0.36f, 0.36f);
 
+        /// <summary>Saved, and the same in every scene.</summary>
+        public static bool IsShown
+        {
+            get => PlayerPrefs.GetInt("showFps", 1) == 1;
+            set => PlayerPrefs.SetInt("showFps", value ? 1 : 0);
+        }
+
         Text text;
         int frames;
         float start, slowest;
@@ -18,7 +25,7 @@ namespace OverclockMall
         void Awake()
         {
             text = GetComponent<Text>();
-            text.enabled = PlayerPrefs.GetInt("showFps", 1) == 1;
+            text.enabled = IsShown;
             start = Time.unscaledTime;
         }
 
@@ -26,10 +33,8 @@ namespace OverclockMall
         void Update()
         {
             if (Keyboard.current?.f3Key.wasPressedThisFrame == true)
-            {
-                text.enabled = !text.enabled;
-                PlayerPrefs.SetInt("showFps", text.enabled ? 1 : 0);
-            }
+                IsShown = !IsShown;
+            if (text.enabled != IsShown) text.enabled = IsShown;
             frames++;
             slowest = Mathf.Max(slowest, Time.unscaledDeltaTime);
             float seconds = Time.unscaledTime - start;

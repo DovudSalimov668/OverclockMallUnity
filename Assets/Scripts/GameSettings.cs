@@ -19,7 +19,7 @@ namespace OverclockMall
         public float Volume
         {
             get => volume;
-            set => AudioListener.volume = volume = Save("volume", Mathf.Clamp01(value));
+            set => PlayOptions.SetMaster(volume = Save("volume", Mathf.Clamp01(value)));
         }
 
         /// <summary>1 is normal, 2 turns twice as fast.</summary>
@@ -35,6 +35,9 @@ namespace OverclockMall
             get => viewAngle;
             set => eyes.fieldOfView = viewAngle = Save("viewAngle", Mathf.Clamp(value, 60, 100));
         }
+
+        public bool HasRobots => robots != null;
+        public bool HasCreative => creative != null;
 
         /// <summary>Switch the robots off to look around and try things in peace.</summary>
         public bool RobotsOn

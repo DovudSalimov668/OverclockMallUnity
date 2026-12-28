@@ -31,6 +31,10 @@ namespace OverclockMall
         public bool IsProtected => health.IsProtected && !CantBeHurt;
         /// <summary>For creative mode. Robots still attack, but it does nothing.</summary>
         public bool CantBeHurt { get; set; }
+        /// <summary>Inside the energy field of a workbench: robots can neither see nor hurt you.</summary>
+        public bool IsSafe { get; set; }
+        /// <summary>The energy field stopped a hit.</summary>
+        public event Action Blocked;
         /// <summary>The camera. Mannequins want to know where you look.</summary>
         public Transform Eyes => movement.Eyes;
         public Vector3 Speed => GetComponent<CharacterController>().velocity;
@@ -59,11 +63,15 @@ namespace OverclockMall
             weapon.Fired += _ => protectedUntil = 0; // if you attack, others may attack you
         }
 
-        public void Hit(float damage, Vector3 from, HitEffect effect = null) => health.Hit(damage, from, effect);
+        public void Hit(float damage, Vector3 from, HitEffect effect = null) 
+        {
+            if (IsSafe && !IsDead) Blocked?.Invoke();
+            else health.Hit(damage, from, effect);
+        }
 
         public void Push(Vector3 speed)
         {
-            if (!IsDead && !health.IsProtected) movement.Push(speed);
+            if (!IsDead && !IsSafe && !health.IsProtected) movement.Push(speed);
         }
 
         public void Heal(float amount) => health.Heal(amount);

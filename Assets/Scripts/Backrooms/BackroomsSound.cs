@@ -11,7 +11,7 @@ namespace OverclockMall.Backrooms
         [SerializeField] AudioClip find, win;
         [SerializeField, Tooltip("The first one is for the menu and the end, the others for the levels")] AudioClip[] songs;
 
-        [SerializeField, Tooltip("Recordings. Where one is missing, SynthSounds computes a sound")] AudioClip lampHum, deepAir, heartbeat, growl, knock, whisper;
+        [SerializeField, Tooltip("Recordings of real things")] AudioClip lampHum, deepAir, heartbeat, growl, knock, whisper;
         [SerializeField] AudioClip[] screams, groans;
 
         AudioClip nextSong;
@@ -30,15 +30,11 @@ namespace OverclockMall.Backrooms
 
         void Awake()
         {
-            // "== null" and not "??": Unity's missing objects only look like null.
-            hum.clip = lampHum == null ? SynthSounds.Hum() : lampHum;
-            dread.clip = deepAir == null ? SynthSounds.Dread() : deepAir;
-            heart.clip = heartbeat == null ? SynthSounds.Heartbeat() : heartbeat;
-            chase.clip = growl == null ? SynthSounds.Strings() : growl;
-            if (knock == null) knock = SynthSounds.Knock();
-            if (whisper == null) whisper = SynthSounds.Whisper();
-            if (screams.Length == 0) screams = new[] { SynthSounds.Scream() };
-            if (groans.Length == 0) groans = new[] { SynthSounds.Groan() };
+            PlayOptions.Prepare(music);
+            hum.clip = lampHum;
+            dread.clip = deepAir;
+            heart.clip = heartbeat;
+            chase.clip = growl;
         }
 
         /// <param name="level">-1 is the menu</param>
@@ -62,7 +58,7 @@ namespace OverclockMall.Backrooms
         {
             // The old song fades out first. While something hunts you, the music makes room for the strings.
             bool changes = nextSong != music.clip;
-            music.volume = Mathf.MoveTowards(music.volume, changes ? 0 : isHunted ? MusicVolume * 0.35f : MusicVolume, Time.deltaTime * 0.35f);
+            music.volume = Mathf.MoveTowards(music.volume, changes ? 0 : (isHunted ? MusicVolume * 0.35f : MusicVolume) * PlayOptions.Music, Time.deltaTime * 0.35f);
             if (changes && music.volume < 0.01f)
             {
                 music.clip = nextSong;
@@ -81,12 +77,12 @@ namespace OverclockMall.Backrooms
             Once(kind == 0 ? Any(groans) : kind == 1 ? knock : whisper, kind == 2 ? 0.5f : 0.35f, Random.Range(0.7f, 1.15f), Random.value < 0.5f ? -0.85f : 0.85f);
         }
 
-        static AudioClip Any(AudioClip[] clips) => clips[Random.Range(0, clips.Length)];
+        static AudioClip Any(AudioClip[] clips) => clips.Length == 0 ? null : clips[Random.Range(0, clips.Length)];
 
         void Once(AudioClip clip, float volume, float pitch = 1, float side = 0)
         {
             (once.pitch, once.panStereo) = (pitch, side);
-            once.PlayOneShot(clip, volume);
+            if (clip != null) once.PlayOneShot(clip, volume);
         }
 
         public void SetFear(float amount, bool hunted) => (fear, isHunted) = (hunted ? Mathf.Max(0.35f, amount) : amount * 0.5f, hunted);

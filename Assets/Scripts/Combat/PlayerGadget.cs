@@ -37,6 +37,7 @@ namespace OverclockMall
         public bool IsAlwaysReady { get; set; }
 
         public event Action<FusedItem> Used;
+        public event Action<Vector3> Exploded;
 
         void Awake()
         {
@@ -52,7 +53,7 @@ namespace OverclockMall
             health.AddLastChance(SaveMe);
         }
 
-        void OnEnable() => useKey.Enable();
+        void OnEnable() => Keys.Follow(useKey).Enable();
         void OnDisable() => useKey.Disable();
 
         void Update()

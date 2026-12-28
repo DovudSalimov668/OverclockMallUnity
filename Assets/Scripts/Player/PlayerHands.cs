@@ -61,7 +61,7 @@ namespace OverclockMall
             float best = Range;
             foreach (var target in all)
             {
-                if (target.IsOpen || Mathf.Abs(target.transform.position.y - transform.position.y - 1) > OtherFloor) continue;
+                if (target.IsOpen || !target.gameObject.activeInHierarchy || Mathf.Abs(target.transform.position.y - transform.position.y - 1) > OtherFloor) continue;
                 Vector3 way = target.Closest(transform.position + Vector3.up) - transform.position;
                 way.y = 0;
                 if (way.magnitude >= best || Vector3.Angle(transform.forward, way) > ViewAngle) continue;

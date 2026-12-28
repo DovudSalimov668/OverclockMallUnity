@@ -15,6 +15,9 @@ namespace OverclockMall
         /// <summary>A throwing star turns this many degrees per second and stays where it hits.</summary>
         public float Spin { get; set; }
 
+        /// <summary>A grenade turns over and over, and is gone when it lands. In degrees per second.</summary>
+        public float Tumble { get; set; }
+
         /// <summary>"landed" gets what it hit, or null if it flew until its time was up.</summary>
         public void Launch(Vector3 velocity, ProjectileDef def, Action<RaycastHit?, Vector3> landed)
         {
@@ -29,6 +32,12 @@ namespace OverclockMall
         void Aim()
         {
             transform.rotation = Quaternion.LookRotation(velocity);
+            if (Tumble != 0)
+            {
+                turned += Tumble * Time.deltaTime;
+                transform.rotation *= Quaternion.Euler(0, -90, 0) * Quaternion.Euler(0, 0, -turned); // these models point to the right
+                return;
+            }
             if (Spin == 0) return;
             turned += Spin * Time.deltaTime;
             transform.rotation *= Quaternion.Euler(72, 14, 0) * Quaternion.Euler(0, 0, turned);

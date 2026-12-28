@@ -86,7 +86,7 @@ namespace OverclockMall
             slot.Left += s => { s.SetMark(false); if (pointed == s) pointed = null; };
         }
 
-        void OnEnable() => openKey.Enable();
+        void OnEnable() => Keys.Follow(openKey).Enable();
         void OnDisable() => openKey.Disable();
 
         // LateUpdate, so the pause menu has already looked at the Esc key in this frame.

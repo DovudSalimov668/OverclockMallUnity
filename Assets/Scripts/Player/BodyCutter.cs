@@ -23,11 +23,14 @@ namespace OverclockMall
         public Matrix4x4[] Rest { get; }
         public Vector3[] Points => points;
 
-        public BodyCutter(Transform root, SkinnedMeshRenderer skin)
+        /// <param name="more">Bones the skin doesn't have, for cloth that swings</param>
+        public BodyCutter(Transform root, SkinnedMeshRenderer skin, params Transform[] more)
         {
             this.root = root;
             var mesh = skin.sharedMesh;
-            Bones = skin.bones;
+            Bones = new Transform[skin.bones.Length + more.Length];
+            skin.bones.CopyTo(Bones, 0);
+            more.CopyTo(Bones, skin.bones.Length);
             var place = root.worldToLocalMatrix * Bones[0].localToWorldMatrix * mesh.bindposes[0];
             points = mesh.vertices;
             for (int i = 0; i < points.Length; i++) points[i] = place.MultiplyPoint3x4(points[i]);

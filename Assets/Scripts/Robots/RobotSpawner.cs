@@ -83,9 +83,17 @@ namespace OverclockMall
             here = gameObject.scene;
             weapon.Noise += (place, range) => { if (isOn) foreach (var robot in robots) robot.Hear(place, range); };
             int group = 0;
+            Vector3 start = player.transform.position;
+            var easy = data.Combat.FirstFloor;
             foreach (var post in GetComponentsInChildren<RobotPost>())
             {
-                for (int i = 0; i < post.count; i++) Spawn(post, group);
+                int count = post.count;
+                if (IsFirstFloor(post.transform.position))
+                {
+                    if (easy.without.Contains(post.kind) || (post.transform.position - start).magnitude < easy.farFromStart) continue;
+                    count = Mathf.Min(count, easy.mostPerPlace);
+                }
+                for (int i = 0; i < count; i++) Spawn(post, group);
                 group++;
             }
         }
@@ -104,6 +112,9 @@ namespace OverclockMall
             foreach (var robot in robots)
                 if (robot.isActiveAndEnabled) models.ShowMood(robot);
         }
+
+        // Only the mall has floors. On a visit to another world nothing is easier.
+        bool IsFirstFloor(Vector3 place) => homeMap == null && Mathf.Abs(place.y) < 2.5f;
 
         // Robots far away, or on another floor, sleep until you come closer. That saves a lot of work.
         void LetSleep()
@@ -153,6 +164,7 @@ namespace OverclockMall
             Vector2 aside = UnityEngine.Random.insideUnitCircle * (post.count > 1 ? 1.5f : 0.1f);
             var robot = Make(post.kind, post.transform.position + new Vector3(aside.x, 0, aside.y), post.transform.rotation, group);
             if (post.sight > 0) robot.Sight = post.sight;
+            if (IsFirstFloor(post.transform.position)) robot.GetComponent<Health>().Setup(data.Combat, robot.Kind.hp * data.Combat.FirstFloor.hp, robot.Kind.armor);
             if (robot is Drone drone) (drone.Route, drone.Area) = (post.route, post.area);
             posts[robot] = post;
         }
@@ -225,6 +237,24 @@ namespace OverclockMall
             return !IsBlocked(feet, new Vector3(feet.x, center.y + 0.3f, feet.z));
         }).ToList();
 
+        /// <summary>Enemies that are no robots, like the monsters in the Backrooms.</summary>
+        public List<Health> OtherEnemies { get; } = new();
+
+        /// <summary>
+        /// Set while you are in another world, where the map of the mall is wrong: from, goal -> the next point to walk to.
+        /// </summary>
+        public Func<Vector3, Vector3, Vector3> OtherWay { get; set; }
+
+        /// <summary>What your turret and your vacuums can attack: robots in the mall, monsters in the Backrooms.</summary>
+        public IEnumerable<Health> EnemiesNear(Vector3 center, float distance) => OtherWay == null
+            ? Near(center, distance).Select(r => r.GetComponent<Health>())
+            : OtherEnemies.Where(e => e != null && !e.IsDead && (e.transform.position - center).sqrMagnitude <= distance * distance);
+
+        /// <summary>Everything your grenades and puddles can hurt.</summary>
+        public List<Health> EnemiesInBlast(Vector3 center, float distance) => InBlast(center, distance).Select(r => r.GetComponent<Health>())
+            .Concat(OtherEnemies.Where(e => e != null && !e.IsDead && (e.GetComponent<Collider>().ClosestPoint(center) - center).magnitude <= distance
+                && !IsBlocked(center + Vector3.up * 0.3f, e.transform.position + Vector3.up))).ToList();
+
         /// <summary>A picture of you that all robots fall for.</summary>
         public void ShowDecoy(Vector3 place, Quaternion turn, float seconds)
         {
@@ -237,7 +267,9 @@ namespace OverclockMall
         /// <summary>A robot hits what it is after. A hologram doesn't mind.</summary>
         public void HitTarget(float damage, Vector3 from, HitEffect effect = null)
         {
-            if (decoy == null) player.Hit(damage, from, effect);
+            if (decoy != null) return;
+            if (IsFirstFloor(player.transform.position)) damage *= (float)data.Combat.FirstFloor.damage;
+            player.Hit(damage, from, effect);
         }
 
         public void Shot(Robot robot) => Fired?.Invoke(robot);
@@ -289,7 +321,7 @@ namespace OverclockMall
 
         public void Died(Robot robot)
         {
-            if (posts.Remove(robot, out var post)) waiting.Add((post, robot.Group, Time.time + (float)robot.Kind.respawnSeconds));
+            if (posts.Remove(robot, out var post)) waiting.Add((post, robot.Group, Time.time + (float)(robot.Kind.respawnSeconds * (IsFirstFloor(post.transform.position) ? data.Combat.FirstFloor.respawn : 1))));
             robots.Remove(robot);
             models.Forget(robot);
 

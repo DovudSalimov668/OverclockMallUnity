@@ -18,7 +18,7 @@ namespace OverclockMall
         class Number
         {
             public Text Text;
-            public Robot Robot;
+            public Component Who;
             public Vector3 Place;
             public float Amount, Age = LifeSeconds, Side;
             public bool IsLast;
@@ -39,25 +39,28 @@ namespace OverclockMall
         void OnEnable() => robots.Hurt += Add;
         void OnDisable() => robots.Hurt -= Add;
 
-        void Add(Robot robot, float amount)
+        void Add(Robot robot, float amount) => Add(robot, (float)robot.Kind.height, amount);
+
+        /// <summary>For everything that is no robot, too. It needs a Health.</summary>
+        public void Add(Component who, float height, float amount)
         {
             if (view == null) view = Camera.main;
-            if (amount <= 0 || (robot.transform.position - view.transform.position).sqrMagnitude > FarAway * FarAway) return;
+            if (!PlayOptions.HasNumbers || amount <= 0 || (who.transform.position - view.transform.position).sqrMagnitude > FarAway * FarAway) return;
             Number oldest = null, number = null;
             foreach (var n in numbers)
             {
-                if (n.Robot == robot && n.Age < AddSeconds) number = n;
+                if (n.Who == who && n.Age < AddSeconds) number = n;
                 if (oldest == null || n.Age > oldest.Age) oldest = n;
             }
             if (number == null)
             {
                 number = oldest;
-                (number.Robot, number.Amount, number.IsLast, number.Side) = (robot, 0, false, Random.Range(-1f, 1f));
+                (number.Who, number.Amount, number.IsLast, number.Side) = (who, 0, false, Random.Range(-1f, 1f));
             }
             number.Amount += amount;
-            number.IsLast |= robot.GetComponent<Health>().IsDead;
+            number.IsLast |= who.GetComponent<Health>().IsDead;
             number.Age = 0;
-            number.Place = robot.transform.position + Vector3.up * ((float)robot.Kind.height * 0.9f);
+            number.Place = who.transform.position + Vector3.up * (height * 0.9f);
             number.Text.text = Mathf.Max(1, Mathf.RoundToInt(number.Amount)).ToString();
             number.Text.color = number.IsLast ? new Color(1, 0.36f, 0.33f) : number.Amount >= BigHit ? new Color(1, 0.82f, 0.22f) : Color.white;
         }

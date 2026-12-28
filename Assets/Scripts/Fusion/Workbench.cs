@@ -36,11 +36,14 @@ namespace OverclockMall
         /// <summary>The item with its new properties, and whether it became too heavy and lies on the floor.</summary>
         public event Action<FusedItem, bool> Rerolled;
 
+        /// <summary>The first missions need a weapon, so luck must not give you a helmet then.</summary>
+        public bool PromisesWeapon { get; set; }
+
         public bool IsFusing => parts != null;
         public float Progress => IsFusing ? Mathf.Clamp01((Time.time - startTime) / seconds) : 0;
         /// <summary>True while this part is on the workbench: you can't drop it then.</summary>
         public bool IsUsing(Item item) => IsFusing && parts.Contains(item);
-        public bool InReach => Distance() <= UseRange;
+        public bool InReach => isActiveAndEnabled && Distance() <= UseRange;
 
         void Awake()
         {
@@ -119,6 +122,7 @@ namespace OverclockMall
         void Finish()
         {
             var item = data.Fusion.Fuse(parts, new SeededRandom(UnpredictableSeed()));
+            for (int i = 0; PromisesWeapon && !data.Combat.IsWeapon(item) && i < 200; i++) item = data.Fusion.Fuse(parts, new SeededRandom(UnpredictableSeed()));
             player.Backpack.Remove(parts);
             parts = null;
 
@@ -132,7 +136,7 @@ namespace OverclockMall
         {
             display.sharedMesh = data.Models.GetMesh(item);
             var renderer = display.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = data.Models.Material;
+            renderer.sharedMaterial = data.Models.MaterialOf(item);
             renderer.enabled = true;
             glow.color = PartCatalog.ParseColor(data.Catalog.Rarity(item.Tier).color);
             glow.intensity = 3;

@@ -1,3 +1,4 @@
+#pragma warning disable CS0618 // useOcclusionCulling: a later Unity will only have the GPU way, but that is slower here (see PERFORMANCE_PLAN.md)
 using OverclockMall.Backrooms;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -117,6 +118,7 @@ namespace OverclockMall.EditorTools
             camera = new GameObject("Camera", typeof(Camera), typeof(AudioListener)) { tag = "MainCamera" }.GetComponent<Camera>();
             camera.transform.SetParent(eyes, false);
             (camera.nearClipPlane, camera.farClipPlane, camera.clearFlags, camera.backgroundColor) = (0.05f, 90, CameraClearFlags.SolidColor, Color.black);
+            camera.useOcclusionCulling = false; // what is visible was only calculated for the mall
             var urp = camera.GetUniversalAdditionalCameraData();
             (urp.renderPostProcessing, urp.antialiasing) = (true, AntialiasingMode.FastApproximateAntialiasing);
 

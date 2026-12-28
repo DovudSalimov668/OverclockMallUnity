@@ -5,7 +5,7 @@ using UnityEngine;
 namespace OverclockMall.Backrooms
 {
     /// <summary>The fuses and batteries that lie around, and the exit door that needs the fuses.</summary>
-    public class Finds : MonoBehaviour
+    public partial class Finds : MonoBehaviour
     {
         const float Reach = 1.25f;
 
@@ -38,6 +38,8 @@ namespace OverclockMall.Backrooms
             for (int i = 0; i < Mathf.Min(fuses + batteries, cells.Count); i++) things.Add(Make(cells[i], i < fuses));
             for (int i = 0; i < tapes; i++) things.Add(MakeTape(cells[(fuses + batteries + i) % cells.Count]));
             BuildDoor(level);
+            if (home != null) Destroy(home.gameObject);
+            home = null;
         }
 
         public IEnumerable<Vector3> Fuses()
@@ -144,7 +146,7 @@ namespace OverclockMall.Backrooms
                     FoundFuse?.Invoke();
                 }
             }
-            if (FusesLeft > 0) return;
+            if (CheckHome(player) || FusesLeft > 0) return;
             float distance = Flat(door.position - player);
             opening = Mathf.MoveTowards(opening, distance < 6 ? 1 : 0, Time.deltaTime * 1.3f);
             wing.localPosition = new Vector3(opening * 1.15f, wing.localPosition.y, 0);

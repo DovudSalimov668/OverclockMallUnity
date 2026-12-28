@@ -14,6 +14,7 @@ namespace OverclockMall.Backrooms
         [SerializeField] BackroomsGame game;
         [SerializeField] LevelLights lights;
         [SerializeField] PlayerBody player;
+        public PlayerBody Player { set => player = value; }
         [SerializeField] VhsScreen vhs;
         [SerializeField] BackroomsSound sound;
         [SerializeField] MonsterBody figureModel;

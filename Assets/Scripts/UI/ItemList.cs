@@ -38,7 +38,11 @@ namespace OverclockMall
             if (emptySign != null) emptySign.SetActive(items.Count == 0);
         }
 
-        static string Note(Item item) => item is PartInstance part ? $"{part.WeightKg:0.##} kg  ·  Q{part.Quality}" : $"{item.WeightKg:0.##} kg";
+        static string Note(Item item)
+        {
+            var kind = ItemKind.Of(item);
+            return $"<b><color={kind.Color}>{kind.Name}</color></b>  {(item is PartInstance part ? $"Q{part.Quality}" : $"{item.WeightKg:0.#} kg")}";
+        }
 
         ItemCard MakeRow(int index)
         {

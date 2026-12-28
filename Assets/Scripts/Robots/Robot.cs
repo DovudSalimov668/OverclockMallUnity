@@ -198,12 +198,20 @@ namespace OverclockMall
 
         protected virtual bool CanSeePlayer()
         {
+            if (Spawner.Player.IsSafe) return false;
             Vector3 chest = Player.position + Vector3.up * 1.1f, way = chest - Eyes;
             if (way.magnitude > Sight) return false;
             if (Def.fov < 360 && Vector3.Angle(transform.forward, Flat(way)) > Def.fov / 2) return false;
             foreach (var cloud in Spawner.Smoke)
                 if (cloud.Hides(Eyes, chest)) return false;
             return !Spawner.IsBlocked(Eyes, chest);
+        }
+
+        /// <summary>Something pushes it aside. One that walks stays on its map.</summary>
+        public void Shove(Vector3 way)
+        {
+            if (Agent == null) transform.position += way;
+            else if (Agent.isOnNavMesh) Agent.Move(way);
         }
 
         // Finding a path costs time, so not in every frame.

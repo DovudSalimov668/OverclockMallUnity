@@ -8,7 +8,7 @@ namespace OverclockMall.Backrooms
     /// it has not seen you for a while. It walks from cell to cell, so it never gets stuck.
     /// </summary>
     [RequireComponent(typeof(MonsterBody))]
-    public class Monster : MonoBehaviour
+    public partial class Monster : MonoBehaviour
     {
         const float Reach = 1.1f, SightAngle = 75, GiveUpSeconds = 7, WanderSpeed = 2.1f, CuriousSpeed = 3.6f;
 
@@ -65,6 +65,7 @@ namespace OverclockMall.Backrooms
 
         void Update()
         {
+            if (diedAt >= 0) { LieDown(); return; }
             if (player == null || player.IsCaught) return;
             float distance = Distance;
             bool sees = Sees(distance);
@@ -75,11 +76,13 @@ namespace OverclockMall.Backrooms
             else if (IsHunting && (lostFor += Time.deltaTime) > GiveUpSeconds) IsHunting = false;
 
             Vector3 before = transform.position;
-            if (Time.time >= stunnedUntil && !IsSeen) Walk(sees && distance < 7);
+            bool canWalk = !IsFighter || !Health.IsStunned && strikesAt < 0 && (distance > StopAt || !IsHunting);
+            if (canWalk && Time.time >= stunnedUntil && !IsSeen) Walk(sees && distance < 7);
             moved = Mathf.Lerp(moved, (transform.position - before).magnitude / Mathf.Max(Time.deltaTime, 0.001f), Time.deltaTime * 8);
             body.Animate(moved, IsHunting, player.Eyes.position);
             Step();
-            if (distance < Reach && !player.IsSafe && Time.time >= stunnedUntil && !IsSeen) Caught?.Invoke(this);
+            if (IsFighter) Strike(distance);
+            else if (distance < Reach && !player.IsSafe && Time.time >= stunnedUntil && !IsSeen) Caught?.Invoke(this);
         }
 
         bool Sees(float distance)
@@ -121,7 +124,7 @@ namespace OverclockMall.Backrooms
             way = target - transform.position;
             way.y = 0;
             if (way.sqrMagnitude < 0.01f) return;
-            float pace = IsHunting ? speed : isCurious ? CuriousSpeed : WanderSpeed;
+            float pace = (IsHunting ? speed : isCurious ? CuriousSpeed : WanderSpeed) * (IsFighter ? Health.SpeedFactor : 1);
             transform.position += Vector3.ClampMagnitude(way.normalized * (pace * Time.deltaTime), way.magnitude);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(way), 400 * Time.deltaTime);
         }

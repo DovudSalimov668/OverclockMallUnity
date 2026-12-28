@@ -17,6 +17,9 @@ namespace OverclockMall.EditorTools
             return material;
         }
 
+        /// <summary>Puts a photo on a material that lies somewhere else. False if there is no such photo.</summary>
+        public static bool Cover(Material material, string texture, float size) => Surface(material, texture, size, size);
+
         /// <summary>The same with a picture that we draw ourselves.</summary>
         public Material ForLevel(string name, Texture2D picture, float width, float height, string tint)
         {

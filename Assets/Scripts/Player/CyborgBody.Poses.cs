@@ -7,7 +7,7 @@ namespace OverclockMall
     // Crouching, crawling, sitting and so on.
     public partial class CyborgBody
     {
-        const float CrawlPace = 1.1f, CrouchPace = 1.6f;
+        const float CrawlPace = 1.1f, CrouchPace = 0.85f;
 
         Transform[] calves, feet;
 
@@ -30,8 +30,7 @@ namespace OverclockMall
             if (moves[move] == null) return 0; // a scene from before these moves
             Hold(null);
             moves[move].wrapMode = stance == Posture.Lie ? WrapMode.ClampForever : WrapMode.Loop;
-            moves[move].speed = rate * Hurry;
-            if (!moves.IsPlaying(move)) moves.CrossFade(move, 0.22f / Hurry);
+            Only(move, rate * Hurry, 0.22f);
             if (stance is Posture.SitOnFloor or Posture.Slide) StretchLegs();
             return height;
         }

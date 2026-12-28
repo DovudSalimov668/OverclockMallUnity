@@ -131,8 +131,9 @@ namespace OverclockMall
         // the player is on the layer "Ignore Raycast".
         static IEnumerable<(Health target, Vector3 point)> Near(Vector3 center, float distance) =>
             Physics.OverlapSphere(center, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                .Select(c => (target: c.GetComponentInParent<Health>(), point: c.ClosestPoint(center)))
-                .Where(t => t.target != null);
+                .Select(c => (target: c.GetComponentInParent<Health>(), shape: c))
+                .Where(t => t.target != null) // walls have no closest point, so they are sorted out first
+                .Select(t => (t.target, t.shape.ClosestPoint(center)));
 
         static bool CanReach(Vector3 from, Health target)
         {

@@ -44,7 +44,7 @@ namespace OverclockMall.Snow
             Snap();
         }
 
-        void OnEnable() => switchKey.Enable();
+        void OnEnable() => Keys.Follow(switchKey).Enable();
         void OnDisable() => switchKey.Disable();
 
         /// <summary>The camera goes to its place at once.</summary>

@@ -15,14 +15,15 @@ namespace OverclockMall
 
         class Ghost
         {
-            public readonly List<Mesh> meshes = new();
+            public readonly List<Mesh> meshes = new(); // copies of parts that bend
+            public readonly List<Mesh> shown = new(); // what is drawn: a copy, or the mesh itself if it is stiff
             public readonly List<Matrix4x4> places = new();
-            public int count;
+            public int copies;
             public float born = -100, color;
         }
 
         readonly Ghost[] ghosts = new Ghost[Most];
-        SkinnedMeshRenderer[] skins;
+        readonly List<Renderer> parts = new();
         MaterialPropertyBlock paint;
         Sandevistan implant;
         ThirdPerson view;
@@ -49,20 +50,26 @@ namespace OverclockMall
         void Take()
         {
             lastPlace = transform.position;
-            skins ??= body.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            body.GetComponentsInChildren(parts); // each time, because you can change your hair or your model
             var ghost = ghosts[next];
             next = (next + 1) % Most;
-            (ghost.born, ghost.color, ghost.count) = (Time.unscaledTime, made++ * 0.09f, 0);
-            foreach (var skin in skins)
+            (ghost.born, ghost.color, ghost.copies) = (Time.unscaledTime, made++ * 0.09f, 0);
+            ghost.shown.Clear();
+            ghost.places.Clear();
+            foreach (var part in parts)
             {
-                if (!skin.enabled || !skin.gameObject.activeInHierarchy) continue;
-                if (ghost.count == ghost.meshes.Count)
+                if (!part.enabled || part.forceRenderingOff) continue; // under your own model, the cyborg is not drawn
+                Mesh mesh;
+                if (part is SkinnedMeshRenderer skin)
                 {
-                    ghost.meshes.Add(new Mesh { name = "Afterimage" });
-                    ghost.places.Add(default);
+                    if (ghost.copies == ghost.meshes.Count) ghost.meshes.Add(new Mesh { name = "Afterimage" });
+                    skin.BakeMesh(mesh = ghost.meshes[ghost.copies++], true);
                 }
-                skin.BakeMesh(ghost.meshes[ghost.count], true);
-                ghost.places[ghost.count++] = skin.transform.localToWorldMatrix;
+                else if (part is MeshRenderer && part.TryGetComponent<MeshFilter>(out var filter)) mesh = filter.sharedMesh;
+                else continue;
+                if (mesh == null) continue;
+                ghost.shown.Add(mesh);
+                ghost.places.Add(part.transform.localToWorldMatrix);
             }
         }
 
@@ -74,7 +81,9 @@ namespace OverclockMall
             color.a = (1 - age) * (1 - age);
             paint.SetColor("_Color", color);
             var draw = new RenderParams(material) { matProps = paint };
-            for (int i = 0; i < ghost.count; i++) Graphics.RenderMesh(draw, ghost.meshes[i], 0, ghost.places[i]);
+            for (int i = 0; i < ghost.shown.Count; i++)
+                if (ghost.shown[i] != null) // your model can be gone in the meantime
+                    for (int part = 0; part < ghost.shown[i].subMeshCount; part++) Graphics.RenderMesh(draw, ghost.shown[i], part, ghost.places[i]);
         }
 
         void OnDestroy()

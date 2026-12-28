@@ -16,6 +16,8 @@ namespace OverclockMall.Backrooms
         public float height = 3;
 
         public Material floor, wall, ceiling;
+        /// <summary>Only in the random levels: noise mixes these over the level.</summary>
+        [NonSerialized] public Material[] floors, walls;
         public Color lampColor = Color.white, ambient = Color.grey, fog = Color.black;
         public float lampBrightness = 6, fogDensity = 0.03f;
         [Range(0, 1), Tooltip("How many of the lamps work")] public float lampsOn = 1;

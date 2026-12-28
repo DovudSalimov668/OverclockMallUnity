@@ -119,6 +119,15 @@ namespace OverclockMall
         public Dictionary<string, double> noise; // how far you hear a shot, a punch, ...
     }
 
+    /// <summary>The ground floor, where everybody begins, is easier. The numbers are factors: 0.5 = half as much.</summary>
+    [Preserve]
+    public class FirstFloorRules
+    {
+        public string[] without; // these kinds don't live there
+        public int mostPerPlace;
+        public double farFromStart, hp, damage, respawn;
+    }
+
     /// <summary>Every number of the fights.</summary>
     public class CombatData
     {
@@ -135,6 +144,7 @@ namespace OverclockMall
         {
             public Dictionary<string, RobotDef> kinds;
             public RobotRules ai;
+            public FirstFloorRules firstFloor;
         }
 
         readonly CombatFile combat;
@@ -143,6 +153,7 @@ namespace OverclockMall
         public CombatRules Rules => combat.rules;
         public WeaponDef Fists => combat.fists;
         public RobotRules RobotRules => robots.ai;
+        public FirstFloorRules FirstFloor => robots.firstFloor;
         public RobotDef Robot(string kind) => robots.kinds[kind];
 
         public CombatData(string combatJson, string robotsJson)

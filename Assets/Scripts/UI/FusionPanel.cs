@@ -56,7 +56,9 @@ namespace OverclockMall
         }
 
         void Start() => player.Backpack.Changed += Refresh;
-        void OnEnable() => openKey.Enable();
+        void OnEnable() => Keys.Follow(openKey).Enable();
+        public bool IsOpen => window.activeSelf;
+
         void OnDisable() => openKey.Disable();
 
         // LateUpdate, so the pause menu has already looked at the Esc key in this frame.

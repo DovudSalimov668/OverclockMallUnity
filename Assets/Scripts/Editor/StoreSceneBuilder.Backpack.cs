@@ -7,6 +7,21 @@ namespace OverclockMall.EditorTools
     // The window that opens with Tab.
     public static partial class StoreSceneBuilder
     {
+        static readonly string[] BackpackTabs = { "All", "Weapons", "Wear", "Parts", "Food" };
+
+        /// <summary>For a mall that is already built: new tabs in its backpack window.</summary>
+        public static void RenewBackpackTabs()
+        {
+            var panel = Object.FindAnyObjectByType<BackpackPanel>();
+            var window = panel.transform.Find("Backpack Window");
+            var old = window.Find("Tabs");
+            int order = old.GetSiblingIndex();
+            Object.DestroyImmediate(old.gameObject);
+            var tabs = BuildTabs(window, BackpackTabs);
+            tabs.transform.SetSiblingIndex(order);
+            Set(panel, "sorting", tabs);
+        }
+
         static void BuildBackpackPanel(GameData data, Workbench bench, PlayerPickup player, PlayerMovement movement, Hud hud, ItemIcons icons)
         {
             Vector2 middle = Vector2.one / 2;
@@ -16,7 +31,7 @@ namespace OverclockMall.EditorTools
             window.gameObject.AddComponent<PopIn>(); // brings its CanvasGroup with it
             Heading(window, "Bag", "BACKPACK", "Click or E equips or eats   ·   Q drops   ·   Tab or Esc closes this window", Blue);
 
-            Set(panel, "sorting", BuildTabs(window, "Clock:Newest", "Creative:Type", "Star:Rarity"));
+            Set(panel, "sorting", BuildTabs(window, BackpackTabs));
             Set(panel, "list", BuildItemList(window, data, icons, "Nothing in here yet. Take some parts from the shelves."));
             Set(panel, "details", BuildDetails(window, data, new(RightX, 331), new(RightWidth, 602), 236, 520));
             Set(panel, "dropButton", MakeButton(window, "Drop", "DROP  [Q]", 25, "#46536f", new(RightX + 175, -306), new(334, 54), "Arrow"));

@@ -15,9 +15,27 @@ namespace OverclockMall.Backrooms
         int shownClock = -1;
         float fear;
 
+        /// <summary>You play with your own body from the mall, so its health bar stays and the breath is not needed.</summary>
+        public PlayerBody Player
+        {
+            set
+            {
+                player = value;
+                if (!value.IsFromMall) return;
+                // The battery goes above the picture of your weapon, and the fuses above your bag.
+                var corner = (RectTransform)battery.parent.parent;
+                breath.parent.gameObject.SetActive(false);
+                foreach (var text in corner.GetComponentsInChildren<Text>(true)) if (text.name == "Breath Name") text.enabled = false;
+                corner.anchoredPosition = new(-30, 232);
+                fuses.rectTransform.anchoredPosition = new(-36, 128);
+            }
+        }
+
+        public Font Font => fuses.font;
+
         public bool IsVisible { set => box.SetActive(value); }
 
-        public void ShowFuses(int found, int needed) => fuses.text = needed == 0 ? "RUN" : found == needed ? "EXIT IS OPEN" : $"FUSES {found}/{needed}";
+        public void ShowFuses(int found, int needed) => fuses.text = needed < 0 ? "" : needed == 0 ? "RUN" : found == needed ? "EXIT IS OPEN" : $"FUSES {found}/{needed}";
 
         /// <summary>Seconds, or below 0 to show nothing.</summary>
         public void ShowClock(float seconds)

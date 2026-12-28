@@ -48,7 +48,7 @@ namespace OverclockMall
 
         void OnEnable()
         {
-            foreach (var key in new[] { crouch, crawl, sit, lie, kneel, dance }) key.Enable();
+            foreach (var key in new[] { crouch, crawl, sit, lie, kneel, dance }) Keys.Follow(key).Enable();
         }
 
         void OnDisable()

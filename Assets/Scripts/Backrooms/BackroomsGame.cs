@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 namespace OverclockMall.Backrooms
 {
     /// <summary>The rules: which level comes next, when you have won it, and what happens when something gets you.</summary>
-    public class BackroomsGame : MonoBehaviour
+    public partial class BackroomsGame : MonoBehaviour
     {
         const float SafeSeconds = 5, SecondsPerCell = 5.5f, LooseSeconds = 14;
 
@@ -26,6 +26,7 @@ namespace OverclockMall.Backrooms
         int index, done, tries;
         float timeLeft = -1, played, looseUntil;
         int tapesFound;
+        LevelLook now;
         bool isBusy = true, isLate;
 
         public LevelLook[] Levels { get => levels; set => levels = value; }
@@ -35,6 +36,15 @@ namespace OverclockMall.Backrooms
         public int Index => index;
         /// <summary>False during titles, scares and the menu.</summary>
         public bool IsPlaying => !isBusy;
+
+        /// <summary>Before the first level: you come from the mall as yourself.</summary>
+        public void Bring(PlayerMovement you)
+        {
+            player = PlayerBody.Bring(you, player);
+            hud.Player = player;
+            GetComponent<Scares>().Player = player;
+            PrepareFight(you);
+        }
 
         void Start()
         {
@@ -54,7 +64,8 @@ namespace OverclockMall.Backrooms
                 voice.Say(Story.Tapes[index][tapesFound++]);
             };
             finds.Escaped += () => StartCoroutine(Leave());
-            if (mode is GameMode.Escape or GameMode.Endless or GameMode.Blackout or GameMode.TimeAttack or GameMode.Explore) Begin(mode, GameChoice.Level);
+            finds.WentHome += GoHome;
+            if (mode is GameMode.Escape or GameMode.Endless or GameMode.Blackout or GameMode.TimeAttack or GameMode.Explore or GameMode.Visit) Begin(mode, GameChoice.Level);
             else ShowBackground();
         }
 
@@ -68,40 +79,47 @@ namespace OverclockMall.Backrooms
 
         public void Begin(GameMode newMode, int level)
         {
-            (mode, index, done, tries, played) = (newMode, Mathf.Clamp(level, 0, levels.Length - 1), 0, 1, 0);
+            mode = newMode; // first: it decides how deep you can go
+            (index, done, tries, played) = (Mathf.Clamp(level, 0, Deepest), 0, 1, 0);
             isLate = false;
             player.BatteryUse = mode == GameMode.Blackout ? 2 : 1;
             StartLevel();
         }
 
+        // The story and its two harder versions end after the ten levels. All others go on into the random ones.
+        int Deepest => mode is GameMode.Escape or GameMode.Blackout or GameMode.TimeAttack ? levels.Length - 1 : RandomLevels.Last;
+
         void StartLevel()
         {
-            var look = levels[index];
-            foreach (var monster in monsters) Destroy(monster.gameObject);
-            monsters.Clear();
+            ClearMonsters();
+            RandomLevels.Forget(now);
+            var look = now = index < levels.Length ? levels[index] : RandomLevels.Make(index);
             maker.Build(look, System.Environment.TickCount);
             lights.StayOut = mode == GameMode.Blackout;
             if (lights.StayOut) RenderSettings.ambientLight *= 0.12f;
             lights.Restart();
 
             // Look into the corridor and not at a wall.
+            bool isVisit = mode == GameMode.Visit;
             var next = maker.Maze.Next(maker.StartCell, maker.ExitCell) - maker.StartCell;
             player.Begin(Maze.Middle(maker.StartCell) + Vector3.up * 0.05f, Mathf.Atan2(next.x, next.y) * Mathf.Rad2Deg, SafeSeconds);
+            if (parts != null) parts.Gather(player.transform.position);
             player.SetLight(mode == GameMode.Blackout || look.lampsOn < 0.4f);
 
-            int fuses = look.isChase ? 0 : look.fuses + (mode == GameMode.Endless ? done / 4 : 0);
+            int fuses = look.isChase || isVisit ? 0 : look.fuses + (mode == GameMode.Endless ? done / 4 : 0);
             finds.Place(maker, fuses, look.lampsOn < 0.4f || mode == GameMode.Blackout ? 4 : 2, mode == GameMode.Escape ? Story.Tapes[index].Length : 0);
+            if (isVisit) ShowWayHome(new Vector3(next.x, 0, next.y));
             if (mode != GameMode.Explore) PlaceMonsters(look);
 
             timeLeft = mode == GameMode.TimeAttack ? SecondsPerCell * (look.width + look.depth) * (1 + fuses * 0.5f) : -1;
             hud.IsVisible = true;
-            hud.ShowFuses(0, fuses);
+            hud.ShowFuses(0, isVisit ? -1 : fuses);
             hud.ShowClock(timeLeft);
             sound.Play(look, index);
             vhs.SetStatic(0);
             vhs.Corner = Words();
             vhs.Announce("LEVEL " + look.number, look.title);
-            vhs.Note(look.isChase ? "DO NOT LOOK BACK" : look.warning, 8);
+            vhs.Note(isVisit ? "THE DOOR BEHIND YOU LEADS BACK TO THE MALL" : look.isChase ? "DO NOT LOOK BACK" : look.warning, 8);
             tapesFound = 0;
             looseUntil = 0;
             player.BreathUse = look.isChase ? 0.45f : 1;
@@ -115,6 +133,7 @@ namespace OverclockMall.Backrooms
         {
             GameMode.Endless => $"ENDLESS\nDEPTH {done + 1}   BEST {GameChoice.Best(GameMode.Endless)}",
             GameMode.Blackout => $"BLACKOUT\nTAPE {tries}",
+            GameMode.Visit => "THE BACKROOMS\nLEVEL " + now.number,
             GameMode.TimeAttack => "TIME ATTACK",
             GameMode.Explore => "EXPLORE\nNOTHING IS HERE",
             _ => $"STORY\nCHAPTER {index + 1} OF {levels.Length}"
@@ -136,11 +155,12 @@ namespace OverclockMall.Backrooms
                 monster.Setup(maker.Maze, player, look, cell, speed);
                 monster.Noticed += _ =>
                 {
-                    vhs.Burst(0.5f);
+                    vhs.Burst(player.IsFromMall ? 0.2f : 0.5f);
                     sound.Startle();
                 };
                 monster.Caught += OnCaught;
                 monsters.Add(monster);
+                if (player.Health != null) Arm(monster);
             }
         }
 
@@ -157,12 +177,13 @@ namespace OverclockMall.Backrooms
             {
                 nearest = Mathf.Min(nearest, monster.Distance);
                 hunted |= monster.IsHunting;
+                if (monster.IsHunting && monster.IsFighter) bossBar.Show(monster.Health, monster.Title);
             }
             player.Nearest = nearest;
             float fear = Mathf.Clamp01(1 - (nearest - 2) / (hunted ? 16 : 9));
             hud.Fear = hunted ? fear : fear * 0.45f;
             sound.SetFear(fear, hunted);
-            vhs.SetStatic(nearest < 5 ? (5 - nearest) * 0.05f : 0);
+            vhs.SetStatic(nearest < 5 ? (5 - nearest) * (player.IsFromMall ? 0.012f : 0.05f) : 0); // in a fight you must see something
 
             if (timeLeft < 0) return;
             timeLeft = Mathf.Max(0, timeLeft - Time.deltaTime);
@@ -210,10 +231,16 @@ namespace OverclockMall.Backrooms
             if (mode == GameMode.Endless)
             {
                 GameChoice.Score(mode, done);
-                index = Random.Range(0, levels.Length);
+                index = Random.Range(0, Deepest + 1);
             }
-            else if (++index == levels.Length)
+            else if (++index > Deepest)
             {
+                if (mode == GameMode.Visit)
+                {
+                    index--;
+                    GoHome(); // there is nothing deeper
+                    yield break;
+                }
                 yield return Finish();
                 yield break;
             }
@@ -282,7 +309,7 @@ namespace OverclockMall.Backrooms
             sound.SetFear(0, false);
             yield return new WaitForSeconds(0.7f);
 
-            var look = levels[index];
+            var look = now;
             var here = maker.Maze.CellAt(player.transform.position);
             var bed = look.isChase ? here : maker.FreeCells[Random.Range(0, maker.FreeCells.Count)];
             var far = new List<Vector2Int>(maker.Maze.Cells());

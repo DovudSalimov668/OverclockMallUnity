@@ -118,7 +118,7 @@ namespace OverclockMall.EditorTools
             Set(sounds, "eat", Real("eat", File("Workshop/metal_open_01.ogg")));
             Set(sounds, "eaten", Real("eaten", Clip("confirmation_001")));
             Set(sounds, "made", Real("bench_done", Clip("jingles_PIZZA10")));
-            Set(sounds, "jingle", Clip("jingles_NES03"));
+            Set(sounds, "jingle", Own("jingle"));
             Set(sounds, "bossPhase", Real("boss_phase", Clip("jingles_HIT12")));
             Set(sounds, "bossDown", Real("explosion", Clip("jingles_STEEL07")));
             Set(sounds, "found", Voices("TargetAcquired", "TargetFound", "GetOverHere"));

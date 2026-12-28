@@ -75,10 +75,11 @@ namespace OverclockMall
             turn.Step(150, 16, time);
             place.now = Vector3.ClampMagnitude(place.now, 0.35f);
 
+            float shake = PlayOptions.Shake;
             if (third.IsBehind)
             {
                 // From behind the place belongs to ThirdPerson; only the shaking is added.
-                view.transform.localRotation = third.BaseTurn * Quaternion.Euler(turn.now * 0.5f);
+                view.transform.localRotation = third.BaseTurn * Quaternion.Euler(turn.now * (0.5f * shake));
                 return;
             }
             float flat = new Vector2(speed.x, speed.z).magnitude;
@@ -87,7 +88,7 @@ namespace OverclockMall
             lean = Mathf.Lerp(lean, Mathf.Clamp(speed.x / 5, -1, 1), 1 - Mathf.Exp(-7 * time));
             float step = walked * 1.75f;
             var steps = new Vector3(Mathf.Sin(step) * 0.016f, -Mathf.Abs(Mathf.Cos(step)) * 0.026f, 0) * bob;
-            view.transform.SetLocalPositionAndRotation(place.now + steps, Quaternion.Euler(turn.now + new Vector3(Mathf.Cos(step * 2) * 0.12f * bob, 0, -lean * 1.6f + Mathf.Sin(step) * 0.25f * bob)));
+            view.transform.SetLocalPositionAndRotation((place.now + steps) * shake, Quaternion.Euler(shake * (turn.now + new Vector3(Mathf.Cos(step * 2) * 0.12f * bob, 0, -lean * 1.6f + Mathf.Sin(step) * 0.25f * bob))));
         }
     }
 }

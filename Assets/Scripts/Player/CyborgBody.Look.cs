@@ -59,6 +59,7 @@ namespace OverclockMall
         public void ApplyLook()
         {
             ReadSizes();
+            WearModel();
             Dress(jacket, LookPart.Jacket);
             Dress(trousers, LookPart.Trousers);
             Dress(boots, LookPart.Boots);
@@ -82,6 +83,7 @@ namespace OverclockMall
                 Destroy(machineMesh);
             }
             machineMesh = mesh;
+            ShowGuest();
         }
 
         void Dress(Material material, LookPart part)
