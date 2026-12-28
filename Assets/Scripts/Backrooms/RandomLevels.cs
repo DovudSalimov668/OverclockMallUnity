@@ -10,7 +10,7 @@ namespace OverclockMall.Backrooms
     public static class RandomLevels
     {
         /// <summary>The deepest level that is ready.</summary>
-        public const int Last = 20;
+        public const int Last = 21;
 
         static readonly Decor[] decors = { Decor.Crates, Decor.Machines, Decor.Office, Decor.Hotel, Decor.Servers, Decor.Shops, Decor.Pipes, Decor.Pools, Decor.None };
         static readonly string[] places = { "STORAGE", "ENGINE", "ARCHIVE", "GUEST HOUSE", "DATA VAULT", "MARKET", "PIPES", "BATHS", "HALLS" };

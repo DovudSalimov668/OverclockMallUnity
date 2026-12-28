@@ -21,6 +21,7 @@ namespace OverclockMall.Backrooms
             robots = FindAnyObjectByType<RobotSpawner>(FindObjectsInactive.Include);
             bossBar = FindAnyObjectByType<BossBar>();
             parts = FindAnyObjectByType<PartSpawner>();
+            if (robots != null) robots.OtherWay = NextStep;
             weapon = you.GetComponent<PlayerWeapon>();
             weapon.Noise += OnNoise;
         }
@@ -96,13 +97,26 @@ namespace OverclockMall.Backrooms
             // The dead ones that still lie around are not in the list anymore.
             foreach (var monster in GetComponentsInChildren<Monster>()) Destroy(monster.gameObject);
             monsters.Clear();
-            if (robots != null) robots.OtherEnemies.Clear();
+            if (robots == null) return;
+            robots.OtherEnemies.Clear();
+            foreach (var helper in FindObjectsByType<Helper>()) Destroy(helper.gameObject); // the next maze has other walls
+        }
+
+        // For your vacuums: straight ahead if nothing is in between, or else to the middle of the next cell.
+        Vector3 NextStep(Vector3 from, Vector3 goal)
+        {
+            var maze = maker.Maze;
+            if (maze.IsClear(from, goal)) return goal;
+            return Maze.Middle(maze.Next(maze.CellAt(from), maze.CellAt(goal)));
         }
 
         void OnDestroy()
         {
             if (weapon != null) weapon.Noise -= OnNoise;
-            if (robots != null) robots.OtherEnemies.Clear();
+            if (robots == null) return;
+            robots.OtherEnemies.Clear();
+            robots.OtherWay = null;
+            foreach (var helper in FindObjectsByType<Helper>()) Destroy(helper.gameObject);
         }
     }
 }

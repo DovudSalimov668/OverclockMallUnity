@@ -7,11 +7,13 @@ namespace OverclockMall
     /// <summary>A robot on your side: a small turret that stands still, or a vacuum that runs and bites.</summary>
     public class Helper : MonoBehaviour
     {
-        const float TurretRange = 14, BiteRange = 0.8f, HuntRange = 16, FollowDistance = 2.5f;
+        const float TurretRange = 14, BiteRange = 0.8f, Speed = 6, HuntRange = 16, FollowDistance = 2.5f;
 
         RobotSpawner robots;
         ShotEffects effects;
-        NavMeshAgent agent; // only the vacuums have one
+        NavMeshAgent agent; // only the vacuums in the mall have one
+        bool canWalk;
+        Vector3 step;
         Transform spinning;
         float until, nextAttack, nextPath, damage, rate;
 
@@ -21,12 +23,14 @@ namespace OverclockMall
         public static void Vacuum(RobotSpawner robots, ShotEffects effects, Vector3 place, float seconds, float damage)
         {
             var helper = Make("Vacuum Buddy", "vacuum", robots, effects, place, Quaternion.identity, seconds, damage, 2);
+            (helper.canWalk, helper.step) = (true, place);
+            if (robots.OtherWay != null) return; // the Backrooms have no map for agents, see Walk
             helper.gameObject.SetActive(false);
             helper.agent = helper.gameObject.AddComponent<NavMeshAgent>();
             helper.agent.agentTypeID = robots.Map.TypeFor(0);
             helper.agent.radius = 0.3f;
             helper.agent.height = 0.4f;
-            helper.agent.speed = 6;
+            helper.agent.speed = Speed;
             helper.agent.acceleration = 25;
             helper.agent.angularSpeed = 500;
             helper.agent.stoppingDistance = 0.6f;
@@ -55,15 +59,15 @@ namespace OverclockMall
             if (spinning != null) spinning.Rotate(0, 900 * Time.deltaTime, 0);
 
             Vector3 eyes = transform.position + Vector3.up * 0.6f;
-            var target = robots.Near(transform.position, agent != null ? HuntRange : TurretRange)
+            var target = robots.EnemiesNear(transform.position, canWalk ? HuntRange : TurretRange)
                 .Where(r => !robots.IsBlocked(eyes, Middle(r)))
                 .OrderBy(r => (r.transform.position - transform.position).sqrMagnitude).FirstOrDefault();
-            if (agent != null) Walk(target);
+            if (canWalk) Walk(target);
             else if (target != null) transform.rotation = Quaternion.RotateTowards(transform.rotation,
                 Quaternion.LookRotation(Flat(target.transform.position - transform.position)), 400 * Time.deltaTime);
             if (target == null || Time.time < nextAttack) return;
 
-            if (agent == null)
+            if (!canWalk)
             {
                 Vector3 muzzle = eyes + transform.forward * 0.3f;
                 effects.ShowBeam(muzzle, Middle(target), new Color(0.4f, 1, 0.5f), 0.02f);
@@ -73,19 +77,42 @@ namespace OverclockMall
             else if ((target.GetComponent<Collider>().ClosestPoint(transform.position) - transform.position).magnitude > BiteRange) return;
             nextAttack = Time.time + 1 / Mathf.Max(0.2f, rate);
             effects.ShowSparks(Middle(target), Vector3.up, new Color(0.4f, 1, 0.5f), 4);
-            target.GetComponent<Health>().Hit(damage, transform.position);
+            target.Hit(damage, transform.position);
         }
 
-        void Walk(Robot target)
+        void Walk(Health target)
         {
+            if (agent == null)
+            {
+                Roll(target);
+                return;
+            }
             if (Time.time < nextPath || !agent.isOnNavMesh) return;
             nextPath = Time.time + 0.25f;
             Transform you = robots.Player.transform;
-            agent.SetDestination(target != null && target.Kind.flyHeight == 0 ? target.transform.position
+            agent.SetDestination(target != null && !(target.TryGetComponent<Robot>(out var robot) && robot.Kind.flyHeight != 0) ? target.transform.position
                 : you.position - you.forward * FollowDistance);
         }
 
-        static Vector3 Middle(Robot robot) => robot.GetComponent<Collider>().bounds.center;
+        // From cell to cell of the maze, to the monster or back to you.
+        void Roll(Health target)
+        {
+            if (robots.OtherWay == null) return; // you are on your way home
+            Vector3 goal = target != null ? target.transform.position : robots.Player.transform.position;
+            if (Flat(goal - transform.position).magnitude < (target != null ? BiteRange * 0.8f : FollowDistance)) return;
+            if (Time.time >= nextPath)
+            {
+                nextPath = Time.time + 0.25f;
+                step = robots.OtherWay(transform.position, goal);
+            }
+            step.y = transform.position.y;
+            Vector3 way = step - transform.position;
+            if (way.sqrMagnitude < 0.01f) return;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(way), 500 * Time.deltaTime);
+            transform.position = Vector3.MoveTowards(transform.position, step, Speed * Time.deltaTime);
+        }
+
+        static Vector3 Middle(Health enemy) => enemy.GetComponent<Collider>().bounds.center;
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z) + Vector3.forward * 0.0001f;
     }
 }

@@ -240,6 +240,16 @@ namespace OverclockMall
         /// <summary>Enemies that are no robots, like the monsters in the Backrooms.</summary>
         public List<Health> OtherEnemies { get; } = new();
 
+        /// <summary>
+        /// Set while you are in another world, where the map of the mall is wrong: from, goal -> the next point to walk to.
+        /// </summary>
+        public Func<Vector3, Vector3, Vector3> OtherWay { get; set; }
+
+        /// <summary>What your turret and your vacuums can attack: robots in the mall, monsters in the Backrooms.</summary>
+        public IEnumerable<Health> EnemiesNear(Vector3 center, float distance) => OtherWay == null
+            ? Near(center, distance).Select(r => r.GetComponent<Health>())
+            : OtherEnemies.Where(e => e != null && !e.IsDead && (e.transform.position - center).sqrMagnitude <= distance * distance);
+
         /// <summary>Everything your grenades and puddles can hurt.</summary>
         public List<Health> EnemiesInBlast(Vector3 center, float distance) => InBlast(center, distance).Select(r => r.GetComponent<Health>())
             .Concat(OtherEnemies.Where(e => e != null && !e.IsDead && (e.GetComponent<Collider>().ClosestPoint(center) - center).magnitude <= distance

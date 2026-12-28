@@ -118,7 +118,8 @@ namespace OverclockMall
             Vector3 goal = Physics.Raycast(eyes.position, eyes.forward, out var hit, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 ? hit.point + hit.normal * 0.5f : eyes.position + eyes.forward * range;
             goal = Ground.Below(goal);
-            if (!robots.Map.FindPlace(goal, 3, robots.Map.TypeFor(0), out var place)) return Refuse("There is no room over there.");
+            Vector3 place = goal;
+            if (robots.OtherWay == null && !robots.Map.FindPlace(goal, 3, robots.Map.TypeFor(0), out place)) return Refuse("There is no room over there.");
             effects.ShowSparks(transform.position + Vector3.up, Vector3.up, new Color(0.7f, 0.4f, 1), 40);
             movement.JumpTo(place);
             effects.ShowSparks(place + Vector3.up, Vector3.up, new Color(0.7f, 0.4f, 1), 40);
@@ -128,6 +129,9 @@ namespace OverclockMall
         Vector3 InFront(float distance)
         {
             Vector3 place = transform.position + transform.forward * distance;
+            if (robots.OtherWay != null) // the Backrooms: as far as the next wall
+                return transform.position + transform.forward * (Physics.SphereCast(transform.position + Vector3.up * 0.5f, 0.3f, transform.forward, out var wall, distance,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? wall.distance : distance);
             return robots.Map.FindPlace(place, 2, robots.Map.TypeFor(0), out var free) ? free : transform.position;
         }
 
