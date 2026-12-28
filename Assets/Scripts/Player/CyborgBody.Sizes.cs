@@ -25,15 +25,10 @@ namespace OverclockMall
 
             foreach (var (bone, _) in sizes) bone.localScale = Vector3.one;
             sizes.Clear();
-            // A bone hands its size on to the next one. So the next one takes it back, where only this one should change.
-            float head = Of(BodySize.Head), hands = Of(BodySize.Hands), chestSize = Of(BodySize.Chest), shoulders = Of(BodySize.Shoulders);
-            Add("spine_03", chestSize);
-            Add("neck_01", 1 / chestSize);
+            float head = Of(BodySize.Head), hands = Of(BodySize.Hands);
             Add("Head", head);
             foreach (string side in new[] { "_l", "_r" })
             {
-                Add("clavicle" + side, shoulders / chestSize);
-                Add("upperarm" + side, 1 / shoulders);
                 Add("hand" + side, hands);
                 Add("foot" + side, Of(BodySize.Feet));
             }

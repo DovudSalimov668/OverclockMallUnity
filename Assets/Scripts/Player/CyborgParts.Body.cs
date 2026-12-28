@@ -54,7 +54,19 @@ namespace OverclockMall
 
         void Zipper()
         {
-            float Front(float y) => -Edge(jacket, y, Vector3.back) - 0.002f;
+            // The nearest points count most, or the zipper would hang in the air below a belly.
+            float Front(float y)
+            {
+                float sum = 0, all = 0;
+                foreach (var p in jacket)
+                {
+                    float near = 0.034f - Mathf.Abs(p.y - y);
+                    if (near <= 0 || Mathf.Abs(p.x) > 0.03f || p.z > 0) continue;
+                    near = near * near * (1.1f - Mathf.Abs(p.x) / 0.03f);
+                    (sum, all) = (sum + p.z * near, all + near);
+                }
+                return all > 0 ? sum / all - 0.004f : -Edge(jacket, y, Vector3.back) - 0.002f;
+            }
             float tall = At("neck_01").y / 1.521f; // of the usual body
             for (int i = 0; i < 24; i++)
             {
