@@ -118,7 +118,7 @@ namespace OverclockMall
         void LateUpdate()
         {
             if (Time.timeScale == 0) return;
-            if (cyborg != null) cyborg.Hurry = movement.Hurry;
+            if (cyborg != null) (cyborg.Hurry, cyborg.IsSamurai) = (movement.Hurry, weapon.IsMelee && weapon.Item.Def.model.shape is "katana" or "saber");
             if (switchKey.WasPressedThisFrame() && !movement.MouseIsFree) NextView(Keyboard.current?.shiftKey.isPressed == true ? -1 : 1);
             if (!isBehind)
             {
