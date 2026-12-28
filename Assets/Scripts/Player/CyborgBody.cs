@@ -20,7 +20,7 @@ namespace OverclockMall
 
         readonly List<Mesh> meshes = new();
         Animation moves;
-        Transform chest, hand, index, pinky, middle;
+        Transform chest, skull, hand, index, pinky, middle;
         float busyUntil;
         string held; // the pose of the arms, or null
 
@@ -33,12 +33,14 @@ namespace OverclockMall
         void Awake()
         {
             RememberRest();
+            soft = gameObject.AddComponent<SoftBones>();
+            SoftenHair();
             TakeCopies();
             BuildBody();
             ApplyLook();
             CutArms();
             Transform Bone(string name) => skin.bones.First(b => b.name == name);
-            (chest, hand, index, pinky, middle) = (Bone("spine_02"), Bone("hand_r"), Bone("index_01_r"), Bone("pinky_01_r"), Bone("middle_01_r"));
+            (chest, skull, hand, index, pinky, middle) = (Bone("spine_02"), Bone("Head"), Bone("hand_r"), Bone("index_01_r"), Bone("pinky_01_r"), Bone("middle_01_r"));
             moves = GetComponent<Animation>();
             PrepareMoments(Bone("spine_01"));
             foreach (string name in new[] { Aim, Guard, "Pistol_Shoot", "Sword_Attack" })
@@ -54,7 +56,8 @@ namespace OverclockMall
 
         void BuildBody()
         {
-            cutter = new BodyCutter(transform, skin);
+            firstJacketBone = skin.bones.Length;
+            cutter = new BodyCutter(transform, skin, JacketBones());
             // "m" makes the piece smaller: skin under the clothes is only left at their edges.
             bool Jacket(Vector3 p, string bone, float m) => p.y > 0.915f + m && p.x > -0.235f + m && p.x < 0.665f - m
                 && (bone == "pelvis" || bone.StartsWith("spine") || bone.StartsWith("clavicle") || bone.StartsWith("upperarm") || bone == "lowerarm_l" || bone == "neck_01" && p.y < 1.535f - m || bone.StartsWith("thigh") && p.y > 0.93f + m);
@@ -65,6 +68,7 @@ namespace OverclockMall
                 || p.x > 0 && p.y < 0.5f && (bone.StartsWith("calf") || bone.StartsWith("foot") || bone.StartsWith("ball"));
 
             coat = cutter.Cut("Jacket", (p, b) => Jacket(p, b, 0), 0.021f, 5);
+            SoftenJacket(coat); // before the seams, they take over its bones
             hems = Hem.Straighten(coat);
             Add(coat, jacket);
             Add(cutter.Cut("Trousers", (p, b) => Trousers(p, b, 0), 0.013f, 5), trousers);

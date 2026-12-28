@@ -36,7 +36,7 @@ weaker PCs, and a 15-minute run. The speed was not measured again after the last
 | Chests with loot | Built, 22 in the mall; not played yet |
 | Clearer backpack: type of each item and its slot | Built; not played yet |
 | New weapons in the shop displays and as loot in the mall | Not started. They come from fusions, Backrooms bosses and creative mode |
-| Moving hair and clothes, body reactions to hits | Not started |
+| Moving hair and clothes, body reactions to hits | Built: long hair, buns, jacket, hits and landings |
 | Saving the backpack between two starts | Built; saving and reading 583 items checked, not played yet |
 | The snowboard mountain | Paused |
 | A version for phones | Not started: it needs touch controls and lighter graphics |

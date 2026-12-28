@@ -90,7 +90,12 @@ namespace OverclockMall
                 else if (isEmpty) cyborg.Punch(isBehind);
                 else if (isBehind) cyborg.Attack(def.mode != "melee");
             };
-            health.Hurt += (amount, _) => { if (cyborg != null && isBehind && amount > 0) cyborg.Play(amount > 15 ? "Hit_Head" : "Hit_Chest", 0.35f); };
+            health.Hurt += (amount, from) =>
+            {
+                if (cyborg == null || !isBehind || amount <= 0) return;
+                cyborg.TakeHit(from, amount, transform);
+                cyborg.Play(amount > 15 ? "Hit_Head" : "Hit_Chest", 0.35f);
+            };
             GetComponent<PlayerPickup>().PickedUp += _ => { if (cyborg != null && isBehind) cyborg.Play("PickUp_Table", 0.55f); };
             GetComponent<PlayerGadget>().Used += _ => { if (cyborg != null && isBehind) cyborg.Play("Spell_Simple_Shoot", 0.45f); };
             weapon.Cooled += () => { if (cyborg != null && isBehind && !HoldsBlade) cyborg.Play("Pistol_Reload", 1.1f); };
@@ -170,6 +175,7 @@ namespace OverclockMall
                 }
                 body.transform.localRotation = HomeTurn * Quaternion.Euler(0, cyborg.HipTurn, 0);
                 cyborg.TurnChest(transform.up, 0.55f);
+                cyborg.ShowJolt(transform);
                 cyborg.PlantFeet(transform.position.y - controller.skinWidth, controller.isGrounded);
                 return;
             }
@@ -177,6 +183,7 @@ namespace OverclockMall
             body.transform.localPosition = Vector3.up * poseHeight;
             bool grounded = controller.isGrounded;
             if (wasGrounded && !grounded && speed.y > 2) cyborg.Play("Jump_Start", 0.4f, 0.3f);
+            if (!wasGrounded && grounded && fell > 2.5f) cyborg.TakeLanding(fell);
             if (!wasGrounded && grounded && fell > 5 && flat < 3) cyborg.Play("Jump_Land", 0.5f, 0.15f);
             else if (grounded && flat > 3 && !movement.IsRolling) cyborg.StopWhole(); // you run on, so no landing pose
             (wasGrounded, fell) = (grounded, grounded ? 0 : -speed.y);
@@ -201,6 +208,7 @@ namespace OverclockMall
             float pitch = movement.Eyes.eulerAngles.x;
             cyborg.AimBlow(transform.up);
             cyborg.Lean((pitch > 180 ? pitch - 360 : pitch) * 0.75f, transform.right);
+            cyborg.ShowJolt(transform);
             cyborg.PlantFeet(transform.position.y - controller.skinWidth, grounded);
             if (!isFencing) return;
             cyborg.FenceBehind(movement.Eyes, controller.isGrounded ? flat : 0, weapon.NeedsBothHands, transform.up);
