@@ -39,13 +39,13 @@ namespace OverclockMall
                 new(Through, new(-0.1f, -0.15f, 0.53f), new(-0.55f, 0, 0.85f), new(-0.85f, 0, -0.55f)),
                 new(0.52f, new(-0.23f, -0.17f, 0.38f), new(-0.95f, -0.05f, 0.2f), new(-0.2f, 0, -1))
             },
-            // Tsuki: a thrust to the throat
+            // Hira zuki: a thrust to the throat with the blade lying flat, so you see its broad side from above
             new Pose[]
             {
-                new(DrawnBack, new(0.15f, -0.27f, 0.3f), new(-0.16f, 0.35f, 1), new(-0.3f, -1, 0)),
-                new(0.31f, new(0.09f, -0.23f, 0.54f), new(-0.12f, 0.36f, 1), new(-0.3f, -1, 0)),
-                new(Through, new(0.05f, -0.21f, 0.66f), new(-0.08f, 0.33f, 1), new(-0.3f, -1, 0)),
-                new(0.52f, new(0.05f, -0.22f, 0.64f), new(-0.08f, 0.33f, 1), new(-0.3f, -1, 0))
+                new(DrawnBack, new(0.17f, -0.27f, 0.3f), new(-0.2f, 0.3f, 1), new(-1, -0.35f, 0)),
+                new(0.31f, new(0.13f, -0.28f, 0.5f), new(-0.2f, 0.34f, 1), new(-1, -0.3f, 0)),
+                new(Through, new(0.1f, -0.28f, 0.62f), new(-0.17f, 0.36f, 1), new(-1, -0.25f, 0)),
+                new(0.52f, new(0.1f, -0.29f, 0.6f), new(-0.17f, 0.36f, 1), new(-1, -0.25f, 0))
             },
             // Kiri oroshi: from above the head straight down
             new Pose[]
