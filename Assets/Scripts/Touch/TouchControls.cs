@@ -69,6 +69,7 @@ namespace OverclockMall
         void OnDestroy()
         {
             IsOn = false;
+            SeeThrough.Changed -= Paint;
             foreach (var device in new InputDevice[] { keyboard, mouse, pad }) InputSystem.RemoveDevice(device);
         }
 

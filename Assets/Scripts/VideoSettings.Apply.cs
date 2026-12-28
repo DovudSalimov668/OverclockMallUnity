@@ -98,6 +98,7 @@ namespace OverclockMall
             urp.renderScale = original.scale * scale / 100f;
             urp.upscalingFilter = scale < 100 ? UpscalingFilterSelection.FSR : original.filter; // FSR sharpens the smaller picture
             ApplyShadows();
+            ApplyLamps();
             QualitySettings.globalTextureMipmapLimit = 2 - Get("textures") + original.textures;
             QualitySettings.lodBias = original.detail * Get("detail") switch { 0 => 0.5f, 1 => 0.75f, 2 => 1, _ => 2 };
             if (corners != null) corners.SetActive(Get("corners") == 1);

@@ -7,7 +7,7 @@ namespace OverclockMall
     /// <summary>The page SETTINGS. Every line has a name, two arrows with the choice between them, and an explanation.</summary>
     public partial class SettingsPage : MonoBehaviour
     {
-        const float RowHeight = 54, Width = 1560;
+        const float RowHeight = 50, Width = 1560;
 
         readonly List<(SettingChoice line, Text words)> rows = new();
         GameObject page;

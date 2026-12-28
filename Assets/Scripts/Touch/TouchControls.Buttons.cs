@@ -21,7 +21,9 @@ namespace OverclockMall
             public Image back;
         }
 
-        static readonly Color Dark = new(0.09f, 0.11f, 0.18f, 1);
+        // Only the plate gets see-through. The letters stay easy to read.
+        static Color Dark => new(0.09f, 0.11f, 0.18f, SeeThrough.ButtonAlpha);
+        static Color Lit => new(Accent.Now.r, Accent.Now.g, Accent.Now.b, Mathf.Max(0.6f, SeeThrough.ButtonAlpha));
 
         readonly List<Button> buttons = new();
         Canvas canvas;
@@ -64,6 +66,16 @@ namespace OverclockMall
             ring = Picture("Stick", canvas.transform, Dark, StickReach * 1.5f);
             knob = Picture("Knob", ring, Accent.Now, 80);
             ring.gameObject.SetActive(false);
+            Paint();
+            SeeThrough.Changed += Paint;
+        }
+
+        // The thick side would shine through, so only solid buttons have it.
+        void Paint()
+        {
+            foreach (var button in buttons) button.back.color = button.isDown || button.isMore && showsMore ? Lit : Dark;
+            ring.GetComponent<Image>().color = Dark;
+            foreach (var thick in canvas.GetComponentsInChildren<Thick>(true)) thick.enabled = SeeThrough.Buttons == 0;
         }
 
         Button Add(string label, Key key, float cornerX, float cornerY, float x, float y, float size, Group group = Group.Play)
@@ -98,6 +110,7 @@ namespace OverclockMall
             text.font = Resources.Load<Font>("UiFonts/RussoOne");
             (text.horizontalOverflow, text.verticalOverflow) = (HorizontalWrapMode.Overflow, VerticalWrapMode.Overflow);
             text.rectTransform.anchoredPosition = place;
+            text.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2, -2); // readable on bright walls too
         }
 
         bool IsShown(Button button) => button.place.gameObject.activeSelf;
@@ -130,7 +143,7 @@ namespace OverclockMall
             if (button.isMore)
             {
                 if (down) showsMore = !showsMore;
-                button.back.color = showsMore ? Accent.Now : Dark;
+                button.back.color = showsMore ? Lit : Dark;
                 return;
             }
             if (button.stays)
@@ -139,7 +152,7 @@ namespace OverclockMall
                 down = !button.isDown;
             }
             button.isDown = down;
-            button.back.color = down ? Accent.Now : Dark;
+            button.back.color = down ? Lit : Dark;
             if (button.isAttack) attacks = down;
             else if (down) keys.Add(button.key);
             else keys.Remove(button.key);
