@@ -43,12 +43,13 @@ namespace OverclockMall
         static readonly string[] OffOn = { "OFF", "ON" }, Steps = { "PHONE", "LOW", "MEDIUM", "HIGH", "ULTRA" };
         static readonly int[] Scales = { 50, 60, 70, 80, 90, 100, 125, 150 };
 
+        // The phone version is built with small textures already, so there they stay FULL.
         static bool IsPhone => Application.isMobilePlatform;
 
         // What PHONE, LOW, MEDIUM, HIGH and ULTRA stand for
         static readonly (string key, int[] values)[] Presets =
         {
-            ("scale", new[] { 0, 2, 3, 5, 5 }), ("shadows", new[] { 0, 1, 2, 3, 4 }), ("textures", new[] { 0, 1, 2, 2, 2 }),
+            ("scale", new[] { 0, 2, 3, 5, 5 }), ("shadows", new[] { 0, 1, 2, 3, 4 }), ("textures", IsPhone ? new[] { 2, 2, 2, 2, 2 } : new[] { 0, 1, 2, 2, 2 }),
             ("detail", new[] { 0, 0, 1, 2, 3 }), ("corners", new[] { 0, 0, 1, 1, 1 }), ("lamps", new[] { 0, 2, 2, 2, 2 })
         };
 

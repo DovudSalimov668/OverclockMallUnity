@@ -20,6 +20,7 @@ namespace OverclockMall.EditorTools
             if (!assetPath.StartsWith(Folder)) return;
             var importer = (TextureImporter)assetImporter;
             importer.maxTextureSize = 2048;
+            PhoneTextures.Limit(importer);
             // In the concept car these pictures are bumps, see materials.json.
             bool isBump = assetPath.EndsWith("normal.jpg") || assetPath.Contains("/Concept/") && System.IO.Path.GetFileNameWithoutExtension(assetPath) is "image0" or "image4" or "image5" or "image7" or "image9" or "image11" or "image12";
             if (isBump) importer.textureType = TextureImporterType.NormalMap;

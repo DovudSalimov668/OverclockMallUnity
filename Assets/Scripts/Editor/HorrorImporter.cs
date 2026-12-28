@@ -44,6 +44,7 @@ namespace OverclockMall.EditorTools
             if (!assetPath.StartsWith(Folder)) return;
             var importer = (TextureImporter)assetImporter;
             importer.maxTextureSize = 1024;
+            PhoneTextures.Limit(importer);
             if (assetPath.Contains("Normal")) importer.textureType = TextureImporterType.NormalMap;
         }
     }

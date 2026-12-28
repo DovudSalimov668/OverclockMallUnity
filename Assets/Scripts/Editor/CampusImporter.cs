@@ -16,6 +16,7 @@ namespace OverclockMall.EditorTools
             var importer = (TextureImporter)assetImporter;
             string name = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             importer.maxTextureSize = 4096;
+            PhoneTextures.Limit(importer);
             importer.npotScale = TextureImporterNPOTScale.None; // the sign sheet is higher than it is wide
             importer.anisoLevel = 8;
             if (name.EndsWith("N")) importer.textureType = TextureImporterType.NormalMap;
