@@ -35,12 +35,24 @@ namespace OverclockMall.EditorTools
             PlayerSettings.SetApplicationIdentifier(phone, "com.overclockmall.game"); // the name Android knows the game by: never change it, or saved games are lost
             PlayerSettings.SetScriptingBackend(phone, ScriptingImplementation.IL2CPP); // turns the C# into C++. 64 bit phones need that
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            // OpenGL runs on every phone with Android 8. Vulkan is newer, but old phones often draw with it badly or not at all.
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3 });
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             (PlayerSettings.allowedAutorotateToPortrait, PlayerSettings.allowedAutorotateToPortraitUpsideDown) = (false, false); // always wide
             (PlayerSettings.allowedAutorotateToLandscapeLeft, PlayerSettings.allowedAutorotateToLandscapeRight) = (true, true);
             EditorUserBuildSettings.buildAppBundle = false; // an .aab is only for the Play Store
             EditorUserBuildSettings.exportAsGoogleAndroidProject = onlyPrepare;
-            Make(onlyPrepare ? PhoneProject : Phone, BuildTarget.Android, BuildTargetGroup.Android, BuildOptions.CompressWithLz4HC);
+            bool before = PlayerSettings.stripUnusedMeshComponents;
+            PlayerSettings.stripUnusedMeshComponents = true; // models without the data that no material reads: less memory
+            try
+            {
+                Make(onlyPrepare ? PhoneProject : Phone, BuildTarget.Android, BuildTargetGroup.Android, BuildOptions.CompressWithLz4HC);
+            }
+            finally
+            {
+                PlayerSettings.stripUnusedMeshComponents = before;
+            }
         }
 
         static void Make(string file, BuildTarget target, BuildTargetGroup group, BuildOptions options)

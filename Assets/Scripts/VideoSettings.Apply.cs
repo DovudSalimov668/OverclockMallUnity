@@ -59,6 +59,7 @@ namespace OverclockMall
             usualEdges.Clear();
             placeShadows = 0;
             isRunning = true;
+            if (IsWeak) ShrinkScreen();
             BuildLook();
             Application.quitting += End;
             SceneManager.sceneLoaded += OnScene;
@@ -74,6 +75,14 @@ namespace OverclockMall
             (urp.mainLightShadowmapResolution, urp.additionalLightsShadowmapResolution) = (original.sunMap, original.lampMap);
             (QualitySettings.lodBias, QualitySettings.globalTextureMipmapLimit) = (original.detail, original.textures);
             if (corners != null) corners.SetActive(true);
+        }
+
+        // The whole picture, also the buttons, gets fewer pixels. The screen of the phone enlarges it for free.
+        static void ShrinkScreen()
+        {
+            const int Lines = 720;
+            var (width, height) = (Mathf.Max(Screen.width, Screen.height), Mathf.Min(Screen.width, Screen.height));
+            if (height > Lines) Screen.SetResolution(width * Lines / height, Lines, FullScreenMode.FullScreenWindow);
         }
 
         static void OnScene(Scene scene, LoadSceneMode mode) => ApplyEdges();
@@ -96,7 +105,7 @@ namespace OverclockMall
             if (!isRunning) return;
             int scale = Scales[Get("scale")];
             urp.renderScale = original.scale * scale / 100f;
-            urp.upscalingFilter = scale < 100 ? UpscalingFilterSelection.FSR : original.filter; // FSR sharpens the smaller picture
+            urp.upscalingFilter = scale < 100 && !IsWeak ? UpscalingFilterSelection.FSR : original.filter; // a weak phone has no time for it. FSR sharpens the smaller picture
             ApplyShadows();
             ApplyLamps();
             QualitySettings.globalTextureMipmapLimit = 2 - Get("textures") + original.textures;

@@ -46,6 +46,9 @@ namespace OverclockMall
         // The phone version is built with small textures already, so there they stay FULL.
         static bool IsPhone => Application.isMobilePlatform;
 
+        /// <summary>A phone with 4 GB of memory or less, like the Honor 9 Lite. It starts even lighter.</summary>
+        public static bool IsWeak => IsPhone && SystemInfo.systemMemorySize < 4500;
+
         // What PHONE, LOW, MEDIUM, HIGH and ULTRA stand for
         static readonly (string key, int[] values)[] Presets =
         {
@@ -54,7 +57,7 @@ namespace OverclockMall
         };
 
         // The first start on a phone begins with PHONE.
-        static int Usual(string key) => IsPhone && (key is "bloom" or "lens") ? 0
+        static int Usual(string key) => IsPhone && (key is "bloom" or "lens") ? 0 : IsPhone && key == "smooth" ? 1
             : IsPhone && Array.Find(Presets, p => p.key == key).values is { } values ? values[0] : key switch
         {
             "lamps" => 2, "scale" => 5, "shadows" => 3, "textures" or "detail" => 2, "corners" or "bloom" or "lens" => 1, "brightness" => 5, _ => 0
