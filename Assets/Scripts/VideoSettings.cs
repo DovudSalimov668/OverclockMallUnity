@@ -49,7 +49,7 @@ namespace OverclockMall
         // What PHONE, LOW, MEDIUM, HIGH and ULTRA stand for
         static readonly (string key, int[] values)[] Presets =
         {
-            ("scale", new[] { 0, 2, 3, 5, 5 }), ("shadows", new[] { 0, 1, 2, 3, 4 }), ("textures", IsPhone ? new[] { 2, 2, 2, 2, 2 } : new[] { 0, 1, 2, 2, 2 }),
+            ("scale", new[] { IsPhone ? 2 : 0, 2, 3, 5, 5 }), ("shadows", new[] { 0, 1, 2, 3, 4 }), ("textures", IsPhone ? new[] { 2, 2, 2, 2, 2 } : new[] { 0, 1, 2, 2, 2 }),
             ("detail", new[] { 0, 0, 1, 2, 3 }), ("corners", new[] { 0, 0, 1, 1, 1 }), ("lamps", new[] { 0, 2, 2, 2, 2 })
         };
 
