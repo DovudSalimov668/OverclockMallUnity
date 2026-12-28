@@ -183,8 +183,9 @@ namespace OverclockMall
             body.transform.localPosition = Vector3.up * poseHeight;
             bool grounded = controller.isGrounded;
             if (wasGrounded && !grounded && speed.y > 2) cyborg.Play("Jump_Start", 0.4f, 0.3f);
-            if (!wasGrounded && grounded && fell > 2.5f) cyborg.TakeLanding(fell);
-            if (!wasGrounded && grounded && fell > 5 && flat < 3) cyborg.Play("Jump_Land", 0.5f, 0.15f);
+            bool lands = !wasGrounded && grounded, isRecorded = fell > 4 && flat < 3;
+            if (lands && fell > 2.5f) cyborg.TakeLanding(fell, isRecorded);
+            if (lands && isRecorded) cyborg.Play("Jump_Land", 0.55f, 0.1f);
             else if (grounded && flat > 3 && !movement.IsRolling) cyborg.StopWhole(); // you run on, so no landing pose
             (wasGrounded, fell) = (grounded, grounded ? 0 : -speed.y);
             // A step down is not a jump, but in a real jump the legs must not start to run at the highest point.
@@ -197,6 +198,9 @@ namespace OverclockMall
             {
                 cyborg.Hold(null);
                 cyborg.Straighten();
+                if (health.IsDead || movement.IsRolling) return;
+                cyborg.ShowJolt(transform); // a landing: the weight also goes into the back and the knees
+                cyborg.PlantFeet(transform.position.y - controller.skinWidth, true);
                 return;
             }
             float yaw = transform.eulerAngles.y;

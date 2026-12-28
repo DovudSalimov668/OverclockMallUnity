@@ -32,12 +32,15 @@ namespace OverclockMall
             }
             // The hips go down with the lower foot, or its leg would be too short.
             sunk = Mathf.Lerp(sunk, Mathf.Min(0, floors[0], floors[1]), soft);
-            hips.position += Vector3.up * sunk;
+            float time = Mathf.Min(Time.deltaTime * Hurry, 0.05f);
+            for (int i = 0; i < 4; i++) Squat(time / 4, isGrounded);
+            float down = sunk + squat * transform.lossyScale.y;
+            hips.position += Vector3.up * down;
             for (int i = 0; i < 2; i++)
             {
-                float inFloor = Mathf.Max(0, ground + Sole - (balls[i].position.y - sunk));
+                float inFloor = Mathf.Max(0, ground + Sole - (balls[i].position.y - down));
                 float up = floors[i] + (isGrounded ? inFloor : 0);
-                if (Mathf.Abs(up - sunk) < 0.002f) continue;
+                if (Mathf.Abs(up - down) < 0.002f) continue;
                 var leg = legs[i];
                 var (foot, turn) = (leg.hand, leg.hand.rotation);
                 Vector3 knee = leg.lower.position - (leg.upper.position + foot.position) / 2;

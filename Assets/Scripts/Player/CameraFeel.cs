@@ -67,7 +67,7 @@ namespace OverclockMall
             if (!grounded) fallSpeed = Mathf.Max(0, -speed.y);
             if (grounded && !wasGrounded && fallSpeed > 2)
             {
-                place.speed += Vector3.down * Mathf.Min(fallSpeed * 0.22f, 2.4f);
+                place.speed += Vector3.down * Mathf.Min(fallSpeed * 0.32f, 3.4f);
                 turn.speed += Vector3.right * Mathf.Min(fallSpeed * 6, 70);
             }
             wasGrounded = grounded;
