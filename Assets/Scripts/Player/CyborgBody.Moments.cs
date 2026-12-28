@@ -19,16 +19,16 @@ namespace OverclockMall
         {
             foreach (string name in UpperMoments)
             {
-                if (moves[name] == null) continue;
-                moves[name].layer = 3;
-                moves[name].AddMixingTransform(spine, true);
-                moves[name].wrapMode = WrapMode.Once;
+                if (MoveOf(name) == null) continue;
+                MoveOf(name).layer = 3;
+                MoveOf(name).AddMixingTransform(spine, true);
+                MoveOf(name).wrapMode = WrapMode.Once;
             }
             foreach (string name in WholeMoments)
             {
-                if (moves[name] == null) continue;
-                moves[name].layer = 4;
-                moves[name].wrapMode = WrapMode.Once;
+                if (MoveOf(name) == null) continue;
+                MoveOf(name).layer = 4;
+                MoveOf(name).wrapMode = WrapMode.Once;
             }
         }
 
@@ -36,7 +36,7 @@ namespace OverclockMall
         /// <param name="from">Where in the recording it starts, from 0 to 1</param>
         public void Play(string name, float seconds, float from = 0)
         {
-            var move = moves[name];
+            var move = MoveOf(name);
             if (move == null) return; // the movements are not there
             move.time = move.length * from;
             move.speed = move.length * (1 - from) / seconds * Hurry;
@@ -46,7 +46,7 @@ namespace OverclockMall
 
         public void StopWhole()
         {
-            foreach (string name in WholeMoments) if (moves[name] != null && moves.IsPlaying(name)) moves.Blend(name, 0, 0.1f);
+            foreach (string name in WholeMoments) if (MoveOf(name) != null && moves.IsPlaying(name)) moves.Blend(name, 0, 0.1f);
             wholeUntil = 0;
         }
 

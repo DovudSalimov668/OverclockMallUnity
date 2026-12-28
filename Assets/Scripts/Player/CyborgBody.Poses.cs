@@ -27,9 +27,9 @@ namespace OverclockMall
                 Posture.Lie => ("Death01", 1, 0),
                 _ => ("Dance_Loop", 1f, 0f)
             };
-            if (moves[move] == null) return 0; // a scene from before these moves
+            if (MoveOf(move) == null) return 0; // a scene from before these moves
             Hold(null);
-            moves[move].wrapMode = stance == Posture.Lie ? WrapMode.ClampForever : WrapMode.Loop;
+            MoveOf(move).wrapMode = stance == Posture.Lie ? WrapMode.ClampForever : WrapMode.Loop;
             Only(move, rate * Hurry, 0.22f);
             if (stance is Posture.SitOnFloor or Posture.Slide) StretchLegs();
             return height;

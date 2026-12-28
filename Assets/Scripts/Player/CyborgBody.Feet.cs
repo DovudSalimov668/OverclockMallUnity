@@ -10,6 +10,7 @@ namespace OverclockMall
 
         Transform[] balls;
         readonly float[] floors = new float[2]; // how much higher or lower than the player the floor is
+        readonly Vector3[] footPlaces = new Vector3[2], normals = new Vector3[2];
         float sunk;
 
         /// <summary>Call it last, after the animation and all turning.</summary>
@@ -19,11 +20,10 @@ namespace OverclockMall
             FindLegs();
             balls ??= new[] { "ball_l", "ball_r" }.Select(n => skin.bones.First(b => b.name == n)).ToArray();
             float soft = 1 - Mathf.Exp(-16 * Time.deltaTime * Hurry);
-            var feet = new Vector3[2];
-            var normals = new[] { Vector3.up, Vector3.up };
+            (normals[0], normals[1]) = (Vector3.up, Vector3.up);
             for (int i = 0; i < 2; i++)
             {
-                feet[i] = legs[i].hand.position;
+                footPlaces[i] = legs[i].hand.position;
                 float height = 0;
                 Vector3 from = new(balls[i].position.x, ground + Reach, balls[i].position.z);
                 if (isGrounded && Physics.Raycast(from, Vector3.down, out var hit, Reach * 2, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.6f)
@@ -45,7 +45,7 @@ namespace OverclockMall
                 var (foot, turn) = (leg.hand, leg.hand.rotation);
                 Vector3 knee = leg.lower.position - (leg.upper.position + foot.position) / 2;
                 if (knee.sqrMagnitude < 1e-4f) knee = -transform.forward; // the model looks backward
-                Bend(leg, feet[i] + Vector3.up * up, knee);
+                Bend(leg, footPlaces[i] + Vector3.up * up, knee);
                 foot.rotation = Quaternion.FromToRotation(Vector3.up, normals[i]) * turn;
             }
         }

@@ -33,8 +33,8 @@ namespace OverclockMall
             float share = Mathf.SmoothStep(0, 1, stanceShare), size = transform.lossyScale.y;
             Vector3 up = player.up, front = Quaternion.AngleAxis(HipTurn, up) * player.forward, right = Vector3.Cross(up, front);
 
-            var turns = new[] { legs[0].hand.rotation, legs[1].hand.rotation };
-            var heights = new[] { legs[0].hand.position, legs[1].hand.position };
+            var (leftTurn, rightTurn) = (legs[0].hand.rotation, legs[1].hand.rotation);
+            var (leftFoot, rightFoot) = (legs[0].hand.position, legs[1].hand.position);
             lunge = front * (0.17f * reach * size * share);
             hips.position += lunge - up * ((0.075f + 0.075f * reach) * size * share);
             // In the air for a moment while it steps ahead or back.
@@ -44,11 +44,11 @@ namespace OverclockMall
 
             void Put(int leg, float ahead, float aside, float higher, float yaw)
             {
-                var usual = heights[leg];
+                var usual = leg == 0 ? leftFoot : rightFoot;
                 Vector3 floor = player.position + front * (ahead * size) + right * (aside * size);
                 floor += up * (Vector3.Dot(usual - player.position, up) + higher * size - Vector3.Dot(floor - player.position, up));
                 Bend(legs[leg], Vector3.Lerp(usual, floor, share), front + right * (aside * 1.5f));
-                legs[leg].hand.rotation = Quaternion.AngleAxis(yaw * share, up) * turns[leg];
+                legs[leg].hand.rotation = Quaternion.AngleAxis(yaw * share, up) * (leg == 0 ? leftTurn : rightTurn);
             }
         }
     }
