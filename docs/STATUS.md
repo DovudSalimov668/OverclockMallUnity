@@ -34,7 +34,7 @@ weaker PCs, and a 15-minute run. The speed was not measured again after the last
 |---|---|
 | Backrooms levels 21 to 100 | The generator is ready, the levels are not made and checked yet |
 | Service pistol and stick grenade | Models are in the project, not in the game |
-| Chests with loot | Not started |
+| Chests with loot | Built, 22 in the mall; not played yet |
 | Clearer backpack: type of each item and its slot | Not started |
 | New weapons in the shop displays and as loot in the mall | Not started. They come from fusions, Backrooms bosses and creative mode |
 | Mini turret and robot vacuum helpers attack Backrooms monsters | Not started |

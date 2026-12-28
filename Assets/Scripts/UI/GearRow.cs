@@ -15,6 +15,16 @@ namespace OverclockMall
         [SerializeField, Tooltip("The frame gets the color of the rarity")] List<Graphic> edges;
         [SerializeField] ItemIcons icons;
 
+        string marked;
+
+        /// <summary>Shows where the item under the mouse goes. Null = nowhere.</summary>
+        public void Mark(string slot)
+        {
+            if (marked == slot) return;
+            marked = slot;
+            Refresh();
+        }
+
         void Awake()
         {
             for (int i = 0; i < buttons.Count; i++)
@@ -44,8 +54,10 @@ namespace OverclockMall
                 pictures[i].enabled = item != null;
                 if (item != null) pictures[i].texture = icons.Get(item);
                 var rarity = item == null ? null : data.Catalog.Rarity(item.Tier);
-                edges[i].color = rarity == null ? new Color(1, 1, 1, 0.15f) : PartCatalog.ParseColor(rarity.color);
-                buttons[i].GetComponentInChildren<Text>().text = $"<size=16><color=#8a94a6>{slot.ToUpperInvariant()}</color></size>\n" +
+                bool isMarked = slot == marked;
+                buttons[i].transform.localScale = Vector3.one * (isMarked ? 1.06f : 1);
+                edges[i].color = isMarked ? Color.white : rarity == null ? new Color(1, 1, 1, 0.15f) : PartCatalog.ParseColor(rarity.color);
+                buttons[i].GetComponentInChildren<Text>().text = (isMarked ? $"<size=16><color=#ffffff><b>{slot.ToUpperInvariant()}  <  HERE</b></color></size>\n" : $"<size=16><color=#8a94a6>{slot.ToUpperInvariant()}</color></size>\n") +
                     (item == null ? "<color=#6b7686>empty</color>" : $"<color={rarity.color}>{item.Name}</color>");
             }
         }

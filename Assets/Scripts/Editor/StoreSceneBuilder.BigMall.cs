@@ -65,6 +65,7 @@ namespace OverclockMall.EditorTools
             SetUpWorlds(Object.FindAnyObjectByType<PlayerMovement>(), Object.FindAnyObjectByType<Hud>());
             TellDoors(Camera.main.transform);
             Camera.main.gameObject.AddComponent<MallView>();
+            BuildChests(); // needs the walls and the places for parts
 
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, MallScenePath);

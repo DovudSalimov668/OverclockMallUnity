@@ -108,8 +108,6 @@ namespace OverclockMall.EditorTools
             // Floor 4 is the jungle, floor 9 the roof with the pools
             foreach (var (x, z) in new[] { (-52f, -20f), (-20f, 21.5f), (17f, -21f), (44f, 20.5f) })
                 Prop(Real("garden_gnome", 0.6f), new(x, Floor(4), z), z > 0 ? 180 : 0, false);
-            Prop(Real("treasure_chest", 0.62f), new(-6, Floor(4), 31.5f), 180);
-            Prop(Real("treasure_chest", 0.62f), new(60, Floor(9), -29), -90);
             foreach (int side in new[] { -1, 1 })
                 foreach (var (x, z, turn) in new[] { (-40f, 24.6f, 40f), (-33f, 27.2f, 200f), (22.5f, 25f, 110f), (31f, 27f, -60f) })
                     Prop(Real("rubber_duck_toy", 0.5f), new(x, Floor(9) + 0.16f, side * z), turn, false, true); // they swim, so a part is under water
