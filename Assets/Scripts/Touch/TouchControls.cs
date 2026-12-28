@@ -66,6 +66,7 @@ namespace OverclockMall
                 for (int i = 0; i < action.bindings.Count; i++)
                     if (action.bindings[i].path is "<Pointer>/delta" or "<Touchscreen>/primaryTouch/tap") action.ApplyBindingOverride(i, "");
             BuildButtons();
+            gameObject.AddComponent<FingerFit>();
         }
 
         void OnDestroy()

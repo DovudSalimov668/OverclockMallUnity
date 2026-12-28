@@ -25,6 +25,7 @@
 | All new weapons: held, in a swing, from behind, in the backpack | Unity editor, pictures | Passed |
 | Menu first, mission box, ground floor robots, energy field, real weapon models | Windows test program (`-mallcheck`) | Passed |
 | Touch: stick, looking, buttons, quick slots, with a pretend finger | Unity editor | Passed |
+| Backpack, all items, pause menu and settings by touch | Unity editor | Passed |
 | The first Android app installs, starts and runs | Honor 9 Lite, Android 8, 3 GB | Works; its frames per second are not known |
 | The normal Windows program starts | Windows | No game errors in its log |
 

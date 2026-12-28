@@ -8,6 +8,8 @@ namespace OverclockMall
     public partial class SettingsPage : MonoBehaviour
     {
         const float RowHeight = 50, Width = 1560;
+        const float FingerRow = 104; // about 6 mm on a phone
+        static bool ForFingers => TouchControls.IsOn;
 
         readonly List<(SettingChoice line, Text words)> rows = new();
         GameObject page;
@@ -53,24 +55,31 @@ namespace OverclockMall
             var font = skin.LoadFont();
             SkinPicker.Words(page.transform, "SETTINGS", Mathf.RoundToInt(50 * (font != null ? skin.fontScale : 1)), Ink, new(-560, 460), new(440, 80), font);
 
+            float edge = ForFingers ? 84 : 56; // how high the buttons are
             for (int i = 0; i < Tabs.Length; i++)
             {
+                if (ForFingers && Tabs[i].lines == null) continue; // a phone has no keys
                 int number = i;
-                Button(page.transform, Tabs[i].name, new(-200 + i * 260, 456), new(240, 56), () =>
+                Button(page.transform, Tabs[i].name, new(-200 + i * 260, ForFingers ? 480 : 456), new(240, edge), () =>
                 {
                     tab = number;
                     Open();
                 }, i == tab ? Accent.Now : Color.Lerp(Paper, UiSkin.Now.ink, 0.15f));
             }
-            Button(page.transform, "RESET", new(-170, -462), new(300, 60), () => { Tabs[tab].reset(); ShowValues(); });
-            Button(page.transform, "DONE", new(170, -462), new(300, 60), Close);
+            Button(page.transform, "RESET", new(-170, ForFingers ? -480 : -462), new(300, edge + 4), () => { Tabs[tab].reset(); ShowValues(); });
+            Button(page.transform, "DONE", new(170, ForFingers ? -480 : -462), new(300, edge + 4), Close);
             if (Tabs[tab].lines == null)
             {
                 AddKeys();
                 return;
             }
             var lines = System.Array.FindAll(Tabs[tab].lines, l => l.isShown == null || l.isShown());
-            for (int i = 0; i < lines.Length; i++) AddRow(lines[i], i);
+            var list = ForFingers ? AddList(lines.Length) : null;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (ForFingers) AddFingerRow(list, lines[i], i);
+                else AddRow(lines[i], i);
+            }
         }
 
         void AddRow(SettingChoice line, int number)

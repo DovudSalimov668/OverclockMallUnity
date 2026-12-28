@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace OverclockMall
 {
     /// <summary>A square with the picture of one item, or empty. It grows under the mouse and pops when it gets something new.</summary>
-    public class ItemSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler
+    public class ItemSlot : MonoBehaviour, IPointerDownHandler, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
     {
         const float Stiff = 420, Damp = 24, HoverSize = 1.07f, PictureHover = 1.16f;
 
@@ -15,6 +15,7 @@ namespace OverclockMall
         [SerializeField, Tooltip("These two can stay empty")] Text label;
         [SerializeField] Graphic stripe;
 
+        readonly DoubleTap twice = new();
         float size = 1, speed, wait;
         bool isPointed, isMoving;
 
@@ -52,7 +53,20 @@ namespace OverclockMall
 
         public void SetMark(bool on) => mark.SetActive(on);
 
+        // A finger that touches a slot may only want to push the list. So there it counts when it lets go.
         public void OnPointerDown(PointerEventData click)
+        {
+            if (!TouchControls.IsOn) Take(click);
+        }
+
+        public void OnPointerClick(PointerEventData click)
+        {
+            if (!TouchControls.IsOn) return;
+            if (Item != null && twice.IsSecond(Item)) click.button = PointerEventData.InputButton.Right; // two taps do what the right mouse button does
+            Take(click);
+        }
+
+        void Take(PointerEventData click)
         {
             if (click.button == PointerEventData.InputButton.Middle) return;
             (speed, isMoving) = (-3.5f, true);

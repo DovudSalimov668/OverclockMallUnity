@@ -122,6 +122,8 @@ A new version installs over the old one and keeps the saved game, as long as it 
 | Right side | Swipe to look around |
 | Buttons | The same keys as on the PC. MORE shows the rare ones |
 | Quick slots | Tap them (creative mode) |
+| Backpack | One tap shows an item, two taps equip or eat it |
+| All items | One tap takes an item, two taps put it into the quick bar |
 
 **All settings → Video → Quality → PHONE** is the fastest. **All settings → Game** makes the buttons and displays see-through.
 On a PC you can try the touch buttons on a touch screen: start `Overclock Mall.exe` with `-touch`.
