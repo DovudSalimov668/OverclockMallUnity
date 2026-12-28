@@ -21,7 +21,19 @@ namespace OverclockMall
 
         const float Width = 330, Step = 40;
 
-        readonly List<Row> colorRows = new(), bodyRows = new();
+        static readonly (string name, BodySize[] parts)[] Pages =
+        {
+            ("BODY", new[] { BodySize.Fat, BodySize.Muscle, BodySize.Height, BodySize.Build, BodySize.Head, BodySize.Neck, BodySize.Shoulders }),
+            ("TRUNK", new[] { BodySize.Chest, BodySize.Belly, BodySize.Waist, BodySize.Hips, BodySize.Bottom }),
+            ("LIMBS", new[] { BodySize.Arms, BodySize.UpperArms, BodySize.Forearms, BodySize.Hands, BodySize.Legs, BodySize.Thighs, BodySize.Calves, BodySize.Feet })
+        };
+
+        readonly List<Row> colorRows = new();
+        readonly Dictionary<BodySize, Row> bodyRows = new();
+        readonly Image[] tabs = new Image[Pages.Length];
+        int open;
+        bool isWaiting;
+        float nextChange;
         Text heading;
         Font font;
         LookPart? part;
@@ -47,28 +59,74 @@ namespace OverclockMall
             foreach (string name in new[] { "Color", "Strength", "Brightness", "Shine", "Metal" })
                 colorRows.Add(MakeRow(name, y -= Step, 0, 1, v => $"{v * 100:0}", MixColor));
             y -= 52;
-            Words("YOUR BODY", 24, new(0, y), TextAnchor.MiddleLeft);
-            foreach (BodySize what in Enum.GetValues(typeof(BodySize)))
+            float third = Width / 3f;
+            for (int i = 0; i < Pages.Length; i++)
             {
-                if (what > BodySize.Hands) break; // the others get their own pages
-                var size = what;
-                bodyRows.Add(MakeRow(what.ToString(), y -= Step, CharacterLook.Limits(what).least, CharacterLook.Limits(what).most, v => $"{v * 100:0} %", () =>
+                int number = i;
+                tabs[i] = MakeButton(Pages[i].name, new(third * (i - 1), y), third - 6, () => Turn(number));
+                float down = y;
+                foreach (var what in Pages[i].parts)
                 {
-                    CharacterLook.Resize(size, bodyRows[(int)size].slider.value);
-                    changed();
-                }));
+                    var (least, _, most) = CharacterLook.Limits(what);
+                    var row = MakeRow(Label(what), down -= Step, least, most, v => $"{v * 100:0} %", () =>
+                    {
+                        CharacterLook.Resize(what, bodyRows[what].slider.value);
+                        isWaiting = true;
+                    });
+                    bodyRows[what] = row;
+                }
             }
-            var normal = new GameObject("Normal Body", typeof(RectTransform)).AddComponent<Image>();
-            normal.transform.SetParent(transform, false);
-            (normal.rectTransform.anchoredPosition, normal.rectTransform.sizeDelta, normal.color) = (new(0, y - 44), new(Width, 34), new Color(0.2f, 0.21f, 0.26f));
-            var text = Words("NORMAL BODY", 18, Vector2.zero, TextAnchor.MiddleCenter);
-            text.transform.SetParent(normal.transform, false);
-            normal.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+            y -= Step * 8;
+            Turn(0);
+            MakeButton("NORMAL BODY", new(0, y - 44), Width, () =>
             {
                 CharacterLook.NormalBody();
                 Show(part);
                 changed();
             });
+        }
+
+        // A new form of the body takes a moment. So while you drag, it is made only a few times each second.
+        void Update()
+        {
+            if (!isWaiting || Time.unscaledTime < nextChange) return;
+            isWaiting = false;
+            changed();
+            nextChange = Time.unscaledTime + 0.15f;
+        }
+
+        void OnDisable()
+        {
+            if (isWaiting) changed();
+            isWaiting = false;
+        }
+
+        static string Label(BodySize what) => what switch
+        {
+            BodySize.Arms => "Arm length", BodySize.Legs => "Leg length", BodySize.UpperArms => "Upper arms", BodySize.Muscle => "Muscles", _ => what.ToString()
+        };
+
+        void Turn(int number)
+        {
+            open = number;
+            for (int i = 0; i < Pages.Length; i++)
+                foreach (var what in Pages[i].parts) bodyRows[what].all.SetActive(i == open);
+            PaintTabs();
+        }
+
+        void PaintTabs()
+        {
+            for (int i = 0; i < tabs.Length; i++) tabs[i].color = i == open ? Accent.Now : new Color(0.2f, 0.21f, 0.26f);
+        }
+
+        Image MakeButton(string words, Vector2 place, float width, Action click)
+        {
+            var back = new GameObject(words, typeof(RectTransform)).AddComponent<Image>();
+            back.transform.SetParent(transform, false);
+            (back.rectTransform.anchoredPosition, back.rectTransform.sizeDelta, back.color) = (place, new(width, 34), new Color(0.2f, 0.21f, 0.26f));
+            Words(words, 18, Vector2.zero, TextAnchor.MiddleCenter, back.transform, width);
+            back.gameObject.AddComponent<Button>().onClick.AddListener(() => click());
+            return back;
         }
 
         /// <summary>Shows the values of this group. Hair cuts and headgear have no color of their own.</summary>
@@ -86,7 +144,8 @@ namespace OverclockMall
                 foreach (var (row, value) in new[] { (0, hue), (1, strength), (2, bright), (3, now.shine), (4, now.metal) }) Put(colorRows[row], value);
                 PaintRows();
             }
-            for (int i = 0; i < bodyRows.Count; i++) Put(bodyRows[i], CharacterLook.SizeOf((BodySize)i));
+            foreach (var (what, row) in bodyRows) Put(row, CharacterLook.SizeOf(what));
+            PaintTabs();
             isShowing = false;
         }
 

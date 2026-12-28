@@ -11,7 +11,7 @@
 - An easier ground floor, and energy fields that protect you at the workbenches
 - 16 close-range weapons with realistic models, recorded sword cuts and punches
 - The Backrooms: ten hand-made levels with a story, five modes, and random levels up to 21, the last one
-- First and third person, photo mode, customizing, a man or a woman, own 3D characters
+- First and third person, photo mode, customizing, a man or a woman with 20 body sliders (fat wobbles by physics), own 3D characters
 - Creative mode, thirteen screen styles, changeable keys, sound and video settings
 
 ## Tested
