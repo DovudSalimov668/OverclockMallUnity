@@ -20,8 +20,25 @@ namespace OverclockMall
             joltSpeed += new Vector3(way.z, way.x, Random.value < 0.5f ? -0.7f : 0.7f) * strength;
         }
 
+        const float SquatStiff = 170, SquatDamp = 15, MostSquat = 0.42f; // a landing: how the knees catch your weight, in meters
+        float squat, squatSpeed;
+
         /// <param name="fall">How fast you came down, in meters per second</param>
-        public void TakeLanding(float fall) => joltSpeed.x += Mathf.Clamp(fall * 17, 0, 260);
+        /// <param name="isRecorded">The recorded landing plays too. It already bends the knees, so the spring adds only the hard part</param>
+        public void TakeLanding(float fall, bool isRecorded)
+        {
+            joltSpeed.x += Mathf.Clamp(fall * 17, 0, 260);
+            squatSpeed -= Mathf.Min(isRecorded ? Mathf.Max(0, fall - 5) * 0.4f : fall * 0.62f, 9); // the hips fall on, while the feet already stand
+        }
+
+        // The hips sink and come back up. PlantFeet keeps the feet on the floor, so the knees have to bend.
+        void Squat(float time, bool isGrounded)
+        {
+            if (!isGrounded) squatSpeed = Mathf.Max(squatSpeed, 0); // in the air there is nothing to press against
+            squatSpeed += (-squat * SquatStiff - squatSpeed * SquatDamp) * time;
+            squat = Mathf.Clamp(squat + squatSpeed * time, -MostSquat, 0.02f);
+            if (squat <= -MostSquat) squatSpeed = Mathf.Max(squatSpeed, 0);
+        }
 
         /// <summary>Call it after the animation, when the upper body already looks where you aim.</summary>
         public void ShowJolt(Transform player)

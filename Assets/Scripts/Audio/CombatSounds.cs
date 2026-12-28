@@ -38,6 +38,9 @@ namespace OverclockMall
                 var sound = weapons.Find(w => w.name == def.sound);
                 if (sound != null) Play(Any(sound.clips), transform.position, sound.pitch, sound.volume, false);
             };
+            var body = weapon.GetComponentInChildren<CyborgBody>(true);
+            var draw = Resources.Load<AudioClip>("Sounds/katana_draw");
+            if (body != null) body.Drawn += () => { if (weapon.Item.Def.model.shape == "katana") Play(draw, transform.position, 1, 0.6f, false); };
             weapon.HitTarget += last => Play(Any(hits), transform.position, last ? 0.8f : 1.15f, last ? 0.4f : 0.22f, false);
             weapon.Overheated += () => Play(overheated, transform.position, 1, 0.5f, false);
             weapon.Empty += () => Play(empty, transform.position, 1, 0.3f, false);

@@ -92,6 +92,9 @@ namespace OverclockMall
             }
         }
 
+        /// <summary>True while the mouse, or your finger, turns you and attacks.</summary>
+        public bool HasMouse => !mouseIsFree && (TouchControls.IsOn || Cursor.lockState == CursorLockMode.Locked);
+
         void Awake()
         {
             body = GetComponent<CharacterController>();
@@ -119,7 +122,7 @@ namespace OverclockMall
             UpdateCursor();
             LieDown();
             if (IsFrozen) return;
-            if (Cursor.lockState == CursorLockMode.Locked) Look(look.ReadValue<Vector2>() * (mouseSensitivity * SensitivityFactor));
+            if (HasMouse) Look((TouchControls.IsOn ? TouchControls.Look : look.ReadValue<Vector2>()) * (mouseSensitivity * SensitivityFactor));
             UpdateFlying();
             Stance.Think(move.ReadValue<Vector2>(), body.isGrounded, jump.WasPressedThisFrame(), sprint.IsPressed(), Time.deltaTime * Hurry);
             if (lying == 0) eyes.localPosition = Vector3.up * (eyeHeight - Stance.EyeDrop);

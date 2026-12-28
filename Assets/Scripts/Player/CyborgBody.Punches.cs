@@ -85,11 +85,11 @@ namespace OverclockMall
         {
             (blow, blowAge, restAt) = (next, 0, -1);
             if (!isBehind) return;
-            float all = moves[next.clip].length + (next.rest == null ? 0 : moves[next.rest].length), pace = all * (1 - next.start) / next.seconds;
-            float skipped = all * next.start / moves[next.clip].length;
-            float seconds = moves[next.clip].length * (1 - skipped) / pace;
+            float all = MoveOf(next.clip).length + (next.rest == null ? 0 : MoveOf(next.rest).length), pace = all * (1 - next.start) / next.seconds;
+            float skipped = all * next.start / MoveOf(next.clip).length;
+            float seconds = MoveOf(next.clip).length * (1 - skipped) / pace;
             Play(next.clip, seconds, skipped);
-            blowPace = moves[next.clip].speed;
+            blowPace = MoveOf(next.clip).speed;
             if (next.rest != null) restAt = seconds;
         }
 
@@ -97,7 +97,7 @@ namespace OverclockMall
         void MoveBlow()
         {
             if (blow == null) return;
-            var state = moves[restAt < 0 && blow.rest != null ? blow.rest : blow.clip];
+            var state = MoveOf(restAt < 0 && blow.rest != null ? blow.rest : blow.clip);
             if (frozen > 0 && blow.isSword) // the blade got stuck for a blink
             {
                 if (state != null) state.speed = 0;
@@ -107,7 +107,7 @@ namespace OverclockMall
             blowAge += Time.deltaTime * Hurry;
             if (restAt < 0 || blowAge < restAt) return;
             Play(blow.rest, blow.seconds - restAt);
-            blowPace = moves[blow.rest].speed;
+            blowPace = MoveOf(blow.rest).speed;
             restAt = -1;
         }
 

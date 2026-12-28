@@ -56,8 +56,8 @@ namespace OverclockMall.EditorTools
             foreach (var style in hairs.Skip(2))
             {
                 var middle = model.transform.position + Vector3.up * 1.7f;
-                style.transform.position = middle + (style.transform.position - middle) * 1.07f + Vector3.up * 0.008f;
-                style.transform.localScale *= 1.07f;
+                style.transform.position = middle + (style.transform.position - middle) * CyborgBody.HairGrowth + Vector3.up * CyborgBody.HairLift;
+                style.transform.localScale *= CyborgBody.HairGrowth;
                 var under = Grow("HairBuzzed.fbx");
                 under.transform.SetParent(style.transform, true);
                 under.SetActive(true);

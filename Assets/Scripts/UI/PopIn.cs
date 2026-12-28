@@ -12,7 +12,7 @@ namespace OverclockMall
         RectTransform area;
         Tilt tilt;
         Vector2 home;
-        float progress;
+        float progress, growth = 1;
 
         void Awake()
         {
@@ -25,6 +25,8 @@ namespace OverclockMall
         void OnEnable()
         {
             progress = 0;
+            // The backpack already fills the whole height with the row below it.
+            growth = GetComponentInChildren<GearRow>(true) != null ? 1 : FingerFit.Growth(area, area.rect.size);
             Show();
         }
 
@@ -51,7 +53,7 @@ namespace OverclockMall
             float turn = (1 - eased) * Turn;
             if (tilt != null) tilt.Roll = turn;
             else area.localRotation = Quaternion.Euler(0, 0, turn);
-            area.localScale = Vector3.one * Mathf.LerpUnclamped(0.8f, 1, eased);
+            area.localScale = Vector3.one * (growth * Mathf.LerpUnclamped(0.8f, 1, eased));
         }
     }
 }

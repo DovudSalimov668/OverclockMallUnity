@@ -10,6 +10,7 @@ namespace OverclockMall
 
         Transform[] balls;
         readonly float[] floors = new float[2]; // how much higher or lower than the player the floor is
+        readonly Vector3[] footPlaces = new Vector3[2], normals = new Vector3[2];
         float sunk;
 
         /// <summary>Call it last, after the animation and all turning.</summary>
@@ -19,11 +20,10 @@ namespace OverclockMall
             FindLegs();
             balls ??= new[] { "ball_l", "ball_r" }.Select(n => skin.bones.First(b => b.name == n)).ToArray();
             float soft = 1 - Mathf.Exp(-16 * Time.deltaTime * Hurry);
-            var feet = new Vector3[2];
-            var normals = new[] { Vector3.up, Vector3.up };
+            (normals[0], normals[1]) = (Vector3.up, Vector3.up);
             for (int i = 0; i < 2; i++)
             {
-                feet[i] = legs[i].hand.position;
+                footPlaces[i] = legs[i].hand.position;
                 float height = 0;
                 Vector3 from = new(balls[i].position.x, ground + Reach, balls[i].position.z);
                 if (isGrounded && Physics.Raycast(from, Vector3.down, out var hit, Reach * 2, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.6f)
@@ -32,17 +32,20 @@ namespace OverclockMall
             }
             // The hips go down with the lower foot, or its leg would be too short.
             sunk = Mathf.Lerp(sunk, Mathf.Min(0, floors[0], floors[1]), soft);
-            hips.position += Vector3.up * sunk;
+            float time = Mathf.Min(Time.deltaTime * Hurry, 0.05f);
+            for (int i = 0; i < 4; i++) Squat(time / 4, isGrounded);
+            float down = sunk + squat * transform.lossyScale.y;
+            hips.position += Vector3.up * down;
             for (int i = 0; i < 2; i++)
             {
-                float inFloor = Mathf.Max(0, ground + Sole - (balls[i].position.y - sunk));
+                float inFloor = Mathf.Max(0, ground + Sole - (balls[i].position.y - down));
                 float up = floors[i] + (isGrounded ? inFloor : 0);
-                if (Mathf.Abs(up - sunk) < 0.002f) continue;
+                if (Mathf.Abs(up - down) < 0.002f) continue;
                 var leg = legs[i];
                 var (foot, turn) = (leg.hand, leg.hand.rotation);
                 Vector3 knee = leg.lower.position - (leg.upper.position + foot.position) / 2;
                 if (knee.sqrMagnitude < 1e-4f) knee = -transform.forward; // the model looks backward
-                Bend(leg, feet[i] + Vector3.up * up, knee);
+                Bend(leg, footPlaces[i] + Vector3.up * up, knee);
                 foot.rotation = Quaternion.FromToRotation(Vector3.up, normals[i]) * turn;
             }
         }

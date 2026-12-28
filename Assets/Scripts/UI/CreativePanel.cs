@@ -112,6 +112,8 @@ namespace OverclockMall
             if (pointed != null) pointed.SetMark(false);
             pointed = null;
             if (!open) return;
+            if (window.transform.Find("Window") is RectTransform sheet) sheet.localScale = Vector3.one * FingerFit.Growth(sheet, sheet.rect.size);
+            FingerFit.Tell(window, "Tap: take it, then tap a slot   ·   Tap twice: straight into the quick bar   ·   CLEAR: throw away what you hold, or everything");
             Fill();
             ShowBar();
         }
@@ -195,7 +197,12 @@ namespace OverclockMall
 
         void ClickGrid(ItemSlot slot, bool rightButton)
         {
-            if (onMouse != null || slot.Item == null) Hold(null); // as in a real grid of samples: putting it back destroys it
+            if (TouchControls.IsOn && rightButton && slot.Item != null) // the first of two taps already took it
+            {
+                Hold(null);
+                PutCopy(bar.FreeSlot(), slot.Item);
+            }
+            else if (onMouse != null || slot.Item == null) Hold(null); // as in a real grid of samples: putting it back destroys it
             else if (rightButton) PutCopy(bar.FreeSlot(), slot.Item);
             else Hold(Copy(slot.Item));
         }

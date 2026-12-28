@@ -33,6 +33,7 @@ namespace OverclockMall.EditorTools
             var importer = (TextureImporter)assetImporter;
             importer.maxTextureSize = 1024;
             if (assetPath.StartsWith(Surfaces) || assetPath.StartsWith(Weapons)) (importer.maxTextureSize, importer.anisoLevel) = (2048, 8); // floors you look at from a low angle, and what you hold close to your eyes
+            PhoneTextures.Limit(importer);
             if (assetPath.Contains("_Normal")) importer.textureType = TextureImporterType.NormalMap;
             else if (assetPath.Contains("_Mask")) importer.sRGBTexture = false;
         }

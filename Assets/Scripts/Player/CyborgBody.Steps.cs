@@ -14,36 +14,53 @@ namespace OverclockMall
         static readonly AnimationCurve Beat = new(new(1, 1.33f), new(2.5f, 1), new(4.6f, 0.8f), new(7.2f, 0.72f), new(9.3f, 0.667f));
 
         readonly Dictionary<string, float> mix = new();
+        readonly List<string> mixed = new(); // the names in it
+        readonly Dictionary<string, AnimationState> known = new();
         Transform[] spine;
         float step, feetYaw;
         bool isStepping, hasFeet;
+
+        // Unity makes a new object each time you ask for a movement by its name. So ask once and remember it.
+        AnimationState MoveOf(string name)
+        {
+            if (!known.TryGetValue(name, out var move) || move == null) known[name] = move = moves[name];
+            return move;
+        }
 
         /// <summary>How far the hips are turned away from where you look, in degrees.</summary>
         public float HipTurn { get; private set; }
 
         /// <summary>The only movements of the whole body from now on, with how much of each. They fade in and out softly.</summary>
-        void Mix(float seconds, params (string name, float weight)[] wanted)
+        void Mix(float seconds, (string name, float weight) a, (string name, float weight) b = default, (string name, float weight) c = default, (string name, float weight) d = default)
         {
-            foreach (var (name, _) in wanted) mix.TryAdd(name, 0);
+            Know(a.name);
+            Know(b.name);
+            Know(c.name);
+            Know(d.name);
             float part = 1 - Mathf.Exp(-3 * Time.deltaTime * Hurry / seconds), sum = 0;
-            foreach (string name in mix.Keys.ToArray())
+            foreach (string name in mixed)
             {
-                float goal = wanted.FirstOrDefault(w => w.name == name).weight;
+                float goal = name == a.name ? a.weight : name == b.name ? b.weight : name == c.name ? c.weight : name == d.name ? d.weight : 0;
                 sum += mix[name] = Mathf.Abs(goal - mix[name]) < 0.004f ? goal : Mathf.Lerp(mix[name], goal, part);
             }
             foreach (var (name, weight) in mix)
             {
-                var state = moves[name];
+                var state = MoveOf(name);
                 if (weight > 0 && !state.enabled) state.time = 0;
                 state.enabled = weight > 0;
                 state.weight = sum > 0 ? weight / sum : 0;
+            }
+
+            void Know(string name)
+            {
+                if (name != null && mix.TryAdd(name, 0)) mixed.Add(name);
             }
         }
 
         /// <summary>One movement for the whole body.</summary>
         void Only(string name, float speed, float seconds)
         {
-            moves[name].speed = speed;
+            MoveOf(name).speed = speed;
             Mix(seconds, (name, 1));
         }
 
@@ -52,7 +69,7 @@ namespace OverclockMall
         {
             float pace = Mathf.Abs(speed), idle = 0, walk = 0, jog = 0, sprint = 0, stride;
             if (isStepping && pace < 0.6f) (pace, speed) = (0.6f, 0.6f); // small steps while you turn on the spot
-            float Length(string name, float natural) => natural * transform.lossyScale.y * moves[name].length;
+            float Length(string name, float natural) => natural * transform.lossyScale.y * MoveOf(name).length;
             float walkStep = Length("Walk_Loop", WalkPace), jogStep = Length("Jog_Fwd_Loop", JogPace), sprintStep = Length("Sprint_Loop", SprintPace);
             if (pace < WalkPace)
             {
@@ -70,10 +87,17 @@ namespace OverclockMall
                 (walk, jog, sprint) = (1 - run, run * (1 - fast), run * fast);
             }
             step = Mathf.Repeat(step + speed * Time.deltaTime * Hurry / stride, 1);
-            moves["Idle_Loop"].speed = Hurry;
+            MoveOf("Idle_Loop").speed = Hurry;
             Mix(0.25f, ("Idle_Loop", idle), ("Walk_Loop", walk), ("Jog_Fwd_Loop", jog), ("Sprint_Loop", sprint));
-            foreach (var (name, early) in new[] { ("Walk_Loop", WalkEarly), ("Jog_Fwd_Loop", JogEarly), ("Sprint_Loop", SprintEarly) })
-                (moves[name].speed, moves[name].normalizedTime) = (0, Mathf.Repeat(step + early, 1));
+            KeepStep("Walk_Loop", WalkEarly);
+            KeepStep("Jog_Fwd_Loop", JogEarly);
+            KeepStep("Sprint_Loop", SprintEarly);
+        }
+
+        void KeepStep(string name, float early)
+        {
+            var move = MoveOf(name);
+            (move.speed, move.normalizedTime) = (0, Mathf.Repeat(step + early, 1));
         }
 
         /// <summary>Finds out where the hips look. Answers with the speed for the legs: less than 0 when they walk backward.</summary>

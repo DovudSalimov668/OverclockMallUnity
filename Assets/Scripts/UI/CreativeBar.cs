@@ -54,6 +54,20 @@ namespace OverclockMall
             return -1;
         }
 
+        /// <summary>The slot under a finger, 0 to 8, or -1. Fingers are thick, so a little above the slots and all below them counts too.</summary>
+        public int SlotAt(Vector2 place)
+        {
+            if (!bar.activeInHierarchy) return -1;
+            var corners = new Vector3[4]; // left bottom, left top, right top, right bottom
+            for (int i = 0; i < Count; i++)
+            {
+                ((RectTransform)slots[i].transform).GetWorldCorners(corners);
+                float height = corners[1].y - corners[0].y;
+                if (place.x >= corners[0].x && place.x <= corners[2].x && place.y <= corners[1].y + height * 0.4f) return i;
+            }
+            return -1;
+        }
+
         void Choose(int index, bool byNumber)
         {
             chosen = index;

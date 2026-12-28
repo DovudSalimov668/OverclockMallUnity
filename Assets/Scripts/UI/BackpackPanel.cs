@@ -36,6 +36,7 @@ namespace OverclockMall
 
         GearRow worn;
         List<Item> items = new();
+        readonly DoubleTap twice = new();
         int row = -1; // the row the mouse was on last, or -1
 
         Item Current => row < 0 || items.Count == 0 ? null : items[Mathf.Min(row, items.Count - 1)];
@@ -46,7 +47,11 @@ namespace OverclockMall
             window.SetActive(false);
             dropButton.onClick.AddListener(DropCurrent);
             wearButton.onClick.AddListener(WearCurrent);
-            list.Clicked += _ => WearCurrent();
+            list.Clicked += item =>
+            {
+                // A finger only chooses with one tap, then come the buttons EQUIP and DROP. Two taps equip at once.
+                if (!TouchControls.IsOn || twice.IsSecond(item)) WearCurrent();
+            };
             list.Hovered += index => { row = index; Refresh(); };
             sorting.Changed += Refresh;
         }
@@ -87,6 +92,13 @@ namespace OverclockMall
         {
             window.SetActive(open);
             movement.MouseIsFree = open;
+            if (open) FingerFit.Tell(window, "Tap an item to look at it   ·   Tap twice to equip or eat it");
+            if (open && TouchControls.IsOn)
+                foreach (var button in new[] { dropButton, wearButton })
+                {
+                    var place = (RectTransform)button.transform;
+                    (place.sizeDelta, place.anchoredPosition) = (new(place.sizeDelta.x, 96), new(place.anchoredPosition.x, -322));
+                }
             row = -1;
             Refresh();
         }
@@ -129,7 +141,7 @@ namespace OverclockMall
                     ? $"<color=#ff4a5c>Next food in {Mathf.CeilToInt(left)} s</color>" : null;
                 details.Show(current, slot == null ? null : gear.Worn(slot), next, Where(current, slot));
             }
-            else details.Show(items.Count == 0 ? "" : "Point at an item to see what it is and where it goes.");
+            else details.Show(items.Count == 0 ? "" : (TouchControls.IsOn ? "Tap" : "Point at") + " an item to see what it is and where it goes.");
             worn.Mark(current == null ? null : gear.SlotOf(current));
             dropButton.interactable = current != null;
             wearButton.interactable = current is FoodItem || gear.SlotOf(current) != null;

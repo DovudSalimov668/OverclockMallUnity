@@ -9,6 +9,7 @@ namespace OverclockMall
             Vector3 knee = At("calf_l"), ankle = At("foot_l"), ball = At("ball_l");
             Vector3 On1(float t) => Vector3.Lerp(knee, ankle, t);
             Vector3 side = Vector3.right, back = Vector3.forward;
+            float floor = ball.y - 0.015f; // lower than 0 with longer legs
             On("calf_l", () =>
             {
                 k.Pipe(knee - side * 0.066f, knee + side * 0.066f, 0.05f, ModelKit.Dark, Surface.Metal, -1, 20);
@@ -27,15 +28,15 @@ namespace OverclockMall
             On("foot_l", () =>
             {
                 k.Pipe(ankle - side * 0.045f, ankle + side * 0.045f, 0.03f, ModelKit.Dark, Surface.Metal);
-                k.Box(ankle.x, 0.055f, ankle.z - 0.045f, 0.07f, 0.045f, 0.13f, k.Base, Surface.Plate);
-                k.Box(ankle.x, 0.02f, ankle.z - 0.03f, 0.085f, 0.036f, 0.19f, ModelKit.Black, Surface.Rubber);
-                k.Box(ankle.x, 0.052f, ankle.z + 0.055f, 0.06f, 0.045f, 0.04f, ModelKit.Dark, Surface.Metal);
+                k.Box(ankle.x, floor + 0.055f, ankle.z - 0.045f, 0.07f, 0.045f, 0.13f, k.Base, Surface.Plate);
+                k.Box(ankle.x, floor + 0.02f, ankle.z - 0.03f, 0.085f, 0.036f, 0.19f, ModelKit.Black, Surface.Rubber);
+                k.Box(ankle.x, floor + 0.052f, ankle.z + 0.055f, 0.06f, 0.045f, 0.04f, ModelKit.Dark, Surface.Metal);
             });
             On("ball_l", () =>
             {
-                k.Box(ball.x, 0.018f, ball.z - 0.04f, 0.088f, 0.032f, 0.095f, ModelKit.Black, Surface.Rubber);
-                k.Box(ball.x, 0.04f, ball.z - 0.028f, 0.07f, 0.022f, 0.075f, k.Base, Surface.Plate);
-                k.Box(ball.x, 0.038f, ball.z - 0.068f, 0.05f, 0.008f, 0.006f, Glow, Surface.Plastic, 0, 1);
+                k.Box(ball.x, floor + 0.018f, ball.z - 0.04f, 0.088f, 0.032f, 0.095f, ModelKit.Black, Surface.Rubber);
+                k.Box(ball.x, floor + 0.04f, ball.z - 0.028f, 0.07f, 0.022f, 0.075f, k.Base, Surface.Plate);
+                k.Box(ball.x, floor + 0.038f, ball.z - 0.068f, 0.05f, 0.008f, 0.006f, Glow, Surface.Plastic, 0, 1);
             });
         }
 
@@ -53,10 +54,23 @@ namespace OverclockMall
 
         void Zipper()
         {
-            float Front(float y) => -Edge(jacket, y, Vector3.back) - 0.002f;
+            // The nearest points count most, or the zipper would hang in the air below a belly.
+            float Front(float y)
+            {
+                float sum = 0, all = 0;
+                foreach (var p in jacket)
+                {
+                    float near = 0.034f - Mathf.Abs(p.y - y);
+                    if (near <= 0 || Mathf.Abs(p.x) > 0.03f || p.z > 0) continue;
+                    near = near * near * (1.1f - Mathf.Abs(p.x) / 0.03f);
+                    (sum, all) = (sum + p.z * near, all + near);
+                }
+                return all > 0 ? sum / all - 0.004f : -Edge(jacket, y, Vector3.back) - 0.002f;
+            }
+            float tall = At("neck_01").y / 1.521f; // of the usual body
             for (int i = 0; i < 24; i++)
             {
-                float y = 0.94f + i * 0.023f, z = Front(y), next = Front(y + 0.023f);
+                float y = (0.94f + i * 0.023f) * tall, z = Front(y), next = Front(y + 0.023f);
                 OnJacket(new(0, y, z), () =>
                 {
                     k.Pipe(new(0, y, z), new(0, y + 0.024f, next), 0.006f, ModelKit.Black, Surface.Rubber, -1, 8);
@@ -120,7 +134,8 @@ namespace OverclockMall
 
         void Head()
         {
-            float temple = -Edge(cutter.Points, 1.71f, Vector3.left);
+            var points = System.Array.ConvertAll(cutter.Points, p => p + toUsualHead);
+            float temple = -Edge(points, 1.71f, Vector3.left);
             On("Head", () =>
             {
                 // The eye
@@ -130,7 +145,7 @@ namespace OverclockMall
                 k.Pipe(new(temple + 0.012f, 1.71f, 0), new(temple - 0.012f, 1.71f, 0), 0.026f, ModelKit.Dark, Surface.Metal, 0.022f, 20);
                 k.Pipe(new(temple - 0.01f, 1.71f, 0), new(temple - 0.014f, 1.71f, 0), 0.012f, Glow, Surface.Plastic, -1, 16, 1);
                 k.Pipe(new(temple - 0.006f, 1.72f, 0.018f), new(temple - 0.008f, 1.8f, 0.035f), 0.0035f, ModelKit.Steel, Surface.Steel, 0.0015f, 8);
-                k.Cable(new(temple - 0.004f, 1.69f, 0.012f), new(-0.03f, 1.56f, Edge(cutter.Points, 1.56f, Vector3.forward)), 0.01f, 0.005f, ModelKit.Black);
+                k.Cable(new(temple - 0.004f, 1.69f, 0.012f), new(-0.03f, 1.56f, Edge(points, 1.56f, Vector3.forward)), 0.01f, 0.005f, ModelKit.Black);
             });
         }
     }

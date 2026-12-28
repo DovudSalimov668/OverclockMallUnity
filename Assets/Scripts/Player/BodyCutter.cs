@@ -11,7 +11,7 @@ namespace OverclockMall
     public class BodyCutter
     {
         readonly Transform root;
-        readonly Vector3[] points;
+        readonly Vector3[] points, original;
         readonly Vector2[] uvs;
         readonly BoneWeight[] weights;
         readonly int[] triangles, places;
@@ -22,9 +22,12 @@ namespace OverclockMall
         /// <summary>How the bones stand before the character moves.</summary>
         public Matrix4x4[] Rest { get; }
         public Vector3[] Points => points;
+        /// <summary>For a body of another shape: where a point (on this bone) would be on the usual one.</summary>
+        public Func<Vector3, string, Vector3> Usual { get; set; }
 
         /// <param name="more">Bones the skin doesn't have, for cloth that swings</param>
-        public BodyCutter(Transform root, SkinnedMeshRenderer skin, params Transform[] more)
+        /// <param name="reshape">Where a point goes if you changed the form of the body. The cuts stay at the old places</param>
+        public BodyCutter(Transform root, SkinnedMeshRenderer skin, Func<Vector3, BoneWeight, Vector3> reshape, params Transform[] more)
         {
             this.root = root;
             var mesh = skin.sharedMesh;
@@ -36,6 +39,8 @@ namespace OverclockMall
             for (int i = 0; i < points.Length; i++) points[i] = place.MultiplyPoint3x4(points[i]);
             (uvs, weights, triangles) = (mesh.uv, mesh.boneWeights, mesh.triangles);
             Rest = Array.ConvertAll(Bones, b => b.worldToLocalMatrix * root.localToWorldMatrix);
+            original = (Vector3[])points.Clone();
+            if (reshape != null) for (int i = 0; i < points.Length; i++) points[i] = reshape(points[i], weights[i]);
             boneOf = Array.ConvertAll(weights, w => Bones[w.boneIndex0].name);
 
             // Where two pictures meet, a mesh has several points at the same place. They must move together.
@@ -49,6 +54,12 @@ namespace OverclockMall
             placeCount = known.Count;
         }
 
+        /// <summary>Hangs the points on other bones. The pieces are still cut by the old ones.</summary>
+        public void Hang(Func<Vector3, string, BoneWeight, BoneWeight> change)
+        {
+            for (int i = 0; i < weights.Length; i++) weights[i] = change(original[i], boneOf[i], weights[i]);
+        }
+
         /// <param name="belongs">Tells for a place and its bone if it is part of the piece</param>
         /// <param name="thick">How far the piece stands off the skin, in meters</param>
         /// <param name="smooth">How often it is smoothed. Cloth doesn't show every muscle.</param>
@@ -58,7 +69,7 @@ namespace OverclockMall
             for (int i = 0; i < triangles.Length; i += 3)
                 if (Has(triangles[i]) && Has(triangles[i + 1]) && Has(triangles[i + 2]))
                     for (int k = 0; k < 3; k++) kept.Add(triangles[i + k]);
-            bool Has(int i) => belongs(points[i], boneOf[i]);
+            bool Has(int i) => belongs(Usual == null ? original[i] : Usual(original[i], boneOf[i]), boneOf[i]);
 
             var spots = new Vector3[placeCount];
             for (int i = 0; i < points.Length; i++) spots[places[i]] = points[i];

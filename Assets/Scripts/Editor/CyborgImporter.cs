@@ -55,6 +55,7 @@ namespace OverclockMall.EditorTools
             if (!IsOurs) return;
             var importer = (TextureImporter)assetImporter;
             importer.maxTextureSize = assetPath.StartsWith(BossFolder) ? 2048 : 1024;
+            PhoneTextures.Limit(importer);
             if (assetPath.Contains("Normal")) importer.textureType = TextureImporterType.NormalMap;
             else if (assetPath.Contains("Roughness") || assetPath.Contains("_Mask")) importer.sRGBTexture = false;
         }

@@ -118,7 +118,7 @@ namespace OverclockMall
         void LateUpdate()
         {
             if (Time.timeScale == 0) return;
-            if (cyborg != null) cyborg.Hurry = movement.Hurry;
+            if (cyborg != null) (cyborg.Hurry, cyborg.IsSamurai) = (movement.Hurry, weapon.IsMelee && weapon.Item.Def.model.shape is "katana" or "saber");
             if (switchKey.WasPressedThisFrame() && !movement.MouseIsFree) NextView(Keyboard.current?.shiftKey.isPressed == true ? -1 : 1);
             if (!isBehind)
             {
@@ -183,8 +183,9 @@ namespace OverclockMall
             body.transform.localPosition = Vector3.up * poseHeight;
             bool grounded = controller.isGrounded;
             if (wasGrounded && !grounded && speed.y > 2) cyborg.Play("Jump_Start", 0.4f, 0.3f);
-            if (!wasGrounded && grounded && fell > 2.5f) cyborg.TakeLanding(fell);
-            if (!wasGrounded && grounded && fell > 5 && flat < 3) cyborg.Play("Jump_Land", 0.5f, 0.15f);
+            bool lands = !wasGrounded && grounded, isRecorded = fell > 4 && flat < 3;
+            if (lands && fell > 2.5f) cyborg.TakeLanding(fell, isRecorded);
+            if (lands && isRecorded) cyborg.Play("Jump_Land", 0.55f, 0.1f);
             else if (grounded && flat > 3 && !movement.IsRolling) cyborg.StopWhole(); // you run on, so no landing pose
             (wasGrounded, fell) = (grounded, grounded ? 0 : -speed.y);
             // A step down is not a jump, but in a real jump the legs must not start to run at the highest point.
@@ -197,6 +198,9 @@ namespace OverclockMall
             {
                 cyborg.Hold(null);
                 cyborg.Straighten();
+                if (health.IsDead || movement.IsRolling) return;
+                cyborg.ShowJolt(transform); // a landing: the weight also goes into the back and the knees
+                cyborg.PlantFeet(transform.position.y - controller.skinWidth, true);
                 return;
             }
             float yaw = transform.eulerAngles.y;
@@ -209,12 +213,17 @@ namespace OverclockMall
             cyborg.AimBlow(transform.up);
             cyborg.Lean((pitch > 180 ? pitch - 360 : pitch) * 0.75f, transform.right);
             cyborg.ShowJolt(transform);
+            cyborg.Footwork(transform, flat, grounded);
             cyborg.PlantFeet(transform.position.y - controller.skinWidth, grounded);
             if (!isFencing) return;
             cyborg.FenceBehind(movement.Eyes, controller.isGrounded ? flat : 0, weapon.NeedsBothHands, transform.up);
         }
 
         bool HoldsBlade => weapon.IsMelee;
+
+        // Where the right hand holds a blade. On a short handle it goes up a little, so the left hand below it also has room.
+        Vector3 HandlePoint(Mesh mesh) => weapon.NeedsBothHands && !cyborg.IsSamurai
+            ? new(Mathf.Max(BladeGrip.x, mesh.bounds.min.x + 0.14f), BladeGrip.y, 0) : BladeGrip;
 
         // Guns point where you aim. A blade follows the fist, so it swings with the arm.
         void HoldWeapon()
@@ -226,7 +235,7 @@ namespace OverclockMall
             Vector3 palm = cyborg != null ? cyborg.Palm : transform.TransformPoint(0.4f, 1.2f, 0.4f);
             var turn = cyborg != null && HoldsBlade ? Quaternion.LookRotation(cyborg.FistUp, cyborg.FistForward) : movement.Aim.rotation;
             turn *= Quaternion.Euler(0, -90, 0); // the models point to the right
-            bodyWeapon.transform.SetPositionAndRotation(palm - turn * (HoldsBlade ? BladeGrip : GunGrip), turn);
+            bodyWeapon.transform.SetPositionAndRotation(palm - turn * (HoldsBlade ? HandlePoint(bodyWeapon.sharedMesh) : GunGrip), turn);
             if (light != null && HoldsBlade && cyborg != null) light.Show(bodyWeapon.transform, bodyWeapon.sharedMesh, cyborg.IsCutting, movement.Hurry);
         }
     }

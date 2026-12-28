@@ -14,6 +14,7 @@ namespace OverclockMall
         CyborgBody body;
         Action changed;
         Text worn, message;
+        Image man, woman;
 
         public static ModelPicker AddTo(Transform panel, Font font, CyborgBody body, Action changed)
         {
@@ -28,6 +29,9 @@ namespace OverclockMall
 
         void Build()
         {
+            man = MakeButton("MAN", new(-84, 148), 162, () => Become(false));
+            woman = MakeButton("WOMAN", new(84, 148), 162, () => Become(true));
+            Mark();
             Words("YOUR OWN 3D MODEL", 24, new(0, 100), new(Width, 32), TextAnchor.MiddleLeft, transform);
             MakeButton("CHOOSE A FILE", new(0, 58), 330, AskForFile);
             MakeButton("<", new(-147, 14), 36, () => Step(-1));
@@ -45,7 +49,9 @@ namespace OverclockMall
 
         void OnEnable()
         {
-            if (worn != null) ShowName(Hint);
+            if (worn == null) return;
+            ShowName(Hint);
+            Mark();
         }
 
         const string Hint = "GLB or VRM, with a human skeleton. In first person you still see the cyborg's arms.";
@@ -105,13 +111,29 @@ namespace OverclockMall
             ShowName(problem ?? (body.ModelHasBones ? "It moves like the cyborg." : "No human skeleton found, so it can't move its arms and legs."));
         }
 
-        void MakeButton(string text, Vector2 place, float width, Action click)
+        void Become(bool isWoman)
+        {
+            CharacterLook.IsWoman = isWoman;
+            PlayerPrefs.Save();
+            Mark();
+            changed();
+        }
+
+        // The chosen one has the color of the menus.
+        void Mark()
+        {
+            var usual = new Color(0.2f, 0.21f, 0.26f);
+            (man.color, woman.color) = CharacterLook.IsWoman ? (usual, Accent.Now) : (Accent.Now, usual);
+        }
+
+        Image MakeButton(string text, Vector2 place, float width, Action click)
         {
             var back = new GameObject(text, typeof(RectTransform)).AddComponent<Image>();
             back.transform.SetParent(transform, false);
             (back.rectTransform.anchoredPosition, back.rectTransform.sizeDelta, back.color) = (place, new(width, 36), new Color(0.2f, 0.21f, 0.26f));
             back.gameObject.AddComponent<Button>().onClick.AddListener(() => click());
             Words(text, 18, Vector2.zero, new(width, 36), TextAnchor.MiddleCenter, back.transform);
+            return back;
         }
 
         Text Words(string text, int size, Vector2 place, Vector2 space, TextAnchor side, Transform parent)

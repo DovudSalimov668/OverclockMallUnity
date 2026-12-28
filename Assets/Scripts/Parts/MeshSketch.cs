@@ -252,6 +252,12 @@ namespace OverclockMall
         /// <summary>How many points there are so far.</summary>
         public int Count => vertices.Count;
 
+        /// <summary>Moves all points from this one on.</summary>
+        public void Shift(int first, Vector3 way)
+        {
+            for (int i = first; i < vertices.Count; i++) vertices[i] += way;
+        }
+
         /// <param name="keep">True if you still want to change the mesh afterwards</param>
         public Mesh Build(string name, bool keep = false)
         {

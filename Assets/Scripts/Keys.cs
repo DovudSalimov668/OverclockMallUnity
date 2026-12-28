@@ -81,11 +81,17 @@ namespace OverclockMall
             return action;
         }
 
+        static readonly Dictionary<string, Entry> byName = new();
+
         static ButtonControl Control(string usual)
         {
-            string path = usual[0] == '<' ? usual : "<Keyboard>/" + usual;
-            var entry = Array.Find(All, e => e.usual == path);
-            if (entry.control == null || !entry.control.device.added) entry.control = InputSystem.FindControl(entry.path) as ButtonControl;
+            // This runs many times per frame, so it must not make new objects.
+            if (!byName.TryGetValue(usual, out var entry))
+            {
+                string path = usual[0] == '<' ? usual : "<Keyboard>/" + usual;
+                byName[usual] = entry = Array.Find(All, e => e.usual == path);
+            }
+            if (entry.control == null || !entry.control.device.added) entry.control = InputSystem.FindControl(TouchControls.IsOn ? entry.path.Replace("<Keyboard>", "/Touch Keyboard").Replace("<Mouse>", "/Touch Mouse") : entry.path) as ButtonControl;
             return entry.control;
         }
 

@@ -58,6 +58,12 @@ namespace OverclockMall
         /// <summary>Puts on what is chosen in CharacterLook. Fast enough to call at every click.</summary>
         public void ApplyLook()
         {
+            bool isNew = isWoman != CharacterLook.IsWoman || HasOldForm, only = onlyArms;
+            if (isNew)
+            {
+                ShowOnlyArms(false);
+                ChangeShape();
+            }
             ReadSizes();
             WearModel();
             Dress(jacket, LookPart.Jacket);
@@ -66,16 +72,17 @@ namespace OverclockMall
             plate.color = CharacterLook.Now(LookPart.Metal).color;
             hairPaint.color = CharacterLook.Now(LookPart.HairColor).color;
             skinPaint.color = CharacterLook.Now(LookPart.Skin).color;
-            if (lightSkin != null && darkSkin != null) skinPaint.mainTexture = CharacterLook.IsDarkSkin ? darkSkin : lightSkin;
+            if (lightSkin != null && darkSkin != null) skinPaint.mainTexture = shape != null ? CharacterLook.IsDarkSkin ? shape.darkSkin : shape.lightSkin : CharacterLook.IsDarkSkin ? darkSkin : lightSkin;
+            skinPaint.SetTexture("_BumpMap", shape != null ? shape.bumps : usualBumps);
             for (int i = 0; i < hairs.Length; i++) hairs[i].SetActive(i == CharacterLook.Chosen(LookPart.Hair));
-            if (beard != null) beard.SetActive(CharacterLook.Chosen(LookPart.Beard) == 1);
+            if (beard != null) beard.SetActive(!isWoman && CharacterLook.Chosen(LookPart.Beard) == 1);
 
             var wanted = (CharacterLook.Now(LookPart.Metal).color, CharacterLook.Now(LookPart.Glow).color, CharacterLook.Chosen(LookPart.HeadGear), CharacterLook.Now(LookPart.Jacket));
             if (machineMesh != null && wanted.Equals(built)) return;
             built = wanted;
-            var parts = new CyborgParts(cutter, coat, hems, CharacterLook.Now(LookPart.Jacket), CharacterLook.Now(LookPart.Metal).color, CharacterLook.Now(LookPart.Glow).color);
+            var parts = new CyborgParts(cutter, coat, hems, CharacterLook.Now(LookPart.Jacket), CharacterLook.Now(LookPart.Metal).color, CharacterLook.Now(LookPart.Glow).color, shape != null ? shape.toUsualHead : Vector3.zero);
             var mesh = parts.Build(CharacterLook.Now(LookPart.HeadGear).name);
-            if (machinePiece == null) machinePiece = cutter.Wear(mesh, machine);
+            if (machinePiece == null) worn.Add(machinePiece = cutter.Wear(mesh, machine));
             else
             {
                 mesh.RecalculateBounds();
@@ -83,6 +90,11 @@ namespace OverclockMall
                 Destroy(machineMesh);
             }
             machineMesh = mesh;
+            if (isNew)
+            {
+                CutArms();
+                ShowOnlyArms(only);
+            }
             ShowGuest();
         }
 

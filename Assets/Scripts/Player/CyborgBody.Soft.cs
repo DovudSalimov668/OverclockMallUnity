@@ -34,21 +34,11 @@ namespace OverclockMall
                 int a = Enumerable.Range(0, 4).OrderByDescending(n => Vector3.Dot(way, Around[n])).First();
                 int b = Enumerable.Range(0, 4).Where(n => n != a).OrderByDescending(n => Vector3.Dot(way, Around[n])).First();
                 float toA = Mathf.Pow(Vector3.Dot(way, Around[a]), 2);
-                weights[i] = Mix(weights[i], share, firstJacketBone + a, firstJacketBone + b, toA);
+                weights[i] = Strongest(weights[i], 1 - share, (firstJacketBone + a, share * toA), (firstJacketBone + b, share * (1 - toA)));
             }
             mesh.boneWeights = weights;
         }
 
-        // The two strongest old bones keep the rest.
-        static BoneWeight Mix(BoneWeight old, float share, int a, int b, float toA)
-        {
-            float rest = Mathf.Max(1e-4f, old.weight0 + old.weight1);
-            return new()
-            {
-                boneIndex0 = old.boneIndex0, weight0 = old.weight0 / rest * (1 - share), boneIndex1 = old.boneIndex1, weight1 = old.weight1 / rest * (1 - share),
-                boneIndex2 = a, weight2 = share * toA, boneIndex3 = b, weight3 = share * (1 - toA)
-            };
-        }
 
         // Long hair and buns are stiff models on the head. Here they get bones: one at the back and one on each side.
         void SoftenHair()
