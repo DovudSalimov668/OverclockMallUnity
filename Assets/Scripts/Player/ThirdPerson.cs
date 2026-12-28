@@ -221,6 +221,10 @@ namespace OverclockMall
 
         bool HoldsBlade => weapon.IsMelee;
 
+        // Where the right hand holds a blade. On a short handle it goes up a little, so the left hand below it also has room.
+        Vector3 HandlePoint(Mesh mesh) => weapon.NeedsBothHands && !cyborg.IsSamurai
+            ? new(Mathf.Max(BladeGrip.x, mesh.bounds.min.x + 0.14f), BladeGrip.y, 0) : BladeGrip;
+
         // Guns point where you aim. A blade follows the fist, so it swings with the arm.
         void HoldWeapon()
         {
@@ -231,7 +235,7 @@ namespace OverclockMall
             Vector3 palm = cyborg != null ? cyborg.Palm : transform.TransformPoint(0.4f, 1.2f, 0.4f);
             var turn = cyborg != null && HoldsBlade ? Quaternion.LookRotation(cyborg.FistUp, cyborg.FistForward) : movement.Aim.rotation;
             turn *= Quaternion.Euler(0, -90, 0); // the models point to the right
-            bodyWeapon.transform.SetPositionAndRotation(palm - turn * (HoldsBlade ? BladeGrip : GunGrip), turn);
+            bodyWeapon.transform.SetPositionAndRotation(palm - turn * (HoldsBlade ? HandlePoint(bodyWeapon.sharedMesh) : GunGrip), turn);
             if (light != null && HoldsBlade && cyborg != null) light.Show(bodyWeapon.transform, bodyWeapon.sharedMesh, cyborg.IsCutting, movement.Hurry);
         }
     }

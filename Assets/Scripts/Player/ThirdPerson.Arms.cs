@@ -37,7 +37,7 @@ namespace OverclockMall
             cyborg.Fence(eyes, pace, weapon.NeedsBothHands, 0.35f);
             // The blade follows the fist.
             var turn = Quaternion.LookRotation(cyborg.FistUp, cyborg.FistForward) * Quaternion.Euler(0, -90, 0);
-            hand.transform.SetPositionAndRotation(cyborg.Palm - turn * (BladeGrip * hand.transform.lossyScale.x), turn);
+            hand.transform.SetPositionAndRotation(cyborg.Palm - turn * (HandlePoint(hand.sharedMesh) * hand.transform.lossyScale.x), turn);
             if (light != null) light.Show(hand.transform, hand.sharedMesh, cyborg.IsCutting, movement.Hurry);
         }
     }
