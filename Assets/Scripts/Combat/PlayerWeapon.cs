@@ -116,7 +116,7 @@ namespace OverclockMall
             }
 
             // The click that captures the mouse again must not fire. So it had to be captured before.
-            bool captured = Cursor.lockState == CursorLockMode.Locked && !movement.MouseIsFree;
+            bool captured = movement.HasMouse;
             if (captured && mouseWasCaptured && Time.time >= nextShot && !IsBlocked) Trigger();
             else charging = 0;
             mouseWasCaptured = captured;

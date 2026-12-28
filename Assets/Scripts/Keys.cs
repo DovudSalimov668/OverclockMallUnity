@@ -91,7 +91,7 @@ namespace OverclockMall
                 string path = usual[0] == '<' ? usual : "<Keyboard>/" + usual;
                 byName[usual] = entry = Array.Find(All, e => e.usual == path);
             }
-            if (entry.control == null || !entry.control.device.added) entry.control = InputSystem.FindControl(entry.path) as ButtonControl;
+            if (entry.control == null || !entry.control.device.added) entry.control = InputSystem.FindControl(TouchControls.IsOn ? entry.path.Replace("<Keyboard>", "/Touch Keyboard").Replace("<Mouse>", "/Touch Mouse") : entry.path) as ButtonControl;
             return entry.control;
         }
 
