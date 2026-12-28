@@ -21,6 +21,7 @@ namespace OverclockMall
         {
             public int id;
             public Button button; // or null
+            public Key slot; // the number of the quick slot it taps
             public bool isStick;
             public Vector2 start, last;
         }
@@ -36,6 +37,7 @@ namespace OverclockMall
         Mouse mouse;
         Gamepad pad;
         PlayerMovement player;
+        CreativeBar quickBar;
         Vector2 stick;
         bool attacks;
 
@@ -75,7 +77,7 @@ namespace OverclockMall
 
         void Update()
         {
-            if (player == null) player = FindAnyObjectByType<PlayerMovement>();
+            if (player == null) (player, quickBar) = (FindAnyObjectByType<PlayerMovement>(), FindAnyObjectByType<CreativeBar>());
             bool plays = player != null && !player.MouseIsFree && Time.timeScale > 0;
             ShowButtons(plays);
             Look = Vector2.zero;
@@ -95,7 +97,9 @@ namespace OverclockMall
             if (touch.press.wasPressedThisFrame && finger == null)
             {
                 finger = new() { id = id, start = place, last = place, button = ButtonAt(place) };
-                finger.isStick = plays && finger.button == null && place.x < Screen.width * 0.4f;
+                int slot = plays && finger.button == null && quickBar != null ? quickBar.SlotAt(place) : -1;
+                if (slot >= 0) keys.Add(finger.slot = Key.Digit1 + slot);
+                finger.isStick = plays && finger.button == null && slot < 0 && place.x < Screen.width * 0.4f;
                 fingers.Add(finger);
                 if (finger.button != null) Press(finger.button, true);
             }
@@ -104,12 +108,13 @@ namespace OverclockMall
             {
                 if (finger.button != null) Press(finger.button, false);
                 if (finger.isStick) stick = Vector2.zero;
+                if (finger.slot != Key.None) keys.Remove(finger.slot);
                 fingers.Remove(finger);
                 return;
             }
             if (!plays) pointer = place;
             else if (finger.isStick) stick = Vector2.ClampMagnitude((place - finger.start) / (StickReach * Size), 1);
-            else if (finger.button == null || finger.button.looks) Look += (place - finger.last) / Size * LookSpeed; // you can attack and turn with one finger
+            else if (finger.slot == Key.None && (finger.button == null || finger.button.looks)) Look += (place - finger.last) / Size * LookSpeed; // you can attack and turn with one finger
             finger.last = place;
             if (finger.isStick) ShowStick(finger.start, stick);
         }
