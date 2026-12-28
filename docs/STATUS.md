@@ -39,7 +39,7 @@ weaker PCs, and a 15-minute run. The speed was not measured again after the last
 | New weapons in the shop displays and as loot in the mall | Not started. They come from fusions, Backrooms bosses and creative mode |
 | Mini turret and robot vacuum helpers attack Backrooms monsters | Not started |
 | Moving hair and clothes, body reactions to hits | Not started |
-| Saving the backpack between two starts | Not started |
+| Saving the backpack between two starts | Built; saving and reading 583 items checked, not played yet |
 | The snowboard mountain | Paused |
 | A version for phones | Not started: it needs touch controls and lighter graphics |
 

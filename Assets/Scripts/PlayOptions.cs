@@ -90,6 +90,7 @@ namespace OverclockMall
             Line("numbers", 1, "DAMAGE NUMBERS", "How hard each hit was", OffOn),
             Line("compass", 1, "COMPASS", "The strip at the top", OffOn),
             new() { name = "MISSIONS", hint = "What to do next, for new players", choices = () => OffOn, get = () => Missions.AreOn ? 1 : 0, set = value => Missions.AreOn = value == 1 },
+            new() { name = "KEEP MY BACKPACK", hint = "OFF: the next start begins with nothing", choices = () => OffOn, get = () => BackpackSave.IsOn ? 1 : 0, set = value => BackpackSave.IsOn = value == 1 },
             new() { name = "ROBOTS ATTACK", hint = "OFF: look around in peace", isShown = () => Live.HasRobots, choices = () => OffOn, get = () => Live.RobotsOn ? 1 : 0, set = value => Live.RobotsOn = value == 1 },
             new() { name = "CREATIVE MODE", hint = "Everything is free and nothing hurts", isShown = () => Live.HasCreative, choices = () => OffOn, get = () => Live.CreativeOn ? 1 : 0, set = value => Live.CreativeOn = value == 1 },
         };

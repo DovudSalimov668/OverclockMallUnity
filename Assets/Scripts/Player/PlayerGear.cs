@@ -33,6 +33,8 @@ namespace OverclockMall
             movement = GetComponent<PlayerMovement>();
             health = GetComponent<Health>();
             special = GetComponent<PlayerEffects>();
+            // Not in the test program: it would write over your real backpack.
+            if (gameObject.scene.name == "Mall" && (Application.isEditor || !Debug.isDebugBuild)) gameObject.AddComponent<BackpackSave>().Begin(data);
         }
 
         public FusedItem Worn(string slot) => worn.TryGetValue(slot, out var item) ? item : null;
@@ -75,6 +77,9 @@ namespace OverclockMall
             hud.ShowMessage($"{item.Name} doesn't fit into your backpack");
             return false;
         }
+
+        /// <summary>For loading: puts it on without taking it out of the backpack.</summary>
+        public void Restore(string slot, FusedItem item) => Wear(slot, item);
 
         void Wear(string slot, FusedItem item)
         {
