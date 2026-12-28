@@ -88,7 +88,8 @@ namespace OverclockMall
             Grip(1, fist, blade, eyes, stretch);
             if (bothHands)
             {
-                Grip(0, fist - blade * Vector3.forward * (IsSamurai ? HandsApart : 0.1f), blade, eyes, stretch);
+                // The sword lies in the right hand as that hand really is, so the left one takes that line.
+                Grip(0, Vector3.Lerp(hand.position, middle.position, 0.75f) - FistUp * (IsSamurai ? HandsApart : 0.1f), Quaternion.LookRotation(FistUp, FistForward), eyes, stretch);
                 return;
             }
             // The free hand keeps the balance.
@@ -122,7 +123,7 @@ namespace OverclockMall
             else chest.Rotate(up, (14 + CutForce * CutSide * 34) * (1 - recorded), Space.World);
             for (int i = 0; i < 2; i++) (armTurns[i * 3], armTurns[i * 3 + 1], armTurns[i * 3 + 2]) = (arms[i].upper.rotation, arms[i].lower.rotation, arms[i].hand.rotation);
             // On a small or tall body the sword has to be lower or higher than your eyes in first person.
-            eyeShift = up * (Vector3.Dot(skull.position - eyes.position, up) + 0.09f * transform.lossyScale.y);
+            eyeShift = up * (Vector3.Dot(skull.position - eyes.position, up) + 0.09f * transform.lossyScale.y) + lunge;
             Fence(eyes, speed, bothHands, 0.07f);
             eyeShift = Vector3.zero;
             if (recorded <= 0) return;

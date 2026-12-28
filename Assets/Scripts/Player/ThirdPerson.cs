@@ -213,6 +213,7 @@ namespace OverclockMall
             cyborg.AimBlow(transform.up);
             cyborg.Lean((pitch > 180 ? pitch - 360 : pitch) * 0.75f, transform.right);
             cyborg.ShowJolt(transform);
+            cyborg.Footwork(transform, flat, grounded);
             cyborg.PlantFeet(transform.position.y - controller.skinWidth, grounded);
             if (!isFencing) return;
             cyborg.FenceBehind(movement.Eyes, controller.isGrounded ? flat : 0, weapon.NeedsBothHands, transform.up);
