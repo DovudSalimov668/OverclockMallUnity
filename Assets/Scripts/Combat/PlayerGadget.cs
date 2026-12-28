@@ -37,6 +37,7 @@ namespace OverclockMall
         public bool IsAlwaysReady { get; set; }
 
         public event Action<FusedItem> Used;
+        public event Action<Vector3> Exploded;
 
         void Awake()
         {

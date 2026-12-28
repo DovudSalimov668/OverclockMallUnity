@@ -112,6 +112,7 @@
     "keyboard_mace": { "mode": "melee", "color": "#cfd8dc", "sound": "clack" },
     "cable_whip": { "mode": "melee", "color": "#ff6b6b", "sound": "whip" },
     "katana": { "mode": "melee", "color": "#e8f2ff", "sound": "slash" },
+    "service_pistol": { "mode": "hitscan", "color": "#ffd9a0", "sound": "pistol" },
     "war_mace": { "mode": "melee", "color": "#e8dcc0", "sound": "clack", "onHit": {"type": "slow", "amount": 0.3, "seconds": 1.2} },
     "war_hammer": { "mode": "melee", "color": "#e8dcc0", "sound": "thud", "onHit": {"type": "emp", "seconds": 0.5} },
     "sledgehammer": { "mode": "melee", "color": "#cfd8dc", "sound": "thud", "onHit": {"type": "emp", "seconds": 0.9} },

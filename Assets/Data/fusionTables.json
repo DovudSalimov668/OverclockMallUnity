@@ -443,6 +443,24 @@
       "flavor": "Folded a thousand times, sold once. Three cuts, then a breath."
     },
     {
+      "id": "service_pistol",
+      "name": "Service Pistol",
+      "category": "ranged",
+      "weight": 0.9,
+      "stats": {
+        "damage": [17, 23],
+        "rate": [3, 4.5],
+        "range": [40, 55],
+        "heat": [8, 12]
+      },
+      "model": {
+        "shape": "service_pistol",
+        "color": "#3a3d42",
+        "accent": "#ffd9a0"
+      },
+      "flavor": "No lasers, no app, no updates. It simply works."
+    },
+    {
       "id": "war_mace",
       "name": "Ornate Mace",
       "category": "melee",
@@ -982,6 +1000,23 @@
         "accent": "#9a8cff"
       },
       "flavor": "Leaves a puddle that keeps growing until something crashes."
+    },
+    {
+      "id": "stick_grenade",
+      "name": "Stick Grenade",
+      "category": "gadget",
+      "weight": 0.6,
+      "stats": {
+        "damage": [70, 95],
+        "radius": [3.5, 4.5],
+        "cooldown": [14, 18]
+      },
+      "model": {
+        "shape": "stick_grenade",
+        "color": "#4a5238",
+        "accent": "#b08a5a"
+      },
+      "flavor": "Older than every computer in this mall. Still wins the argument."
     },
     {
       "id": "emp_grenade",

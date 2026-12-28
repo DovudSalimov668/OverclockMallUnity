@@ -67,7 +67,7 @@ namespace OverclockMall
             beam.line.SetPosition(0, from);
             beam.line.SetPosition(1, to);
             beam.line.startColor = beam.line.endColor = color;
-            beam.width = width;
+            beam.width = beam.line.widthMultiplier = width; // at once: a new line is one meter wide
             beam.until = Time.time + BeamSeconds;
             beam.line.enabled = true;
         }
@@ -108,8 +108,10 @@ namespace OverclockMall
                 mesh = shapes[(shape, color)] = sketch.Build("Shot " + shape);
             }
             if (shape == "star") shot.Spin = 1700;
-            shot.GetComponent<MeshFilter>().sharedMesh = mesh;
-            shot.GetComponent<MeshRenderer>().sharedMaterial = material;
+            var real = RealWeapons.Mesh(shape); // a stick grenade looks like one in the air too
+            if (real != null) shot.Tumble = 700;
+            shot.GetComponent<MeshFilter>().sharedMesh = real != null ? real : mesh;
+            shot.GetComponent<MeshRenderer>().sharedMaterial = real != null ? RealWeapons.Material(shape) : material;
 
             var trail = shot.GetComponent<TrailRenderer>();
             trail.sharedMaterial = material;

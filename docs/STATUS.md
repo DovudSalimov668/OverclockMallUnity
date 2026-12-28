@@ -5,7 +5,7 @@
 ## Done
 
 - The mall with ten floors, a bunker, a campus, cars, elevators, shops, food and secret places
-- Collecting, fusing, taking apart and rerolling items; 34 usual weapons, armor, back items and gadgets
+- Collecting, fusing, taking apart and rerolling items; 35 usual weapons, armor, back items and gadgets
 - 21 kinds of enemies, among them mechs, the Janitor and the Rune Warden
 - Ten missions for new players, with a star on the compass
 - An easier ground floor, and energy fields that protect you at the workbenches
@@ -32,7 +32,7 @@ weaker PCs, and a 15-minute run. The speed was not measured again after the last
 
 | Idea | State |
 |---|---|
-| Service pistol and stick grenade | Models are in the project, not in the game |
+| Service pistol and stick grenade | Built: hit and damage checked with one robot, no real fight yet |
 | Chests with loot | Built, 22 in the mall; not played yet |
 | Clearer backpack: type of each item and its slot | Built; not played yet |
 | New weapons in the shop displays and as loot in the mall | Built: 22 wall racks in the shops, you can take the weapons |

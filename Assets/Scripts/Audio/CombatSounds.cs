@@ -46,6 +46,8 @@ namespace OverclockMall
             player.CameBack += () => Play(back, transform.position, 0.8f, 0.5f, false);
             gadget.Used += _ => Play(useGadget, transform.position, 1, 0.45f, false);
 
+            gadget.Exploded += place => Play(bossDown, place, 1.1f, 0.9f, true); // the recorded explosion
+
             food.Started += _ => Play(eat, transform.position, 1, 0.5f, false);
             food.Finished += _ => Play(eaten, transform.position, 1, 0.35f, false);
             makers.Made += _ => Play(made, transform.position, 1, 0.3f, false);

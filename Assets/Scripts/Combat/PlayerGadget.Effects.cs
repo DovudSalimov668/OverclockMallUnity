@@ -10,6 +10,7 @@ namespace OverclockMall
         const float RewindSeconds = 5;
 
         readonly ProjectileDef thrown = new() { shape = "ball", speed = 13, gravity = 12, lifetime = 4 };
+        readonly ProjectileDef stick = new() { shape = "stick_grenade", speed = 13, gravity = 12, lifetime = 4 };
         readonly ProjectileDef samsa = new() { shape = "ball", speed = 24, gravity = 3, lifetime = 3 };
 
         readonly Queue<(float time, Vector3 position, float health)> past = new();
@@ -24,6 +25,14 @@ namespace OverclockMall
             {
                 case "emp_grenade" or "blue_screen_bomb":
                     Throw(thrown, new Color(0.35f, 0.6f, 1), at => Emp(at, radius, seconds));
+                    return true;
+                case "stick_grenade":
+                    Throw(stick, new Color(1, 0.6f, 0.2f), at =>
+                    {
+                        Blast(at, radius, damage);
+                        weapon.MakeNoise(at, (float)data.Combat.RobotRules.noise["explosion"]);
+                        Exploded?.Invoke(at);
+                    });
                     return true;
                 case "memory_leak_grenade":
                     Throw(thrown, new Color(0.4f, 1, 0.5f), at => EffectArea.Puddle(effects, robots, at, radius, radius, seconds, damage));
