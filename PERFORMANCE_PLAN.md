@@ -61,6 +61,12 @@ Not worth it: the opaque texture copy, UI and SMAA cost almost nothing.
 | 1. Depth Priming = Auto (`Assets/Settings/PC_Renderer`) | 5.16 / 6.79 ms | 2.91 / 4.09 ms | The same: checked in the mall, campus, start menu, six Backrooms levels and with enemies |
 | 2. Baked occlusion culling in the mall | 3.80 / 5.31 ms | 2.91 / 4.26 ms (not used there) | 1200 random views with and without: 1 differs, in 0.04% of the picture |
 
+**Measured again on 2026-12-28** (woman, body sliders, soft body, samurai katana and more added): mall 3.85 / 5.09 ms, campus 2.86 / 4.12 ms,
+average of 3 runs. So the speed stayed the same. Graphics memory grew from 1.34 to 1.56 GB, RAM from 1.83 to 2.07 GB (mall).
+
+**3. Less memory garbage:** the moving body made about 1 KB per frame, because Unity makes a new object each time an `Animation` is asked
+for a clip by its name. Now each clip is asked for once. In the editor: 1260 B per frame before, 89 B after (first person, empty hands).
+
 **Why Depth Priming:** SSAO already needs a pass that finds the front surface of every pixel. With priming, Unity doesn't calculate
 light and color for surfaces behind it. The other ways change the look:
 
